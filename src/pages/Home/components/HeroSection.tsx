@@ -67,7 +67,6 @@ export default function HeroSection() {
                 <span className="relative block h-3 w-[90px] shrink-0 overflow-hidden">
                   <img src={images.oracle} alt="Oracle" width={320} height={320} className="absolute left-1/2 top-1/2 w-[100px] max-w-none -translate-x-1/2 -translate-y-1/2" />
                 </span>
-                <img src={images.cisco} alt="Cisco" width={2000} height={1054} className="h-[22px] w-auto object-contain" />
               </span>
             </div>
           </div>

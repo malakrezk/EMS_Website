@@ -87,8 +87,8 @@ export default function AboutSection() {
               <img src={images.ahmedElzayat} alt="Ahmed Elzayat, CEO and Founder of EMS" loading="lazy" className="h-52 w-52 rounded-full border-4 border-paint-primary/35 object-cover object-top shadow-[0_20px_55px_rgba(0,0,0,.35)] sm:h-56 sm:w-56" />
               <span className="absolute -bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-paint-primary/40 bg-paint-primary px-4 py-2 text-[11px] font-bold uppercase tracking-[.08em] text-paint-navy shadow-lg">CEO &amp; Founder</span>
             </div>
-            <h3 className="mt-9 font-serif text-[clamp(1.65rem,2.3vw,2.1rem)] font-medium text-white">Eng. Ahmed El-Zayat</h3>
-            <p className="mt-4 max-w-2xl text-[clamp(1rem,1.1vw,1.06rem)] leading-[1.75] text-slate-300">With over 15 years of experience in IoT and AI technologies, Engineer Ahmed El-Zayat has led EMS to become a pioneer in smart infrastructure solutions. His vision is to transform how organizations operate through innovative technology integration.</p>
+            <h3 className="home-founder-name mt-9 font-serif font-medium text-white">Eng. Ahmed El-Zayat</h3>
+            <p className="home-founder-bio mt-4 max-w-2xl">With over 15 years of experience in IoT and AI technologies, Engineer Ahmed El-Zayat has led EMS to become a pioneer in smart infrastructure solutions. His vision is to transform how organizations operate through innovative technology integration.</p>
             <div className="mt-6 flex flex-wrap gap-3">
               <a href="https://www.facebook.com/share/1LkNgGndZa/?mibextid=wwXIfr" target="_blank" rel="noreferrer" className="brand-gradient-button rounded-lg px-5 py-3 text-sm font-semibold">View Facebook Profile</a>
               <a href="https://eg.linkedin.com/in/ahmed-elzayat-a8325b41" target="_blank" rel="noreferrer" className="rounded-lg border border-paint-primary px-5 py-3 text-sm font-semibold text-paint-primary transition hover:bg-paint-primary hover:text-paint-navy">Connect on LinkedIn</a>
@@ -97,8 +97,8 @@ export default function AboutSection() {
 
           <section className="overflow-hidden rounded-2xl bg-white/[.035]">
             <div className="p-6 sm:px-7 sm:py-6">
-              <h3 className="font-serif text-[clamp(1.45rem,1.9vw,1.8rem)] font-medium text-white">Featured Podcast</h3>
-              <p className="mt-2 text-[clamp(.95rem,1.05vw,1.02rem)] leading-[1.7] text-slate-300">Engineer Ahmed El-Zayat discusses the significance of Artificial Intelligence in enhancing and improving our daily lives in a special podcast episode.</p>
+              <h3 className="home-podcast-title font-serif font-medium text-white">Featured Podcast</h3>
+              <p className="home-podcast-text mt-2">Engineer Ahmed El-Zayat discusses the significance of Artificial Intelligence in enhancing and improving our daily lives in a special podcast episode.</p>
             </div>
             <div className="overflow-hidden bg-paint-blue-09">
               <video
@@ -119,7 +119,7 @@ export default function AboutSection() {
 
         <section id="home-partners" aria-labelledby="home-partners-title">
           <div className="text-center">
-            <h2 id="home-partners-title" className="font-mono text-[clamp(1.2rem,2vw,1.9rem)] font-semibold uppercase tracking-[.2em] text-paint-cyan">
+            <h2 id="home-partners-title" className="home-partners-heading font-mono font-semibold uppercase text-paint-cyan">
               Our Partners
             </h2>
             <span aria-hidden="true" className="mx-auto mt-5 block h-0.5 w-12 rounded-full bg-paint-cyan/60" />

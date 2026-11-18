@@ -5,6 +5,7 @@ const About = lazy(() => import('./pages/About'))
 const BMS = lazy(() => import('./pages/BMS'))
 const Cart = lazy(() => import('./pages/Cart'))
 const Contact = lazy(() => import('./pages/Contact'))
+const DigitalTwin = lazy(() => import('./pages/DigitalTwin'))
 const Home = lazy(() => import('./pages/Home'))
 const IndustryDetails = lazy(() => import('./pages/IndustryDetails'))
 const IoT = lazy(() => import('./pages/IoT'))
@@ -32,6 +33,7 @@ export default function App() {
     <Route path="/services/building-management" element={<BMS />} />
     <Route path="/services/building-management-systems" element={<Navigate to="/services/building-management" replace />} />
     <Route path="/services/iot" element={<IoT />} />
+    <Route path="/services/digital-twin" element={<DigitalTwin />} />
     <Route path="/services/:serviceId" element={<ServiceDetails />} />
     <Route path="/industries/:industryId" element={<IndustryDetails />} />
     <Route path="/solutions" element={<Solutions />} />

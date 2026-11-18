@@ -67,6 +67,22 @@ function ServiceDescription({ service }: { service: ServiceShowcaseItem }) {
   return <div className="home-showcase-loop">{list(false)}{list(true)}</div>
 }
 
+// A service's clip on its large card: muted and looping, it plays from the start each time its card comes into focus and pauses
+// once it leaves. With reduced motion it holds still on its first frame. It loads only once its card is in or beside the focus.
+// Both clips are small (about 1.6 MB), so they load with the page and play the moment their card opens, with no still picture first.
+function ShowcaseVideo({ src, playing }: { src: string; playing: boolean }) {
+  const ref = useRef<HTMLVideoElement>(null)
+  useEffect(() => {
+    const video = ref.current
+    if (!video) return
+    // The clip rewinds as its card closes rather than as it opens, so its first frame is already showing when the card opens again.
+    if (!playing) { video.pause(); if (video.currentTime > 0) video.currentTime = 0; return }
+    // A browser may refuse to autoplay; the clip then rests on its first frame.
+    video.play().catch(() => undefined)
+  }, [playing])
+  return <video ref={ref} className="is-wide" src={src} muted loop playsInline disablePictureInPicture preload="auto" aria-hidden="true" tabIndex={-1} />
+}
+
 export default function ServicesShowcase() {
   // previous is kept alongside active so a card that wraps from one end of the loop to the other can jump while hidden.
   const [{ active, previous, direction }, setState] = useState({ active: 0, previous: 0, direction: 1 })
@@ -217,15 +233,18 @@ export default function ServicesShowcase() {
                 const leaving = before >= 0 && before <= VISIBLE_AHEAD && !shown
                 const jump = { duration: 0, delay: leaving && !reducedMotion ? FADE_DURATION : 0 }
                 const near = offset >= -1 && offset <= 1
-                // The strip shows the photo cropped to its width, dimmed; while the card is shown large, the photo washes in over it at full light.
+                // The strip shows the photo cropped to its width, dimmed; while the card is shown large, the photo, or the service's clip, washes in
+                // over it at full light.
                 const image = <>
                   <img className="is-strip" src={photo(item)} alt={item.cardAlt} loading={near ? 'eager' : 'lazy'} decoding="async" draggable={false} />
-                  <img className="is-wide" src={photo(item)} alt="" aria-hidden="true" loading={near ? 'eager' : 'lazy'} decoding="async" draggable={false} />
+                  {item.video
+                    ? <ShowcaseVideo src={item.video} playing={isActive && !reducedMotion} />
+                    : <img className="is-wide" src={photo(item)} alt="" aria-hidden="true" loading={near ? 'eager' : 'lazy'} decoding="async" draggable={false} />}
                 </>
                 return (
                   <motion.div
                     key={item.id}
-                    className={`home-showcase-card${isActive ? ' is-active' : ''}${item.cardFit === 'contain' ? ' is-contained' : ''}`}
+                    className={`home-showcase-card${isActive ? ' is-active' : ''}${item.cardFit === 'contain' ? ' is-contained' : ''}${item.video ? ' is-video' : ''}`}
                     style={{ zIndex: isActive ? 5 : offset === -1 ? 1 : 4 - offset, pointerEvents: shown ? 'auto' : 'none' }}
                     initial={false}
                     animate={{ x: cardX(offset), width: cardWidth(offset), opacity: shown ? 1 : 0 }}

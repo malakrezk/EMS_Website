@@ -3,6 +3,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'react'
 import PageBackground from '../../components/common/PageBackground'
+import AboutSection from './components/AboutSection'
 import AssistantSection from './components/AssistantSection'
 import ClosingSection from './components/ClosingSection'
 import ExperienceSection from './components/ExperienceSection'
@@ -64,6 +65,7 @@ export default function MobileApp() {
     <div className="app-page engineering-page-background text-white">
       <PageBackground />
       <HeroSection />
+      <AboutSection />
       <ExperienceSection />
       <StorySection onNavigate={scrollTo} />
       <FeaturesSection />

@@ -151,6 +151,34 @@
     .home-page-shell :is(#home-solutions,#home-case-studies) .home-section-title { font-size:clamp(2rem,3vw,3.15rem);white-space:nowrap; }
     .home-page-shell #home-solutions .home-section-heading { max-width:68rem; }
   }
+  /* Projects and About share one type scale, largest first: the section's label (its main heading), the subtitle under it, the headings
+     inside the section, the titles of its cards, then body text. Each size runs from its phone value to its desktop value:
+     main 24→36px, subtitle 19→26px, lead 16→19px, heading 17→19px, card title 16→18px, body 14→15px, card text 13→14px, links 13px,
+     highlights 12px. */
+  .home-page-shell :is(#home-case-studies,#home-about) {
+    --home-type-main:clamp(1.5rem,1rem + 1.6vw,2.25rem);
+    --home-type-subtitle:clamp(1.1875rem,.9rem + .95vw,1.625rem);
+    --home-type-lead:clamp(1rem,.9rem + .3vw,1.1875rem);
+    --home-type-heading:clamp(1.0625rem,.95rem + .3vw,1.1875rem);
+    --home-type-card:clamp(1rem,.92rem + .2vw,1.125rem);
+    --home-type-body:clamp(.875rem,.84rem + .1vw,.9375rem);
+    --home-type-small:clamp(.8125rem,.79rem + .08vw,.875rem);
+    --home-type-link:.8125rem;
+    --home-type-meta:.75rem;
+    /* The space between the label and the subtitle under it. */
+    --home-type-gap:clamp(.875rem,1.2vw,1.25rem);
+    --home-text-body:rgba(210,222,236,.82);
+  }
+  /* The label overrides the site-wide eyebrow size (index.css), which is set with !important. */
+  .home-page-shell #home-case-studies .home-section-heading > p:first-child,
+  .home-page-shell #home-about-title { font-size:var(--home-type-main) !important;font-weight:600 !important;line-height:1.05 !important;letter-spacing:.06em !important; }
+  .home-page-shell #home-case-studies .home-section-title { margin-top:var(--home-type-gap);font-size:var(--home-type-subtitle);line-height:1.15;letter-spacing:-.015em; }
+  .home-page-shell #home-case-studies .home-section-copy { margin-top:1rem;font-size:var(--home-type-body);line-height:1.7; }
+  .home-page-shell .home-case-all { font-size:var(--home-type-link);font-weight:600; }
+  .home-page-shell .home-case-name { font-size:var(--home-type-card);font-weight:500;line-height:1.2; }
+  .home-page-shell .home-case-text { color:var(--home-text-body);font-size:var(--home-type-small);line-height:1.65; }
+  .home-page-shell .home-case-highlight { color:var(--paint-cyan);font-size:var(--home-type-meta);font-weight:600;line-height:1.5; }
+  .home-page-shell .home-case-link { font-size:var(--home-type-link);font-weight:600; }
   @media (prefers-reduced-motion: reduce) { .home-page-shell .home-network-path,.home-page-shell .home-data-particle,.home-page-shell .home-scan,.home-page-shell .home-float,.home-page-shell .home-scroll-line::after,.home-page-shell .home-solutions-progress,.home-page-shell .home-case-orb,.home-page-shell .home-partners-title,.home-page-shell .home-partners-aura,.home-page-shell .home-partner-logo-card::after{animation:none!important}.home-page-shell .home-hero-gallery-slot,.home-page-shell .home-hero-gallery-card,.home-page-shell .home-hero-gallery-media{transition:none!important}.home-page-shell #home-hero .home-hero-trust-item{transition:none!important}.home-page-shell .home-case-card,.home-page-shell .home-case-media,.home-page-shell .home-case-sweep,.home-page-shell .home-case-play,.home-page-shell .home-case-glow,.home-page-shell .home-case-accent,.home-page-shell .home-case-copy{transition:none!important;transform:none!important} }
 
   /* ---------- Services showcase: cinematic split layout with portrait cards ---------- */
@@ -163,6 +191,7 @@
   /* The service in focus heads the section (the section's own name is for screen readers), with the service pills under it.
      Below wide screens the service text follows in the same column; the intro's margin turns the grid's gap into the space above it. */
   .home-page-shell .home-showcase-intro { min-width:0;margin-bottom:calc(clamp(1.75rem,calc(4vw - 1rem),2.75rem) - 2.75rem); }
+  /* The service text, its key points and the button, sits in one card of its own, in the photo card's glass, border and corners. */
   .home-page-shell .home-showcase-copy { min-width:0; }
   .home-page-shell .home-showcase-text { display:grid;align-content:start; }
   .home-page-shell .home-showcase-text > * { grid-area:1 / 1; }
@@ -184,13 +213,15 @@
   .home-page-shell .home-showcase-description { max-width:500px;margin-top:1.25rem;color:var(--showcase-paper);font-size:clamp(1.0625rem,1.2vw,1.125rem);line-height:1.7; }
   /* An arrow-reveal pill: white, with only the arrow in blue, in a disc at its left. On hover, focus or press the blue spreads across the
      whole pill (the pill clips it) as the link opens the service's page; the label and the arrow stay navy on the blue to read clearly. */
-  .home-page-shell .home-showcase-cta { position:relative;isolation:isolate;display:inline-flex;align-items:center;gap:.75rem;min-height:44px;margin-top:2.25rem;padding:5px 1.4rem 5px 5px;overflow:hidden;border-radius:999px;background:var(--showcase-paper);color:var(--showcase-navy);font-size:13px;font-weight:600;letter-spacing:.01em;box-shadow:0 8px 22px -10px rgba(0,0,0,.6);transition:box-shadow .3s ease; }
-  .home-page-shell .home-showcase-cta-icon { position:relative;display:grid;flex-shrink:0;place-items:center;width:34px;height:34px;border-radius:999px;color:#fff;transition:color .3s ease; }
-  .home-page-shell .home-showcase-cta-icon::before { position:absolute;inset:0;z-index:-1;border-radius:inherit;background:linear-gradient(90deg,var(--paint-primary),#06b6d4);transition:transform .45s cubic-bezier(.22,1,.36,1);content:''; }
+  .home-page-shell .home-showcase-cta { position:relative;isolation:isolate;display:inline-flex;align-items:center;gap:.75rem;min-height:44px;margin-top:2.25rem;padding:5px 1.4rem 5px 5px;overflow:hidden;border-radius:999px;background:var(--showcase-paper);color:var(--showcase-navy);font-size:13px;font-weight:600;letter-spacing:.01em;box-shadow:0 8px 22px -10px rgba(0,0,0,.6);transition:box-shadow .4s ease; }
+  .home-page-shell .home-showcase-cta-icon { position:relative;display:grid;flex-shrink:0;place-items:center;width:34px;height:34px;border-radius:999px;color:#fff;transition:color .4s ease; }
+  /* The blue spreads from the arrow's disc across the pill smoothly, in well under a second, and recedes the same way. The disc grows only
+     as far as the pill's far corner, so the whole spread is seen. */
+  .home-page-shell .home-showcase-cta-icon::before { position:absolute;inset:0;z-index:-1;border-radius:inherit;background:linear-gradient(90deg,var(--paint-primary),#06b6d4);transition:transform .7s cubic-bezier(.35,.15,.35,1);content:''; }
   .home-page-shell .home-showcase-cta-icon svg { width:16px;height:16px;transition:transform .3s cubic-bezier(.22,1,.36,1); }
   .home-page-shell .home-showcase-cta:is(:hover,:focus-visible,:active) { box-shadow:0 10px 26px -8px rgba(41,155,240,.65); }
   .home-page-shell .home-showcase-cta:is(:hover,:focus-visible,:active) .home-showcase-cta-icon { color:var(--showcase-navy); }
-  .home-page-shell .home-showcase-cta:is(:hover,:focus-visible,:active) .home-showcase-cta-icon::before { transform:scale(20); }
+  .home-page-shell .home-showcase-cta:is(:hover,:focus-visible,:active) .home-showcase-cta-icon::before { transform:scale(15); }
   .home-page-shell .home-showcase-cta:hover .home-showcase-cta-icon svg { transform:translateX(3px); }
   .home-page-shell .home-showcase-cta:focus-visible { outline:2px solid var(--showcase-cyan);outline-offset:3px; }
   @media (prefers-reduced-motion: reduce) { .home-page-shell .home-showcase-cta-icon::before { transition:none; } }
@@ -206,25 +237,29 @@
   .home-page-shell .home-showcase-card { position:absolute;top:0;left:0;will-change:transform; }
   .home-page-shell .home-showcase-card-frame { position:relative;display:block;-webkit-user-drag:none;width:100%;padding:0;overflow:hidden;border:1px solid rgba(245,249,255,.09);border-radius:1.1rem;background:var(--showcase-deep);box-shadow:0 30px 60px -22px rgba(0,0,0,.75);cursor:pointer;transition:box-shadow .7s ease,border-color .7s ease; }
   .home-page-shell .home-showcase-card-frame::after { position:absolute;inset:0;background:linear-gradient(0deg,rgba(6,20,38,.32),transparent 38%);pointer-events:none;content:''; }
-  .home-page-shell .home-showcase-card-frame img { position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;filter:brightness(.6) saturate(.85);transition:transform 1.2s cubic-bezier(.22,1,.36,1),filter .7s ease;pointer-events:none; }
-  .home-page-shell .home-showcase-card-frame img.is-wide { opacity:0;transition:opacity .7s ease,transform 1.2s cubic-bezier(.22,1,.36,1),filter .7s ease; }
+  .home-page-shell .home-showcase-card-frame :is(img,video) { position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;filter:brightness(.6) saturate(.85);transition:transform 1.2s cubic-bezier(.22,1,.36,1),filter .7s ease;pointer-events:none; }
+  .home-page-shell .home-showcase-card-frame .is-wide:is(img,video) { opacity:0;transition:opacity .7s ease,transform 1.2s cubic-bezier(.22,1,.36,1),filter .7s ease; }
   /* The photo of the service in focus washes in from the left behind a soft wave, at full light over the dimmed view of it the strip showed.
      Its mask is a shape with a feathered, wave-shaped right edge, 2.3 times the photo's width, swept across it once; with reduced motion
      it simply shows. */
-  .home-page-shell .home-showcase-card.is-active .home-showcase-card-frame img.is-wide { --showcase-wave-wash:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 230 100' preserveAspectRatio='none'%3E%3Cfilter id='w' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeGaussianBlur stdDeviation='3'/%3E%3C/filter%3E%3Cpath d='M-10 -10H115C121 3.3 121 16.7 115 30C109 43.3 109 56.7 115 70C121 83.3 121 96.7 115 110H-10Z' filter='url(%23w)'/%3E%3C/svg%3E");opacity:1;-webkit-mask:var(--showcase-wave-wash) 0 0 / 230% 100% no-repeat;mask:var(--showcase-wave-wash) 0 0 / 230% 100% no-repeat;animation:homeShowcaseWaveWash 1.3s cubic-bezier(.6,.05,.3,1) both; }
+  .home-page-shell .home-showcase-card.is-active .home-showcase-card-frame .is-wide:is(img,video) { --showcase-wave-wash:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 230 100' preserveAspectRatio='none'%3E%3Cfilter id='w' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeGaussianBlur stdDeviation='3'/%3E%3C/filter%3E%3Cpath d='M-10 -10H115C121 3.3 121 16.7 115 30C109 43.3 109 56.7 115 70C121 83.3 121 96.7 115 110H-10Z' filter='url(%23w)'/%3E%3C/svg%3E");opacity:1;-webkit-mask:var(--showcase-wave-wash) 0 0 / 230% 100% no-repeat;mask:var(--showcase-wave-wash) 0 0 / 230% 100% no-repeat;animation:homeShowcaseWaveWash 1.3s cubic-bezier(.6,.05,.3,1) both; }
   @keyframes homeShowcaseWaveWash { from { -webkit-mask-position:100% 0;mask-position:100% 0; } }
   @media (prefers-reduced-motion: reduce) {
-    .home-page-shell .home-showcase-card.is-active .home-showcase-card-frame img.is-wide { animation:none; }
+    .home-page-shell .home-showcase-card.is-active .home-showcase-card-frame .is-wide:is(img,video) { animation:none; }
   }
-  .home-page-shell .home-showcase-card:not(.is-active) .home-showcase-card-frame:hover img { filter:brightness(.82) saturate(.95); }
+  .home-page-shell .home-showcase-card:not(.is-active) .home-showcase-card-frame:hover :is(img,video) { filter:brightness(.82) saturate(.95); }
   .home-page-shell .home-showcase-card.is-active .home-showcase-card-frame { border-color:rgba(56,189,248,.42);box-shadow:0 0 0 1px rgba(56,189,248,.12),0 42px 80px -26px rgba(0,0,0,.85),0 0 46px -14px rgba(22,139,223,.5); }
-  .home-page-shell .home-showcase-card.is-active .home-showcase-card-frame img.is-wide { filter:none; }
+  .home-page-shell .home-showcase-card.is-active .home-showcase-card-frame .is-wide:is(img,video) { filter:none; }
   /* A contained image, a square or a tall phone screen, shows whole and a little smaller on the card's own fill; the strip's cropped view of
      it, which would otherwise show at its sides, fades away while the card is large. */
   .home-page-shell .home-showcase-card.is-contained .home-showcase-card-frame img.is-strip { transition:opacity .7s ease,transform 1.2s cubic-bezier(.22,1,.36,1),filter .7s ease; }
   .home-page-shell .home-showcase-card.is-contained.is-active .home-showcase-card-frame img.is-strip { opacity:0; }
   .home-page-shell .home-showcase-card.is-contained .home-showcase-card-frame img.is-wide { padding:1rem;object-fit:contain;object-position:center;filter:drop-shadow(0 18px 30px rgba(0,0,0,.55)); }
-  .home-page-shell .home-showcase-card.is-active .home-showcase-card-frame:hover img { transform:scale(1.035); }
+  /* A card with a clip shows the clip alone the moment it opens: the still photo under it, which the strip shows, drops away at once, and
+     the clip appears without the wash. */
+  .home-page-shell .home-showcase-card.is-video.is-active .home-showcase-card-frame img.is-strip { opacity:0; }
+  .home-page-shell .home-showcase-card.is-video.is-active .home-showcase-card-frame video.is-wide { opacity:1;transition:transform 1.2s cubic-bezier(.22,1,.36,1),filter .7s ease;animation:none;-webkit-mask:none;mask:none; }
+  .home-page-shell .home-showcase-card.is-active .home-showcase-card-frame:hover :is(img,video) { transform:scale(1.035); }
   .home-page-shell .home-showcase-card-frame:focus-visible { outline:2px solid var(--showcase-cyan);outline-offset:3px; }
   /* The service pills: small, outlined glass. The one in focus holds a blue thumb, the call-to-action's gradient, that glides from pill to pill.
      They wrap between services, never inside a name such as "Mobile Applications". */
@@ -251,16 +286,20 @@
     .home-page-shell .home-showcase-inner { grid-template-columns:minmax(0,34fr) minmax(0,66fr);grid-template-areas:"intro intro" "copy stage";column-gap:clamp(1.75rem,3vw,3.5rem);row-gap:calc(clamp(1.75rem,4.5vh,2.5rem) + 1.75rem);align-items:start; }
     .home-page-shell .home-showcase-intro { position:relative;grid-area:intro;margin:0;text-align:center; }
     .home-page-shell .home-showcase-pills { justify-content:center; }
-    .home-page-shell .home-showcase-copy { grid-area:copy;display:flex;flex-direction:column;align-self:stretch; }
+    /* The text stands beside the photo card at exactly its height, top and bottom level with it, with no frame of its own. */
+    .home-page-shell .home-showcase-copy { grid-area:copy;display:flex;flex-direction:column;align-self:start;height:var(--showcase-card-height,26rem); }
     .home-page-shell .home-showcase-text > .home-showcase-title { max-width:none; }
     .home-page-shell .home-showcase-stage { grid-area:stage; }
-    /* The window the key points climb through, from level with the photo's top down to the button. Nothing shows outside it. */
-    .home-page-shell .home-showcase-desc-row { height:calc(var(--showcase-card-height,26rem) - 1.25rem - 44px);margin-top:0;overflow:hidden; }
+    /* The window the key points climb through fills the card from its top edge down to the button. Nothing shows outside it.
+       The list starts just below the window's faded top edge, so the first point is fully legible before it begins to climb. */
+    .home-page-shell .home-showcase-desc-row { flex:1 1 auto;min-height:0;margin-top:0;padding-top:1.75rem;overflow:hidden; }
     .home-page-shell .home-showcase-points { gap:.5rem; }
     .home-page-shell .home-showcase-point + .home-showcase-point { padding-top:.5rem; }
-    /* The list climbs about 15px a second, like the pump rows on the station dashboard, and holds still under the pointer. Each copy opens
-       with padding and closes with a divider, so the second picks up exactly where the first began and the loop never jumps. */
-    .home-page-shell .home-showcase-loop { animation:homeShowcaseLoop 26s linear infinite; }
+    /* The list rises slowly and steadily, about 12px a second, and holds still under the pointer. Each time a service opens it starts a
+       little below its resting place, so the first point drifts up into view and every point can be read as it passes: a one-time lead-in
+       carries it up to the loop, which takes over at the same place and much the same pace. Each copy opens with padding and closes with a
+       divider, so the second picks up exactly where the first began and the loop never jumps. */
+    .home-page-shell .home-showcase-loop { animation:homeShowcaseLoopIn 5s linear,homeShowcaseLoop 36s linear 5s infinite; }
     .home-page-shell .home-showcase-loop > .home-showcase-points { display:grid;padding-bottom:.5rem;border-bottom:1px solid rgba(245,249,255,.1); }
     .home-page-shell .home-showcase-loop .home-showcase-point:first-child { padding-top:.5rem; }
     .home-page-shell .home-showcase-desc-row:hover .home-showcase-loop { animation-play-state:paused; }
@@ -269,7 +308,7 @@
       .home-page-shell .home-showcase-desc-row:has(> .home-showcase-description:not(.is-sizer) .home-showcase-loop) { -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 1.5rem,#000 calc(100% - 1.5rem),transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 1.5rem,#000 calc(100% - 1.5rem),transparent 100%); }
     }
     .home-page-shell .home-showcase-desc-row > .is-sizer .home-showcase-loop { animation:none; }
-    /* The button sits under the key points, its bottom level with the photo's. Its text eases down to 11px on narrower screens,
+    /* The button sits under the key points, level with the bottom of the photo card. Its text eases down to 11px on narrower screens,
        so the longest label still fits the text column on one line. */
     .home-page-shell .home-showcase-cta { align-self:flex-start;margin-top:1.25rem;font-size:clamp(.6875rem,.9vw,.8125rem); }
   }
@@ -279,6 +318,7 @@
     .home-page-shell .home-showcase-loop > [aria-hidden] { display:none; }
     .home-page-shell .home-showcase-desc-row { overflow-y:auto; }
   }
+  @keyframes homeShowcaseLoopIn { from { transform:translateY(4rem); } }
   @keyframes homeShowcaseLoop { to { transform:translateY(-50%); } }
   @screen lg-down {
     .home-page-shell .home-showcase-title { font-size:clamp(1.75rem,3.4vw,2rem); }
@@ -289,14 +329,16 @@
     .home-page-shell .home-showcase-description { margin-top:1rem;font-size:1rem;line-height:1.7; }
     .home-page-shell .home-showcase-intro { margin-bottom:calc(1.5rem - 2.75rem); }
     .home-page-shell .home-showcase-cta { width:100%; }
+    /* The full-width button is far longer, so the blue grows further to reach its end. */
+    .home-page-shell .home-showcase-cta:is(:hover,:focus-visible,:active) .home-showcase-cta-icon::before { transform:scale(36); }
   }
 
   /* About: a centred lead, then EMS's growth as a timeline (Egypt, then Saudi Arabia, then Oman), each card hanging from its marker; then mission and vision on one quiet panel. */
   /* The section has no backdrop of its own: like the case studies above it, it sits on the page background. */
   .home-page-shell .home-about-lead { display:grid;gap:clamp(2.75rem,5.5vw,5rem); }
   .home-page-shell .home-about-copy { max-width:64rem;margin-inline:auto;text-align:center; }
-  /* About 20px on desktop and 16px on phones, on a wide measure with balanced lines, set well clear of the label. */
-  .home-page-shell .home-about-statement { max-width:60rem;margin:clamp(1.75rem,2.6vw,2.5rem) auto 0;color:rgba(222,234,246,.86);font-size:clamp(1rem,.9rem + .45vw,1.25rem);line-height:1.9;text-wrap:balance; }
+  /* The section's subtitle: a lead paragraph on a wide measure with balanced lines, as far under the label as the Projects subtitle. */
+  .home-page-shell .home-about-statement { max-width:60rem;margin:var(--home-type-gap) auto 0;color:rgba(222,234,246,.86);font-size:var(--home-type-lead);line-height:1.7;text-wrap:balance; }
   /* Phones and small tablets: the route runs down the left, each card beside its marker. */
   .home-page-shell .home-about-route { --about-marker:2.75rem;--about-gap:1.5rem;display:grid;gap:var(--about-gap); }
   .home-page-shell .home-about-step { position:relative;display:flex;flex-direction:column;padding-left:calc(var(--about-marker) + 1rem); }
@@ -321,8 +363,8 @@
   .home-page-shell .home-about-card { position:relative;isolation:isolate;display:flex;flex:1;flex-direction:column;min-height:10.5rem;overflow:hidden;padding:clamp(1.5rem,2.2vw,2rem);border:1px solid rgba(255,255,255,.05);border-radius:1rem;background:linear-gradient(160deg,rgba(11,37,72,.5),rgba(7,24,46,.85) 70%);transition:translate .5s cubic-bezier(.22,1,.36,1),border-color .4s ease,box-shadow .4s ease; }
   /* A soft light that follows the pointer across the card. */
   .home-page-shell .home-about-card::before { content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(22rem circle at var(--spot-x,30%) var(--spot-y,0%),rgba(35,199,255,.12),transparent 62%);opacity:0;transition:opacity .4s ease; }
-  .home-page-shell .home-about-card h3 { color:var(--paint-cyan);font-size:1.0625rem;font-weight:700;line-height:1.35; }
-  .home-page-shell .home-about-card p { max-width:34rem;margin-top:.6rem;color:rgba(203,213,225,.78);font-size:15px;line-height:1.65; }
+  .home-page-shell .home-about-card h3 { color:var(--paint-cyan);font-size:var(--home-type-card);font-weight:600;line-height:1.3; }
+  .home-page-shell .home-about-card p { max-width:34rem;margin-top:.6rem;color:var(--home-text-body);font-size:var(--home-type-small);line-height:1.65; }
   @media (hover: hover) {
     .home-page-shell .home-about-step:hover .home-about-marker { border-color:var(--paint-cyan);box-shadow:0 0 0 4px rgba(56,189,248,.12),0 0 32px rgba(35,199,255,.38); }
     .home-page-shell .home-about-step:hover .home-about-marker svg { transform:scale(1.12) rotate(-6deg); }
@@ -347,11 +389,16 @@
     .home-page-shell .home-about-step:last-child::after { background:linear-gradient(90deg,rgba(35,199,255,.75),transparent 85%); }
   }
   .home-page-shell .home-about-principles { display:grid;gap:2.5rem;margin-top:clamp(3.5rem,7vw,6rem);padding:clamp(1.75rem,4vw,3rem);border-radius:18px;background:rgba(255,255,255,.035); }
-  .home-page-shell .home-about-principles h3 { color:#fff;font-family:"Playfair Display",Georgia,serif;font-size:clamp(1.6rem,2.3vw,2.15rem);font-weight:500;line-height:1.15; }
-  .home-page-shell .home-about-principles p { max-width:34rem;margin-top:.9rem;color:rgba(222,234,246,.84);font-size:16px;line-height:1.75; }
-  .home-page-shell .home-about-principles a { display:inline-flex;align-items:center;gap:.5rem;min-height:44px;margin-top:.6rem;color:var(--paint-cyan);font-size:14.5px;font-weight:600;transition:gap .3s ease,color .25s ease; }
+  .home-page-shell .home-about-principles h3 { color:#fff;font-family:"Playfair Display",Georgia,serif;font-size:var(--home-type-heading);font-weight:500;line-height:1.25; }
+  .home-page-shell .home-about-principles p { max-width:34rem;margin-top:.75rem;color:var(--home-text-body);font-size:var(--home-type-body);line-height:1.75; }
+  .home-page-shell .home-about-principles a { display:inline-flex;align-items:center;gap:.5rem;min-height:44px;margin-top:.5rem;color:var(--paint-cyan);font-size:var(--home-type-link);font-weight:600;transition:gap .3s ease,color .25s ease; }
   .home-page-shell .home-about-principles a:hover { gap:.75rem;color:#fff; }
-  .home-page-shell .home-founder-heading { max-width:34ch;margin-top:clamp(4rem,8vw,6.5rem);color:#fff;font-family:"Playfair Display",Georgia,serif;font-size:clamp(1.5rem,2.3vw,2.1rem);font-weight:500;line-height:1.25; }
+  .home-page-shell .home-founder-heading { max-width:40ch;margin-top:clamp(4rem,8vw,6.5rem);color:#fff;font-family:"Playfair Display",Georgia,serif;font-size:var(--home-type-heading);font-weight:500;line-height:1.3; }
+  /* The founder's name and the podcast's title head the two columns under the founder heading, at card-title size. */
+  .home-page-shell :is(.home-founder-name,.home-podcast-title) { font-size:var(--home-type-card);line-height:1.25; }
+  .home-page-shell :is(.home-founder-bio,.home-podcast-text) { color:var(--home-text-body);font-size:var(--home-type-body);line-height:1.75; }
+  /* "Our Partners" takes the label style of "Projects" and "About EMS" (face, weight, spacing and colour), a little smaller. */
+  .home-page-shell .home-partners-heading { color:var(--paint-blue-45);font-family:"Space Grotesk",sans-serif;font-size:calc(var(--home-type-main) * .85);font-weight:600;line-height:1.05;letter-spacing:.06em; }
   @screen md {
     .home-page-shell .home-about-principles { grid-template-columns:repeat(2,minmax(0,1fr));gap:4rem; }
   }

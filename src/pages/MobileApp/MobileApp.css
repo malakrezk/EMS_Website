@@ -227,6 +227,59 @@
 .app-closing-panel > p { max-width: 38rem; color: var(--app-text); font-size: clamp(1rem, .96rem + .25vw, 1.15rem); line-height: 1.7; }
 .app-closing-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .85rem; margin-top: .9rem; }
 
+/* About: the app and how EMS delivers it, beside the compound it serves with what it connects marked on the photo. */
+.app-about-grid { display: grid; gap: clamp(3rem, 6vw, 5rem); align-items: center; }
+.app-about-copy h2 { margin-top: 1rem; font-size: clamp(2rem, 1.35rem + 2.1vw, 3.1rem); line-height: 1.12; letter-spacing: -.015em; }
+.app-about-copy h2 span { display: block; width: fit-content; }
+.app-about-copy h2 span + span { background: linear-gradient(90deg, var(--paint-cyan), var(--paint-primary)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.app-about-text { max-width: 34rem; margin-top: 1.25rem; color: var(--app-text); font-size: clamp(1rem, .96rem + .2vw, 1.125rem); line-height: 1.75; }
+.app-about-steps { display: grid; gap: 1.15rem; margin-top: 2rem; }
+.app-about-steps li { display: flex; align-items: center; gap: 1rem; }
+.app-about-step-number { display: grid; flex: none; place-items: center; width: 2.9rem; height: 2.9rem; border: 1px solid rgba(56, 189, 248, .45); border-radius: 50%; background: rgba(8, 28, 56, .6); color: var(--paint-cyan); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; box-shadow: 0 0 18px rgba(35, 199, 255, .12); }
+.app-about-steps h3 { color: var(--app-ink); font-size: 17px; font-weight: 600; line-height: 1.35; }
+.app-about-steps p { margin-top: .2rem; color: var(--app-muted); font-size: 14px; line-height: 1.5; }
+.app-about-note { max-width: 34rem; margin-top: 2rem; padding: 1.1rem 1.35rem; border-left: 3px solid var(--paint-cyan); border-radius: 0 .75rem .75rem 0; background: rgba(255, 255, 255, .04); color: var(--app-text); font-size: 15px; line-height: 1.7; }
+.app-about-action { margin-top: 2rem; }
+
+.app-about-visual { position: relative; isolation: isolate; }
+.app-about-glow { position: absolute; inset: 12% 6% 2%; z-index: -1; border-radius: 50%; background: radial-gradient(closest-side, rgba(35, 150, 235, .3), transparent); filter: blur(34px); pointer-events: none; }
+/* The 3D model draws on a transparent canvas, so it floats on the page's background. */
+.app-about-stage { position: relative; aspect-ratio: 8 / 7; }
+.app-about-canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; }
+.app-about-fallback { width: 100%; height: 100%; border: 1px solid var(--app-line); border-radius: clamp(20px, 2vw, 28px); object-fit: cover; }
+/* Each point is a dot on the model, placed by the scene every frame; a line rises from it to an icon in a ring, with the label beside it. */
+.app-about-spots { position: absolute; inset: 0; pointer-events: none; }
+.app-about-spot { --dot: .7rem; --icon: 2.5rem; --line: var(--reach); position: absolute; top: 0; left: 0; width: 0; height: 0; transform: translate3d(var(--sx, -100vw), var(--sy, 0), 0); }
+.app-about-spot-dot { position: absolute; left: calc(var(--dot) / -2); top: calc(var(--dot) / -2); width: var(--dot); height: var(--dot); border: 2px solid #fff; border-radius: 50%; background: var(--paint-cyan); box-shadow: 0 0 0 4px rgba(35, 199, 255, .25), 0 0 14px rgba(35, 199, 255, .8); }
+.app-about-spot-dot::after { content: ""; position: absolute; inset: -2px; border: 1px solid var(--paint-cyan); border-radius: 50%; opacity: 0; }
+.app-about-spot-line { position: absolute; bottom: 0; left: -.5px; width: 1px; height: var(--line); background: linear-gradient(to top, var(--paint-cyan), rgba(35, 199, 255, .35)); transform-origin: bottom; }
+.app-about-spot-badge { position: absolute; bottom: var(--line); left: calc(var(--icon) / -2); display: flex; align-items: center; white-space: nowrap; transform-origin: calc(var(--icon) / 2) 100%; }
+.app-about-spot.is-left .app-about-spot-badge { right: calc(var(--icon) / -2); left: auto; flex-direction: row-reverse; transform-origin: calc(100% - var(--icon) / 2) 100%; }
+.app-about-spot-icon { position: relative; z-index: 1; display: grid; flex: none; place-items: center; width: var(--icon); height: var(--icon); border: 1.5px solid var(--paint-cyan); border-radius: 50%; background: #061a33; color: var(--paint-cyan); box-shadow: 0 0 0 4px rgba(6, 26, 51, .55), 0 10px 24px rgba(0, 0, 0, .45); }
+.app-about-spot-icon svg { width: 1.15rem; height: 1.15rem; }
+.app-about-spot-label { margin-left: -.4rem; padding: .55rem .9rem .55rem 1.05rem; border: 1px solid rgba(56, 189, 248, .22); border-radius: .5rem; background: rgba(5, 18, 38, .9); color: #fff; font-size: 13px; font-weight: 600; line-height: 1.2; box-shadow: 0 12px 28px rgba(0, 0, 0, .45); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.app-about-spot.is-left .app-about-spot-label { margin: 0 -.4rem 0 0; padding: .55rem 1.05rem .55rem .9rem; }
+/* The labels wait for the model to assemble, then arrive one after another: the dot, its line, then the label. */
+.app-about-spots { opacity: 0; }
+.app-about-visual[data-ready] .app-about-spots { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .app-about-spot-dot { transform: scale(0); transition: transform .5s cubic-bezier(.34, 1.56, .64, 1) calc(var(--i) * .18s); }
+  .app-about-spot-line { transform: scaleY(0); transition: transform .45s cubic-bezier(.65, 0, .35, 1) calc(.2s + var(--i) * .18s); }
+  .app-about-spot-badge { opacity: 0; transform: translateY(8px) scale(.92); transition: opacity .5s ease calc(.45s + var(--i) * .18s), transform .6s cubic-bezier(.22, 1, .36, 1) calc(.45s + var(--i) * .18s); }
+  .app-about-visual[data-ready] :is(.app-about-spot-dot, .app-about-spot-line, .app-about-spot-badge) { opacity: 1; transform: none; }
+  /* Once a point has arrived, a ring keeps spreading from its dot. */
+  .app-about-visual[data-ready] .app-about-spot-dot::after { animation: appAboutPing 2.6s ease-out calc(1s + var(--i) * .35s) infinite; }
+}
+@screen lg { .app-about-grid { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(3rem, 5vw, 5.5rem); } }
+/* On phones the points shrink and their lines shorten, so the labels fit the smaller photo. */
+@screen sm-down {
+  .app-about-spot { --dot: .55rem; --icon: 1.9rem; --line: calc(var(--reach) * .55); }
+  .app-about-spot-icon svg { width: .9rem; height: .9rem; }
+  .app-about-spot-label { padding: .35rem .6rem .35rem .75rem; font-size: 11px; }
+  .app-about-spot.is-left .app-about-spot-label { padding: .35rem .75rem .35rem .6rem; }
+}
+
+@keyframes appAboutPing { 0% { opacity: .9; transform: scale(1); } 100% { opacity: 0; transform: scale(3); } }
 @keyframes appFloat { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, -10px, 0); } }
 @keyframes appRing { 0% { transform: scale(.6); opacity: 0; } 18% { opacity: .85; } 100% { transform: scale(1.4); opacity: 0; } }
 @keyframes appBreath { 0%, 100% { transform: scale(.95); opacity: .8; } 50% { transform: scale(1.04); opacity: 1; } }

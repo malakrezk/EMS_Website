@@ -86,9 +86,10 @@ export const homeServiceShowcase: ServiceShowcaseItem[] = [
     ],
     to: '/services/building-management',
     ctaLabel: 'Explore BMS Solutions',
-    cardAlt: 'Al-Najd Twin Towers building management dashboard, with HVAC, indoor environment, alarm, electrical, water and energy panels around a 3D model of the towers',
-    // The Al-Najd Twin Towers BMS dashboard, shown on the large card.
-    background: images.showcaseBmsDashboard,
+    cardAlt: 'CN-05 Tower building management dashboard, with energy, water tank, chiller, parking, occupancy and security panels around the tower',
+    // The strip shows the clip's first frame; the large card plays the CN-05 Tower BMS clip, which is 16:9, so it fills the card whole.
+    background: images.homeServiceBmsVideoPoster,
+    video: images.homeServiceBmsVideo,
   },
   {
     id: 'scada',
@@ -152,7 +153,9 @@ export const homeServiceShowcase: ServiceShowcaseItem[] = [
     to: '/services/digital-twin',
     ctaLabel: 'Explore Digital Twin Solutions',
     cardAlt: 'Digital twin of the Investors-Ext sewage lifting station: a 3D model of the station surrounded by its live energy, pump and flow panels',
+    // The strip shows the station dashboard; the large card plays the digital twin clip, which is 16:9, so it fills the card whole.
     background: images.solutionsApproachDashboard,
+    video: images.homeServiceDigitalTwinVideo,
   },
   {
     id: 'robotics',
@@ -167,9 +170,9 @@ export const homeServiceShowcase: ServiceShowcaseItem[] = [
     to: '/services/robotics-iot',
     ctaLabel: 'Explore Robotics Solutions',
     cardAlt: 'EMS AI assistant robot surrounded by holographic panels for live feeds, AI detections, incidents and camera health',
-    // A square image: it shows whole inside the large card rather than cropped to fill it.
+    // The strip shows the assistant image; the large card plays the robotics clip, which is 16:9, so it fills the card whole.
     background: images.homeServiceRobotics,
-    cardFit: 'contain',
+    video: images.homeServiceRoboticsVideo,
   },
   {
     id: 'mobile-applications',
@@ -184,9 +187,9 @@ export const homeServiceShowcase: ServiceShowcaseItem[] = [
     to: homeMobileApplicationService.to,
     ctaLabel: 'Explore Mobile App Solutions',
     cardAlt: 'EMS mobile application for a connected residential compound shown on a smartphone',
-    // A tall phone screen: it shows whole inside the large card rather than cropped to fill it.
+    // The strip shows the phone screen; the large card plays the app clip, which is 16:9, so it fills the card whole.
     background: images.parkLaneMobileApp,
-    cardFit: 'contain',
+    video: images.homeServiceMobileAppVideo,
   },
 ]
 

@@ -23,19 +23,45 @@ for (const width of [1440, 768, 390]) {
     await page.goto('/mobile-app')
     await expect(page).toHaveTitle(/PARK LANE Smart Community App/)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Smarter Living. Intelligently Connected.')
-    for (const name of ['Your home, in your hand.', 'One app for everyday community life.', 'Everything residents use, up close.', 'Just ask Parklane.', 'Intelligent Communities Start Here.']) {
+    for (const name of ['One App for the Whole Community', 'Your home, in your hand.','One app for everyday community life.', 'Everything residents use, up close.', 'Just ask Parklane.', 'Intelligent Communities Start Here.']) {
       await expect(page.getByRole('heading', { level: 2, name })).toBeAttached()
     }
     await expect(page.getByRole('link', { name: 'Explore the experience' })).toHaveAttribute('href', '#app-experience')
     await expect(page.locator('.app-closing').getByRole('link', { name: 'Contact EMS' })).toHaveAttribute('href', '/contact')
-    // Scroll through like a reader, so every lazy-loaded screenshot comes into range.
+    // Scroll through like a reader, so every lazy-loaded screenshot comes into range. Each stop is held briefly: the browser only starts
+    // a lazy image once it has drawn a frame with that image near the screen.
     const height = await page.evaluate(() => document.documentElement.scrollHeight)
-    for (let top = 0; top < height; top += 600) await page.evaluate(y => window.scrollTo({ top: y, behavior: 'instant' }), top)
+    for (let top = 0; top < height; top += 600) {
+      await page.evaluate(y => window.scrollTo({ top: y, behavior: 'instant' }), top)
+      await page.waitForTimeout(100)
+    }
     await expect.poll(() => imagesLoaded(page)).toBe(true)
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
     expect(errors).toEqual([])
   })
 }
+
+test('the about block lists how EMS delivers the app and labels the smart devices on a 3D apartment', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/mobile-app')
+  const about = page.locator('.app-about')
+  for (const step of ['Community Study', 'System Integration', 'Launch & Ongoing Support']) await expect(about.getByRole('heading', { level: 3, name: step })).toBeAttached()
+  await expect(about.getByRole('link', { name: 'Discuss your app' })).toHaveAttribute('href', '/contact')
+  await expect(about.getByRole('img', { name: /3D model of a smart apartment/ })).toBeAttached()
+  const spots = about.getByRole('list', { name: 'Smart devices in the apartment' }).getByRole('listitem')
+  await expect(spots).toHaveText(['Smart Curtains', 'Security', 'Smart Lighting', 'Climate Control', 'Smart Access'])
+  // Once the model is in view it assembles, then its labels appear on it, inside its frame, and none covers another.
+  await about.locator('.app-about-stage').scrollIntoViewIfNeeded()
+  await expect(about.locator('.app-about-visual')).toHaveAttribute('data-ready', 'true', { timeout: 15_000 })
+  await expect.poll(() => about.locator('.app-about-spot-badge').evaluateAll(badges => badges.every(badge => Number(getComputedStyle(badge).opacity) > .99)), { timeout: 10_000 }).toBe(true)
+  const stage = await about.locator('.app-about-stage').evaluate(node => node.getBoundingClientRect().toJSON() as DOMRect)
+  const boxes = await about.locator('.app-about-spot-badge').evaluateAll(badges => badges.map(badge => badge.getBoundingClientRect().toJSON() as DOMRect))
+  for (const [index, box] of boxes.entries()) {
+    expect(box.left >= stage.left && box.right <= stage.right && box.top >= stage.top && box.bottom <= stage.bottom).toBe(true)
+    for (const other of boxes.slice(index + 1)) expect(box.left < other.right && other.left < box.right && box.top < other.bottom && other.top < box.bottom).toBe(false)
+  }
+})
 
 test('the pinned story changes screen as the page scrolls and from its chapter buttons', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
