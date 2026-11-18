@@ -4,15 +4,19 @@ import { images } from '../src/constants/images'
 // Expected homepage showcase order (the order named under its heading), assets, button labels and destinations.
 // `heading` is the title over the service text when it differs from the card's short title.
 // `wide` is the image of the large card when it differs from the background; `fit` is 'contain' where that image shows whole, smaller.
-const homeServiceShowcase: { title: string; heading?: string; points?: string[]; background: string; cta: string; to: string; wide?: string; fit?: 'contain' }[] = [
-  { title: 'BMS', heading: 'Building Management Systems', points: ['Centralized Building Management', 'Smart Automation & Energy Efficiency', 'Intelligent Building Integration', 'BMS Modernization & Digital Transformation'], background: images.showcaseBmsDashboard, cta: 'Explore BMS Solutions', to: '/services/building-management' },
+// `video` is the clip the large card plays in place of its image; the strip still shows the image.
+const homeServiceShowcase: { title: string; heading?: string; points?: string[]; background: string; cta: string; to: string; wide?: string; fit?: 'contain'; video?: string }[] = [
+  { title: 'BMS', heading: 'Building Management Systems', points: ['Centralized Building Management', 'Smart Automation & Energy Efficiency', 'Intelligent Building Integration', 'BMS Modernization & Digital Transformation'], background: images.homeServiceBmsVideoPoster, video: images.homeServiceBmsVideo, cta: 'Explore BMS Solutions', to: '/services/building-management' },
   { title: 'SCADA', points: ['Water & Wastewater Automation', 'Centralized Monitoring & Control', 'PLC & SCADA Integration', 'SCADA Modernization & Digital Operations'], background: images.homeServiceDigitalTwin, cta: 'Explore SCADA Solutions', to: '/services/scada' },
   { title: 'IoT', points: ['Connected Assets & Sensors', 'Remote Asset Monitoring', 'IoT Dashboards & Operational Insights', 'BMS & SCADA Integration'], background: images.iotDashboard, cta: 'Explore IoT Solutions', to: '/services/iot' },
   { title: 'AI', heading: 'Artificial Intelligence', points: ['Predictive Maintenance & Fault Detection', 'Intelligent Energy Management', 'Operational Analytics & Anomaly Detection', 'AI & Digital Twin Integration'], background: images.homeServiceAi, cta: 'Explore AI Solutions', to: '/services/artificial-intelligence' },
-  { title: 'Digital Twin', points: ['Connected Digital Asset Representation', 'Operational Status & Performance Visualization', 'Maintenance & Energy Analysis', 'BMS, SCADA & AI Integration'], background: images.solutionsApproachDashboard, cta: 'Explore Digital Twin Solutions', to: '/services/digital-twin' },
-  { title: 'Robotics', points: ['Interactive Virtual Assistant', 'Voice & Text Interaction', 'Operational Data Assistance', 'Integrated Platform Support'], background: images.homeServiceRobotics, cta: 'Explore Robotics Solutions', to: '/services/robotics-iot', fit: 'contain' },
-  { title: 'Mobile Applications', points: ['Mobile Monitoring & Dashboards', 'Alarms & Event Notifications', 'Maintenance & Work Order Management', 'Connected Multi-Site Operations'], background: images.parkLaneMobileApp, fit: 'contain', cta: 'Explore Mobile App Solutions', to: '/mobile-app' },
+  { title: 'Digital Twin', points: ['Connected Digital Asset Representation', 'Operational Status & Performance Visualization', 'Maintenance & Energy Analysis', 'BMS, SCADA & AI Integration'], background: images.solutionsApproachDashboard, video: images.homeServiceDigitalTwinVideo, cta: 'Explore Digital Twin Solutions', to: '/services/digital-twin' },
+  { title: 'Robotics', points: ['Interactive Virtual Assistant', 'Voice & Text Interaction', 'Operational Data Assistance', 'Integrated Platform Support'], background: images.homeServiceRobotics, video: images.homeServiceRoboticsVideo, cta: 'Explore Robotics Solutions', to: '/services/robotics-iot' },
+  { title: 'Mobile Applications', points: ['Mobile Monitoring & Dashboards', 'Alarms & Event Notifications', 'Maintenance & Work Order Management', 'Connected Multi-Site Operations'], background: images.parkLaneMobileApp, video: images.homeServiceMobileAppVideo, cta: 'Explore Mobile App Solutions', to: '/mobile-app' },
 ]
+
+// The intrinsic width of a loaded image or clip: 0 until it has loaded.
+const mediaWidth = (node: Element) => node instanceof HTMLVideoElement ? node.videoWidth : (node as HTMLImageElement).naturalWidth
 
 // Scroll progress that settles on scene k (0-based) of the 6-scene gallery timeline.
 const sceneProgress = (scene: number) => (scene * 2.6 + .4) / (5 * 2.6 + .8)
@@ -144,13 +148,13 @@ test('home services showcase pairs every service with its photo and route', asyn
     // Only the pill of the service in focus is pressed.
     await expect(pills.nth(index)).toHaveAttribute('aria-pressed', 'true')
     await expect(services.locator('.home-showcase-pill[aria-pressed="true"]')).toHaveCount(1)
-    // The large card shows the service's photo, the wide image or else the background, over the strip's view of the same photo.
+    // The large card shows the service's clip or else its photo, the wide image or else the background, over the strip's view of the photo.
     const card = services.locator('.home-showcase-card.is-active img.is-strip')
     await expect(card).toHaveAttribute('src', service.wide ?? service.background)
     await expect(card).not.toHaveAttribute('alt', '')
-    const wide = services.locator('.home-showcase-card.is-active img.is-wide')
-    await expect(wide).toHaveAttribute('src', service.wide ?? service.background)
-    await expect.poll(() => wide.evaluate(node => (node as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
+    const wide = services.locator(`.home-showcase-card.is-active ${service.video ? 'video' : 'img'}.is-wide`)
+    await expect(wide).toHaveAttribute('src', service.video ?? service.wide ?? service.background)
+    await expect.poll(() => wide.evaluate(mediaWidth)).toBeGreaterThan(0)
     // The next service waits in the strip beside it, showing the photo its large card will show.
     const next = homeServiceShowcase[(index + 1) % homeServiceShowcase.length]
     await expect(services.locator('.home-showcase-card:not(.is-active):not([aria-hidden="true"]) img.is-strip')).toHaveAttribute('src', next.wide ?? next.background)
@@ -173,9 +177,10 @@ for (const width of [1440, 768, 390]) {
     for (let step = 0; step < homeServiceShowcase.length; step++) {
       const frame = services.locator('.home-showcase-card.is-active .home-showcase-card-frame')
       const strip = services.locator('.home-showcase-card:not(.is-active):not([aria-hidden="true"]) .home-showcase-card-frame')
-      const image = frame.locator('img.is-wide')
+      // The large card's image, or the clip it plays in its place.
+      const image = frame.locator('.is-wide')
       await expect(image).toHaveCSS('object-fit', homeServiceShowcase[step].fit ?? 'cover')
-      await expect.poll(() => image.evaluate(node => (node as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
+      await expect.poll(() => image.evaluate(mediaWidth)).toBeGreaterThan(0)
       await expect(strip).toHaveCount(1)
       const [frameBox, imageBox, stripBox] = await Promise.all([frame.boundingBox(), image.boundingBox(), strip.boundingBox()])
       if (!frameBox || !imageBox || !stripBox) throw new Error('Active showcase card or strip is missing')
@@ -209,20 +214,23 @@ for (const [width, height] of [[1440, 900], [1280, 800]]) {
     const services = page.locator('#home-services')
     await services.scrollIntoViewIfNeeded()
     const frame = services.locator('.home-showcase-card.is-active .home-showcase-card-frame')
-    const image = frame.locator('img.is-wide')
-    await expect.poll(() => image.evaluate(node => (node as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
-    const [frameBox, titleBox, windowBox, ctaBox, pillsBox, introBox] = await Promise.all([
+    // The large card shows the service's photo or plays its clip.
+    const media = frame.locator('.is-wide')
+    const mediaSize = () => media.evaluate(node => node instanceof HTMLVideoElement ? [node.videoWidth, node.videoHeight] : [(node as HTMLImageElement).naturalWidth, (node as HTMLImageElement).naturalHeight])
+    await expect.poll(async () => (await mediaSize())[0]).toBeGreaterThan(0)
+    const [frameBox, titleBox, copyBox, windowBox, ctaBox, pillsBox, introBox] = await Promise.all([
       frame.boundingBox(),
       services.locator('.home-showcase-text .home-showcase-title:not(.is-sizer)').boundingBox(),
+      services.locator('.home-showcase-copy').boundingBox(),
       services.locator('.home-showcase-desc-row').boundingBox(),
       services.locator('.home-showcase-cta').boundingBox(),
       services.locator('.home-showcase-pills').boundingBox(),
       services.locator('.home-showcase-intro').boundingBox(),
     ])
-    if (!frameBox || !titleBox || !windowBox || !ctaBox || !pillsBox || !introBox) throw new Error('Showcase card, text, button, pills or heading is missing')
-    // The service's title is centred above the row, with the pills centred under it. Under them the text and the photo stand apart, with no
-    // panel shared between them and no caption over either card: the key points' window starts level with the photo's top, and the button
-    // follows the window and ends level with its bottom.
+    if (!frameBox || !titleBox || !copyBox || !windowBox || !ctaBox || !pillsBox || !introBox) throw new Error('Showcase card, text, button, pills or heading is missing')
+    // The service's title is centred above the row, with the pills centred under it. Under them the text and the photo stand apart, each in a
+    // card of its own, with no panel shared between them and no caption over either: the text card has the photo card's top and bottom, the
+    // key points' window starts at its top edge, and the button follows the window inside the card.
     await expect(services.locator('.home-showcase-intro')).toHaveCSS('text-align', 'center')
     expect(titleBox.y + titleBox.height).toBeLessThanOrEqual(pillsBox.y)
     expect(pillsBox.y + pillsBox.height).toBeLessThanOrEqual(introBox.y + introBox.height)
@@ -231,17 +239,19 @@ for (const [width, height] of [[1440, 900], [1280, 800]]) {
     expect(new Set(pillRow.map(Math.round)).size).toBe(1)
     expect(introBox.y + introBox.height).toBeLessThan(frameBox.y)
     await expect(services.locator('.home-showcase-panel')).toHaveCount(0)
-    expect(windowBox.x + windowBox.width).toBeLessThan(frameBox.x)
+    expect(copyBox.x + copyBox.width).toBeLessThan(frameBox.x)
     await expect(services.locator('.home-showcase-card-caption')).toHaveCount(0)
-    expect(Math.abs(windowBox.y - frameBox.y)).toBeLessThan(2)
+    expect(Math.abs(copyBox.y - frameBox.y)).toBeLessThan(2)
+    expect(Math.abs(copyBox.y + copyBox.height - (frameBox.y + frameBox.height))).toBeLessThan(2)
+    expect(Math.abs(windowBox.y - copyBox.y)).toBeLessThan(2)
     expect(Math.abs(ctaBox.x - windowBox.x)).toBeLessThan(2)
     expect(ctaBox.y).toBeGreaterThan(windowBox.y + windowBox.height)
-    expect(Math.abs(ctaBox.y + ctaBox.height - (frameBox.y + frameBox.height))).toBeLessThan(2)
+    expect(ctaBox.y + ctaBox.height).toBeLessThan(copyBox.y + copyBox.height)
     // The photo stands whole on its own card, with no fade into the text beside it.
     await expect(frame).toHaveCSS('mask-image', 'none')
-    // The card has its image's shape, so the dashboard in it shows whole.
-    const ratio = await image.evaluate(node => (node as HTMLImageElement).naturalWidth / (node as HTMLImageElement).naturalHeight)
-    expect(Math.abs(frameBox.width / frameBox.height - ratio)).toBeLessThan(.02)
+    // The card has its photo's or clip's shape, so the dashboard in it shows whole.
+    const [mediaWidth, mediaHeight] = await mediaSize()
+    expect(Math.abs(frameBox.width / frameBox.height - mediaWidth / mediaHeight)).toBeLessThan(.02)
   })
 }
 
@@ -255,7 +265,8 @@ test('home services showcase loops the key points beside the photo and holds the
   const loop = services.locator('.home-showcase-description:not(.is-sizer) .home-showcase-loop')
   // The list climbs inside a clipped window, followed by a copy that assistive technology skips.
   await expect(pointsWindow).toHaveCSS('overflow', 'hidden')
-  await expect(loop).toHaveCSS('animation-name', 'homeShowcaseLoop')
+  // A one-time lead-in carries the list up from a little below its resting place, then the endless climb takes over.
+  await expect(loop).toHaveCSS('animation-name', 'homeShowcaseLoopIn, homeShowcaseLoop')
   await expect(loop.locator('.home-showcase-points')).toHaveCount(2)
   await expect(loop.locator('.home-showcase-points').nth(1)).toHaveAttribute('aria-hidden', 'true')
   // It moves on its own and holds still while the pointer is over it.
@@ -263,7 +274,7 @@ test('home services showcase loops the key points beside the photo and holds the
   const start = await offset()
   await expect.poll(offset).toBeLessThan(start - 5)
   await pointsWindow.hover()
-  await expect(loop).toHaveCSS('animation-play-state', 'paused')
+  await expect(loop).toHaveCSS('animation-play-state', /^paused(, paused)*$/)
   const held = await offset()
   await page.waitForTimeout(600)
   expect(await offset()).toBeCloseTo(held, 0)

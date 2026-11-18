@@ -67,6 +67,8 @@ export interface ServiceShowcaseItem {
   wide?: string
   /** How that image sits on the large card: 'contain' shows all of it, smaller, e.g. a tall phone screen; by default it fills the card. */
   cardFit?: 'contain'
+  /** Optional muted, looping clip that plays on the large card in place of the image; the image still shows on the strip. */
+  video?: string
 }
 
 /** Video shown in the homepage large player: any project or service clip. */

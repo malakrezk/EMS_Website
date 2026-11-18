@@ -87,7 +87,7 @@ export default function CaseStudiesSection({ reducedMotion, setActiveVideo }: Ca
       <div aria-hidden="true" className="home-data-particle pointer-events-none absolute right-[17%] top-[42%] h-1 w-1 rounded-full bg-paint-primary/70 shadow-[0_0_14px_rgba(41,155,240,.7)] [animation-delay:-1.8s]" />
       <div aria-hidden="true" className="home-data-particle pointer-events-none absolute bottom-[18%] left-[46%] h-1 w-1 rounded-full bg-paint-cyan/55 shadow-[0_0_12px_rgba(35,199,255,.6)] [animation-delay:-3.2s]" />
       <Container className="relative">
-        <div className="flex flex-col items-center text-center"><SectionTitle eyebrow="Projects" title="Complex Systems. Clear Results." text="Selected EMS applications show how complex infrastructure becomes a clearer, connected operating environment." align="center" /><Link to="/projects" className="home-reveal touch-target mt-6 inline-flex w-fit items-center gap-2 text-xs font-semibold text-paint-primary transition hover:gap-3">View all projects <HiOutlineArrowRight /></Link></div>
+        <div className="flex flex-col items-center text-center"><SectionTitle eyebrow="Projects" title="Complex Systems. Clear Results." text="Selected EMS applications show how complex infrastructure becomes a clearer, connected operating environment." align="center" /><Link to="/projects" className="home-reveal home-case-all touch-target mt-6 inline-flex w-fit items-center gap-2 text-paint-primary transition hover:gap-3">View all projects <HiOutlineArrowRight /></Link></div>
         <div className="mx-auto mt-8 grid w-full max-w-[1400px] gap-4 md:grid-cols-2 xl:grid-cols-3">
           {homeCaseStudies.map((project, index) => <motion.article key={project.id} initial={reducedMotion ? false : { opacity: 0, y: 34, scale: .96 }} whileInView={{ opacity: 1, y: 0, scale: 1 }} viewport={{ once: true, margin: '-80px' }} transition={{ duration: .75, delay: (index % 3) * .12, ease }} className={caseStudyCardClassName}>
             {/* The project's own image, blurred, fills the whole card so the media blends into it. */}
@@ -97,7 +97,7 @@ export default function CaseStudiesSection({ reducedMotion, setActiveVideo }: Ca
             <span aria-hidden="true" className="home-case-accent pointer-events-none absolute inset-x-0 top-0 z-30 h-[2px] bg-gradient-to-r from-transparent via-paint-cyan to-transparent" />
             <span aria-hidden="true" className="home-case-sweep pointer-events-none absolute inset-0 -translate-x-full bg-[linear-gradient(115deg,transparent_40%,rgba(148,224,255,.14)_50%,transparent_60%)] transition-transform duration-[1400ms] ease-out mix-blend-screen md:group-hover:translate-x-full" />
             <header className="home-case-copy relative z-20 min-h-[84px] px-4 py-6 sm:px-5">
-              <h3 className="font-serif text-[clamp(1.25rem,1.55vw,1.65rem)] leading-[1.12] text-white">{project.name}</h3>
+              <h3 className="home-case-name font-serif text-white">{project.name}</h3>
             </header>
             <div className="home-case-frame relative z-10 aspect-video shrink-0 overflow-hidden">
               {project.videoSrc
@@ -108,11 +108,11 @@ export default function CaseStudiesSection({ reducedMotion, setActiveVideo }: Ca
               {!project.videoSrc && !project.videoId && <span className="absolute bottom-4 left-5 rounded-full border border-white/15 bg-paint-section/75 px-3 py-1.5 font-mono text-[8px] uppercase tracking-[.18em] text-paint-primary backdrop-blur-xl">{project.industry}</span>}
             </div>
             <div className="home-case-copy relative z-20 flex flex-1 flex-col p-4 sm:p-5">
-              <p className="text-[11px] leading-5 text-slate-400 sm:text-[12px]">{project.description}</p>
+              <p className="home-case-text">{project.description}</p>
               <div className="mt-4 space-y-1.5 border-t border-white/10 pt-4">
-                {project.highlights.map(highlight => <p key={highlight} className="text-[11px] font-semibold text-paint-cyan">{highlight}</p>)}
+                {project.highlights.map(highlight => <p key={highlight} className="home-case-highlight">{highlight}</p>)}
               </div>
-              <Link to={`/projects/${project.id}`} className="mt-auto inline-flex w-fit items-center gap-2 pt-5 text-[11px] font-semibold text-paint-muted transition hover:gap-3 hover:text-paint-accent focus-visible:text-paint-accent">Read the full story <HiOutlineArrowUpRight className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" /></Link>
+              <Link to={`/projects/${project.id}`} className="mt-auto inline-flex w-fit items-center gap-2 pt-5 home-case-link text-paint-muted transition hover:gap-3 hover:text-paint-accent focus-visible:text-paint-accent">Read the full story <HiOutlineArrowUpRight className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" /></Link>
             </div>
           </motion.article>)}
           <motion.article initial={reducedMotion ? false : { opacity: 0, y: 34, scale: .96 }} whileInView={{ opacity: 1, y: 0, scale: 1 }} viewport={{ once: true, margin: '-80px' }} transition={{ duration: .75, ease }} className={caseStudyCardClassName}>
@@ -121,16 +121,16 @@ export default function CaseStudiesSection({ reducedMotion, setActiveVideo }: Ca
             <span aria-hidden="true" className="home-case-shade" />
             <span aria-hidden="true" className="home-case-accent pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-paint-cyan to-transparent" />
             <header className="home-case-copy relative z-20 min-h-[84px] px-4 py-6 sm:px-5">
-              <h3 className="font-serif text-[clamp(1.25rem,1.55vw,1.65rem)] leading-[1.12] text-white">{homeMobileApplicationService.title}</h3>
+              <h3 className="home-case-name font-serif text-white">{homeMobileApplicationService.title}</h3>
             </header>
             <div className="home-case-frame relative z-10 aspect-video shrink-0 overflow-hidden">
               <CaseVideo clip={{ name: homeMobileApplicationService.title, location: homeMobileApplicationService.subtitle, videoSrc: homeMobileApplicationService.videoSrc }} onOpen={setActiveVideo} />
               <span className="pointer-events-none absolute right-4 top-4 z-10 rounded-full border border-cyan-200/20 bg-paint-navy/70 px-2 py-1 text-[9px] font-semibold uppercase tracking-wider text-paint-cyan backdrop-blur">Mobile Solutions</span>
             </div>
             <div className="home-case-copy relative z-20 flex flex-1 flex-col p-4 sm:p-5">
-              <p className="text-[11px] leading-5 text-slate-400 sm:text-[12px]">{homeMobileApplicationService.description}</p>
-              <div className="mt-4 space-y-1.5 border-t border-white/10 pt-4">{homeMobileApplicationService.highlights.map(highlight => <p key={highlight} className="text-[11px] font-semibold text-paint-cyan">{highlight}</p>)}</div>
-              <Link to={homeMobileApplicationService.to} className="mt-auto inline-flex w-fit items-center gap-2 pt-5 text-[11px] font-semibold text-paint-muted transition hover:gap-3 hover:text-paint-accent focus-visible:text-paint-accent">{homeMobileApplicationService.cta}<HiOutlineArrowUpRight aria-hidden="true" /></Link>
+              <p className="home-case-text">{homeMobileApplicationService.description}</p>
+              <div className="mt-4 space-y-1.5 border-t border-white/10 pt-4">{homeMobileApplicationService.highlights.map(highlight => <p key={highlight} className="home-case-highlight">{highlight}</p>)}</div>
+              <Link to={homeMobileApplicationService.to} className="mt-auto inline-flex w-fit items-center gap-2 pt-5 home-case-link text-paint-muted transition hover:gap-3 hover:text-paint-accent focus-visible:text-paint-accent">{homeMobileApplicationService.cta}<HiOutlineArrowUpRight aria-hidden="true" /></Link>
             </div>
           </motion.article>
         </div>

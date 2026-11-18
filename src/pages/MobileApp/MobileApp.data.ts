@@ -1,4 +1,7 @@
+import type { IconType } from 'react-icons'
+import { LuBlinds, LuLightbulb, LuLockKeyhole, LuShieldCheck, LuSnowflake } from 'react-icons/lu'
 import { images } from '../../constants/images'
+import type { ApartmentAnchor } from './components/apartmentScene'
 import { transitions } from '../../theme/transitions'
 
 export const ease = transitions.reveal
@@ -63,6 +66,40 @@ export const hero = {
     { id: 'energy', image: appDetails.energy },
     { id: 'pass', image: appDetails.guestPass },
   ],
+}
+
+/** A labelled point on the 3D apartment. Where it sits on the model is set in components/apartmentScene.ts, under the same id. */
+export interface AppSpot {
+  id: ApartmentAnchor
+  label: string
+  icon: IconType
+  /** Labels on the right of the model read to the left of their icon. */
+  side?: 'left'
+  /** The height of the line from the point up to the label, in rem; staggered so neighbouring labels do not meet. */
+  reach?: number
+}
+
+export const about = {
+  label: 'About the app',
+  titleLines: ['One App for the', 'Whole Community'],
+  text: 'EMS designs and delivers the complete resident app, from studying the community and its building systems, through design, integration and launch, to ongoing support.',
+  steps: [
+    { title: 'Community Study', text: 'Understanding the development and what its residents need' },
+    { title: 'System Integration', text: 'Connecting BMS, access control, parking and services' },
+    { title: 'Launch & Ongoing Support', text: 'Updates, monitoring and maintenance after go-live' },
+  ],
+  note: 'Built for comfort, security and convenience — and designed to grow with your community.',
+  cta: { label: 'Discuss your app', to: '/contact' },
+  model: 'A 3D model of a smart apartment with its living room, kitchen, dining area, bedroom, bathroom and balcony, marking its smart curtains, security camera, lighting, air conditioning and door lock',
+  // Shown instead of the model only where the browser cannot draw 3D.
+  fallback: { src: images.sectorCompoundsParkLane, alt: 'Park Lane Compoundhood at dusk: residential towers around a lit central walkway, gardens and a lawn', width: 1448, height: 1086 },
+  spots: [
+    { id: 'curtains', label: 'Smart Curtains', icon: LuBlinds, reach: 3 },
+    { id: 'security', label: 'Security', icon: LuShieldCheck, reach: 2.25 },
+    { id: 'lighting', label: 'Smart Lighting', icon: LuLightbulb, reach: 4.5 },
+    { id: 'climate', label: 'Climate Control', icon: LuSnowflake, side: 'left', reach: 2.5 },
+    { id: 'access', label: 'Smart Access', icon: LuLockKeyhole, side: 'left', reach: 2.5 },
+  ] satisfies AppSpot[],
 }
 
 export const experience = {

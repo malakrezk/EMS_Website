@@ -109,6 +109,17 @@ export const images = {
   "homeServiceScada": "/home-service-scada.webp",
   "homeServiceAi": "/home-service-ai.webp",
   "homeServiceRobotics": "/home-service-robotics-assistant.webp",
+  "homeServiceRoboticsVideo": "/robotics%20vid.mp4",
+  "homeServiceDigitalTwinVideo": "/Digital%20twin%20vid.mp4",
+  // 0:10 to 0:23 of "cn-05-buildings.mp4", without sound, and its first frame.
+  "homeServiceBmsVideo": "/home-service-bms-video.mp4",
+  "homeServiceBmsVideoPoster": "/home-service-bms-video-poster.webp",
+  // 0:54 to 1:20 of "Najd_appvid.mp4", at 1080p and without sound.
+  "homeServiceMobileAppVideo": "/najd-app-video.mp4",
+  // Crops of "Photorealistic Smart Building BMS Control.png" (the tower and its system cards) and
+  // "Futuristic AI Command Center Dashboard.png" (insights, the analytics engine and predictive maintenance).
+  "twinBuildingPhotoreal": "/twin-building-photoreal.webp",
+  "twinAiCommandCenter": "/twin-ai-command-center.webp",
   "homeServiceDigitalTwin": "/home-service-digital-twin.webp",
   "homeServiceIot": "/home-service-iot.webp",
   "homeServiceRoboticsCard": "/home-service-robotics-card.webp",
