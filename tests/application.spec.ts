@@ -197,6 +197,23 @@ test('home carousels and video preview work with motion enabled', async ({ page 
   await expect(page.getByRole('dialog')).toHaveCount(0)
 })
 
+// The low-poly smart building story (components/InfrastructureStory.tsx) is kept but not rendered; the hero's tower film replaced it.
+// Re-enable this test if <InfrastructureStory /> is brought back in Home.tsx.
+test.skip('home smart building story follows the scroll and leads on to the services', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/')
+  // It is the second block, between the hero and the services showcase.
+  await expect(page.locator('#home-story')).toBeAttached()
+  const blocks = await page.locator('.home-page-shell > section').evaluateAll(sections => sections.slice(0, 3).map(section => section.id))
+  expect(blocks).toEqual(['home-hero', 'home-story', 'home-services'])
+  const story = page.locator('#home-story')
+  await expect(story.getByRole('heading', { name: 'Inside Intelligent Infrastructure', level: 2 })).toBeVisible()
+  await expect(story.getByRole('link', { name: 'View Services' }).first()).toHaveAttribute('href', '/services')
+  // The rail takes the visitor along the pinned scroll to a chapter.
+  await story.getByRole('navigation', { name: 'Inside intelligent infrastructure' }).getByRole('button', { name: 'Real-Time Data' }).click()
+  await expect(story.getByRole('heading', { name: 'Real-Time Data', level: 3 })).toBeVisible()
+})
+
 test('sector switching remains functional', async ({ page }) => {
   await page.goto('/solutions')
   await page.locator('.solutions-sector-rail button').nth(1).click()

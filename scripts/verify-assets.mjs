@@ -12,6 +12,21 @@ if (missing.length) {
   process.exitCode = 1
 } else console.log('All registered local assets exist.')
 
+// The Home hero's film (src/pages/Home/towerFilm.json, written by scripts/tower-film/build.mjs): every file the site can ask for.
+const film = JSON.parse(fs.readFileSync('src/pages/Home/towerFilm.json', 'utf8'))
+const moves = film.transitions.flatMap(({ from, to }) => [`t${from}-${to}.mp4`, `t${to}-${from}.mp4`])
+const filmFiles = [
+  ...Object.keys(film.video).flatMap(variant => ['opening.mp4', ...moves].map(name => `${variant}/${name}`)),
+  ...Object.keys(film.stills).flatMap(variant => film.chapters.map((_, index) => `stills/${variant}/chapter-${index}.webp`)),
+  'opening-poster-hd.webp', 'opening-poster-phone.webp',
+]
+const filmMissing = filmFiles.filter(name => !fs.existsSync(path.join('public', film.base, name)))
+console.log(`Checked ${filmFiles.length} files of the Home hero's film.`)
+if (filmMissing.length) {
+  console.error('Missing film files:', filmMissing)
+  process.exitCode = 1
+}
+
 for (const font of ['@fontsource/cormorant-garamond/600.css', '@fontsource/space-grotesk/500.css']) {
   if (!fs.existsSync(path.join('node_modules', font))) { console.error('Missing local font:', font); process.exitCode = 1 }
 }

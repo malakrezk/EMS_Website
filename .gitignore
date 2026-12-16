@@ -14,3 +14,6 @@ artifacts/
 test-results/
 playwright-report/
 type-errors.txt
+
+# Source video too large for GitHub (104.5 MB); the site uses its cut, najd-app-video.mp4
+public/Najd_appvid.mp4

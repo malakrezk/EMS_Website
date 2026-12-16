@@ -169,5 +169,20 @@ export const images = {
   "iotHeroWater": "/iot-hero-water.jpg",
   "iotDashboardsWall": "/iot-dashboards-wall.jpg",
   "iotIndustrial": "/iot-industrial.jpg",
-  "heroData3": "/hero-data-3.webp"
+  "heroData3": "/hero-data-3.webp",
+  // Thumbnails of the Home hero's tower detail cards, 240x150: the first eight are cut from "Photorealistic Smart Building BMS Control.png"
+  // (its system cards and control-room screens), the rest from scenes of the tower film (Videos/ems-cinematic-tower.mp4.mp4).
+  "towerDetailLighting": "/tower-details/lighting.webp",
+  "towerDetailSecurity": "/tower-details/security.webp",
+  "towerDetailElevator": "/tower-details/elevator.webp",
+  "towerDetailVentilation": "/tower-details/ventilation.webp",
+  "towerDetailTemperature": "/tower-details/temperature.webp",
+  "towerDetailEnergy": "/tower-details/energy.webp",
+  "towerDetailModel": "/tower-details/model.webp",
+  "towerDetailDashboards": "/tower-details/dashboards.webp",
+  "towerDetailTanks": "/tower-details/tanks.webp",
+  "towerDetailPumps": "/tower-details/pumps.webp",
+  "towerDetailPanels": "/tower-details/panels.webp",
+  "towerDetailSensors": "/tower-details/sensors.webp",
+  "towerDetailEquipment": "/tower-details/equipment.webp"
 } as const

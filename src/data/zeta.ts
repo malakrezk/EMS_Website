@@ -30,4 +30,4 @@ export const deploymentModels = [
   { icon: HiOutlineWrenchScrewdriver, title: 'Integrated platform', text: 'BMS, SCADA, IoT and AI brought together through ZETA.' },
 ]
 export const regionalMarkets = ['Egypt', 'Kuwait', 'United Arab Emirates', 'Saudi Arabia']
-export const technologyPartners = ['Siemens', 'Cisco', 'Python', 'Visual Studio', 'AWS', 'Oracle']
+export const technologyPartners = ['Siemens', 'Python', 'Visual Studio', 'AWS', 'Oracle']

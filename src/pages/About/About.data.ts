@@ -145,10 +145,9 @@ export const ecosystem = {
 export const technology = {
   label: '05 / Technology Ecosystem',
   title: 'Connected Through Technology.',
-  intro: 'EMS projects draw on technologies from established global vendors across industrial automation, networking and enterprise data.',
+  intro: 'EMS projects draw on technologies from established global vendors across industrial automation and enterprise data.',
   brands: [
     { id: 'siemens', name: 'Siemens', logo: media.siemens, domain: 'Industrial automation & control' },
-    { id: 'cisco', name: 'Cisco', logo: media.cisco, domain: 'Networking & connectivity' },
     { id: 'oracle', name: 'Oracle', logo: media.oracle, domain: 'Databases & enterprise data' },
   ],
   toolkit: { title: 'Also in our development toolkit', items: ['Python', 'Visual Studio'] },

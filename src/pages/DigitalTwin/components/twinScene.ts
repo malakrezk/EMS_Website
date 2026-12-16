@@ -24,8 +24,22 @@ export interface TwinSceneOptions {
   still: boolean
   /** Called after every rendered frame with the eased progress, for the page to place its text and labels. */
   onFrame?: (progress: number) => void
+  /** A story of its own: one camera stop and one set of layers per chapter. Without it the model tells the Digital Twin page's story. */
+  story?: TwinStoryPath
 }
 
+/** One camera stop: distance, turn and height above the horizon (degrees), and the height the camera looks at. */
+export interface TwinShot { r: number; az: number; el: number; ty: number }
+/** How far each layer of the model is shown, from 0 (hidden) to 1. */
+export interface TwinLayers { edges: number; fill: number; overlay: number; network: number; cut: number; scada: number; iot: number; ai: number; heat: number; predict: number; city: number }
+export interface TwinStoryPath {
+  shots: readonly TwinShot[]
+  states: readonly TwinLayers[]
+  /** The chapter at which the heat map moves on to its forecast. */
+  forecastAt: number
+}
+/** Every layer hidden: the starting point for a story's states. */
+export const TWIN_LAYERS_OFF: Readonly<TwinLayers> = { edges: 0, fill: 0, overlay: 0, network: 0, cut: 0, scada: 0, iot: 0, ai: 0, heat: 0, predict: 0, city: 0 }
 export interface TwinScene {
   setProgress: (progress: number) => void
   /** Turns the model by the given angle, in radians, on top of the story's camera path. */
@@ -64,14 +78,16 @@ const ANOMALY_FLOOR = 6
 /** The floor the BMS chapter opens up; everything above it lifts away by LIFT. */
 const CUT = 6
 const LIFT = 7.5
+/** The height of the floor the model opens to its rooms, for a story's camera to look into. */
+export const TWIN_OPEN_FLOOR_Y = floorY(CUT)
 
 // Sample occupancy by floor for the heat map, now and in the forecast.
 const OCCUPANCY_NOW = [.55, .62, .7, .78, .85, .82, .88, .8, .74, .4, .36, .33, .3, .42]
 const OCCUPANCY_LATER = [.3, .34, .4, .46, .5, .55, .52, .6, .66, .72, .78, .7, .64, .58]
 
 // ---------- The story: one camera stop and one set of layers per chapter ----------
-interface Shot { r: number; az: number; el: number; ty: number }
-interface Layers { edges: number; fill: number; overlay: number; network: number; cut: number; scada: number; iot: number; ai: number; heat: number; predict: number; city: number }
+type Shot = TwinShot
+type Layers = TwinLayers
 
 const SHOTS: Shot[] = [
   { r: 27, az: 38, el: 15, ty: 5.2 }, // the opening: the tower as a drawing
@@ -85,7 +101,7 @@ const SHOTS: Shot[] = [
   { r: 44, az: -220, el: 29, ty: 3.2 }, // EMS: the twin among the city
 ]
 
-const off: Layers = { edges: 0, fill: 0, overlay: 0, network: 0, cut: 0, scada: 0, iot: 0, ai: 0, heat: 0, predict: 0, city: 0 }
+const off: Layers = { ...TWIN_LAYERS_OFF }
 const STATES: Layers[] = [
   { ...off, edges: 1 },
   { ...off, edges: .06, fill: 1, network: 1 },
@@ -98,6 +114,7 @@ const STATES: Layers[] = [
   { ...off, edges: .45, fill: 1, overlay: .12, network: 1, city: 1 },
 ]
 export const TWIN_CHAPTER_COUNT = STATES.length
+const DEFAULT_STORY: TwinStoryPath = { shots: SHOTS, states: STATES, forecastAt: 7 }
 
 const smooth = (edge0: number, edge1: number, x: number) => {
   const t = MathUtils.clamp((x - edge0) / (edge1 - edge0), 0, 1)
@@ -274,6 +291,7 @@ function buildApartment(box: BoxGeometry) {
 
 export function createTwinScene(canvas: HTMLCanvasElement, options: TwinSceneOptions): TwinScene {
   const { lite, still, onFrame } = options
+  const { shots, states, forecastAt } = options.story ?? DEFAULT_STORY
   const pixelRatio = Math.min(window.devicePixelRatio || 1, lite ? 1.5 : 1.75)
   const renderer = new WebGLRenderer({ canvas, antialias: pixelRatio < 2, powerPreference: 'high-performance', alpha: true })
   renderer.setPixelRatio(pixelRatio)
@@ -760,13 +778,13 @@ export function createTwinScene(canvas: HTMLCanvasElement, options: TwinSceneOpt
   }
 
   const update = () => {
-    const last = STATES.length - 1
+    const last = states.length - 1
     const p = MathUtils.clamp(progress, 0, last)
     const i = Math.min(Math.floor(p), last - 1)
     const e = smooth(.18, .82, p - i)
-    const a = STATES[i], b = STATES[i + 1]
+    const a = states[i], b = states[i + 1]
     for (const key of Object.keys(layers) as (keyof Layers)[]) layers[key] = a[key] + (b[key] - a[key]) * e
-    const sa = SHOTS[i], sb = SHOTS[i + 1]
+    const sa = shots[i], sb = shots[i + 1]
     const sway = still ? 0 : Math.sin(time * .22) * 1.2
     const r = MathUtils.lerp(sa.r, sb.r, e) * (width < height ? 1.32 : 1)
     const az = MathUtils.degToRad(MathUtils.lerp(sa.az, sb.az, e) + sway) + turn
@@ -815,7 +833,7 @@ export function createTwinScene(canvas: HTMLCanvasElement, options: TwinSceneOpt
     roomLight.intensity = 9 * cut
 
     // The data layer over the floors: the twin's blue, the heat map for monitoring and the forecast, amber where AI flags a drift.
-    const forecast = smooth(6.55, 7.45, p)
+    const forecast = smooth(forecastAt - .45, forecastAt + .45, p)
     const pulse = .6 + .4 * Math.sin(time * 4.2)
     for (const { mesh, floors } of overlays) {
       ;(mesh.material as MeshBasicMaterial).opacity = overlay
