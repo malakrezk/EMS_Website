@@ -19,7 +19,7 @@
   .home-page-shell .home-hero-line-secondary { font-size:.82em; }
   .home-page-shell .home-hero-ampersand { display:inline-block;font-size:1.1em;line-height:.8; }
   .home-page-shell #home-hero .home-hero-column { width:min(560px,100%); }
-  .home-page-shell #home-hero .home-hero-column > .home-hero-support:first-child p { margin-left:.2rem;color:var(--paint-accent);font-size:clamp(.62rem,.72vw,.76rem);font-weight:700;letter-spacing:.24em; }
+  .home-page-shell #home-hero .home-hero-column > .home-hero-support:first-child p { margin-left:0;color:var(--paint-accent);font-size:clamp(.62rem,.72vw,.76rem);font-weight:700;letter-spacing:.24em; }
   .home-page-shell #home-hero .home-hero-eyebrow { max-width:100%;font-family:"Space Grotesk",sans-serif;font-size:clamp(11px,.85vw,14px);font-weight:500;line-height:1.4;letter-spacing:.22em;color:var(--paint-blue-45);overflow-wrap:anywhere; }
   .home-page-shell #home-hero .home-hero-description { color:var(--paint-muted);font-size:clamp(.9rem,1.1vw,1.02rem);line-height:1.75; }
   .home-page-shell #home-hero .home-hero-technologies { color:var(--paint-muted);font-size:clamp(.76rem,.9vw,.88rem);font-weight:500;letter-spacing:.015em; }
@@ -113,11 +113,10 @@
   .home-page-shell > .projects-bg > .projects-bg-floor { display:none; }
   /* Partners: a centred heading over one row of logo cards. */
   .home-page-shell #home-partners { position:relative;margin-top:clamp(3.5rem,6vw,5.5rem);background:transparent; }
-  .home-page-shell .home-partners-cards { position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2rem;max-width:47.5rem;margin:2.5rem auto 0; }
+  .home-page-shell .home-partners-cards { position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem;max-width:31rem;margin:2.5rem auto 0; }
   .home-page-shell .home-partner-logo-card { position:relative;display:flex;align-items:center;justify-content:center;height:112px;overflow:hidden;border:1px solid rgba(50,169,245,.16);border-radius:.875rem;background:rgba(9,30,58,.55);transition:transform .25s ease,border-color .25s ease; }
   .home-page-shell .home-partner-logo { display:block;width:auto;max-width:80%;object-fit:contain; }
   .home-page-shell .home-partner-logo-siemens { height:22px; }
-  .home-page-shell .home-partner-logo-cisco { height:38px; }
   /* Oracle's file is a square with the wordmark across its middle, so it is sized by width and the card trims the empty top and bottom. */
   .home-page-shell .home-partner-logo-oracle { position:absolute;top:50%;left:50%;width:124px;max-width:none;height:auto;transform:translate(-50%,-50%); }
   @media (hover:hover) and (prefers-reduced-motion:no-preference) { .home-page-shell .home-partner-logo-card:hover { transform:translateY(-4px);border-color:rgba(56,189,248,.6); } }
@@ -410,4 +409,499 @@
   }
 
 /* While a project video is open the navbar is hidden entirely. */
-html.home-video-open body header { visibility: hidden; opacity: 0; }
+
+/* =====================================================================================================================
+   The second block: the scroll-controlled 3D smart building (InfrastructureStory). Its own tokens, in the brand colours.
+   ===================================================================================================================== */
+.home-page-shell .home-story {
+  --home-ink: #ffffff;
+  --home-soft: rgba(236, 244, 252, .86);
+  --home-muted: var(--paint-muted);
+  --home-ground: var(--paint-navy);
+  --home-signal: var(--paint-cyan);
+  --home-h2: clamp(2.125rem, 3.8vw, 3.5rem);
+  --home-h3: clamp(1.75rem, 2.7vw, 2.5rem);
+  --home-lead: clamp(1.0625rem, 1.25vw, 1.25rem);
+  --home-section-space: clamp(6rem, 12vw, 10rem);
+}
+/* ---------- Inside intelligent infrastructure: the pinned 3D story ---------- */
+.home-page-shell .home-story { position: relative; }
+.home-page-shell .home-story-stage { position: relative; height: 100svh; overflow: hidden; background: var(--home-ground); }
+/* Under the stage the navy fades into the page background, so the block hands over softly to the services showcase. */
+.home-page-shell .home-story::after { display: block; height: clamp(4rem, 9vw, 7rem); background: linear-gradient(180deg, var(--home-ground), rgba(1, 11, 31, 0)); pointer-events: none; content: ""; }
+.home-page-shell .home-story-viewport { position: absolute; inset: 0; }
+.home-page-shell .home-story-canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
+.home-page-shell .home-story-canvas:active { cursor: grabbing; }
+.home-page-shell .home-story-fallback { display: block; width: 100%; height: 100%; object-fit: cover; opacity: .7; }
+/* A neutral scrim under the chapter text on the left and the rail along the foot, so both read over the city. */
+.home-page-shell .home-story-scrim { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(1, 11, 31, .88) 0%, rgba(1, 11, 31, .6) 26%, rgba(1, 11, 31, 0) 50%), linear-gradient(0deg, rgba(1, 11, 31, .92) 0%, rgba(1, 11, 31, 0) 20%); }
+/* Every chapter's text stands in the same place; the story shows one at a time. Before the script runs only the first shows. */
+.home-page-shell .home-story-panels {
+  position: absolute; inset: 0; display: grid; align-items: center; width: 100%; max-width: var(--container-width); margin-inline: auto;
+  padding-inline: var(--container-gutter); pointer-events: none;
+}
+.home-page-shell .home-story-panel { grid-area: 1 / 1; width: min(32rem, 40%); pointer-events: auto; will-change: transform, opacity; }
+.home-page-shell .home-story.is-scroll .home-story-panel:not(:first-child) { visibility: hidden; opacity: 0; }
+.home-page-shell .home-story-title { color: var(--home-ink); font-size: var(--home-h2); font-weight: 600; line-height: 1.04; letter-spacing: -.03em; }
+.home-page-shell .home-story-heading { color: var(--home-ink); font-size: var(--home-h3); font-weight: 600; line-height: 1.08; letter-spacing: -.025em; }
+.home-page-shell .home-story-text { max-width: 30rem; margin-top: 1.1rem; color: var(--home-soft); font-size: var(--home-lead); line-height: 1.55; }
+.home-page-shell .home-story-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.75rem; margin-top: 1.75rem; }
+.home-page-shell .home-story-skip {
+  display: inline-flex; min-height: 44px; align-items: center; color: var(--home-muted); font-size: .9375rem;
+  text-decoration: underline; text-underline-offset: 5px; transition: color .3s ease;
+}
+.home-page-shell .home-story-skip:hover { color: var(--home-ink); }
+.home-page-shell .home-story-action { min-height: 48px; font-size: .9375rem; }
+/* The rail names the chapters along the foot of the stage, the one in view in full white over a cyan bar. */
+.home-page-shell .home-story-rail { position: absolute; bottom: 1.75rem; left: 50%; z-index: 3; width: 100%; max-width: var(--container-width); padding-inline: var(--container-gutter); transform: translateX(-50%); }
+.home-page-shell .home-story-rail ol { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; }
+.home-page-shell .home-story-rail button {
+  min-height: 44px; color: rgba(175, 195, 219, .78); font-size: .875rem; font-weight: 500; text-decoration: underline; text-decoration-color: transparent;
+  text-decoration-thickness: 2px; text-underline-offset: 8px; transition: color .3s ease, text-decoration-color .3s ease;
+}
+.home-page-shell .home-story-rail button:hover { color: var(--home-ink); }
+.home-page-shell .home-story-rail button.is-current { color: var(--home-ink); text-decoration-color: var(--home-signal); }
+.home-page-shell .home-story-rail button:focus-visible,
+.home-page-shell .home-story-turn button:focus-visible,
+.home-page-shell .home-story-skip:focus-visible { outline: 2px solid var(--home-signal); outline-offset: 3px; border-radius: 4px; }
+.home-page-shell .home-story-bar { display: block; height: 3px; margin-top: .5rem; overflow: hidden; border-radius: 3px; background: rgba(255, 255, 255, .1); }
+.home-page-shell .home-story-bar > span { display: block; height: 100%; background: var(--home-signal); transform: scaleX(0); transform-origin: left; }
+.home-page-shell .home-story-tools { position: absolute; right: max(var(--container-gutter), calc((100% - var(--container-width)) / 2 + var(--container-gutter))); bottom: 6rem; z-index: 3; display: grid; justify-items: end; gap: .75rem; }
+.home-page-shell .home-story-note { color: var(--home-muted); font-size: .8125rem; }
+.home-page-shell .home-story-turn { display: flex; align-items: center; gap: .75rem; color: var(--home-soft); font-size: .875rem; }
+.home-page-shell .home-story-turn button {
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; background: rgba(255, 255, 255, .1); color: var(--home-ink);
+  transition: background-color .3s ease, transform .3s ease;
+}
+.home-page-shell .home-story-turn button:hover { background: rgba(255, 255, 255, .2); }
+.home-page-shell .home-story-turn button:active { transform: scale(.94); }
+.home-page-shell .home-story-turn svg { width: 18px; height: 18px; }
+/* Labels pinned to the model, in the glass of a technical overlay: a dot on the point, a stem, and the card above it. */
+.home-page-shell .home-story-callouts { position: absolute; inset: 0; pointer-events: none; }
+.home-page-shell .home-story-callout { position: absolute; top: 0; left: 0; visibility: hidden; will-change: transform, opacity; }
+.home-page-shell .home-story-callout-dot { position: absolute; top: -5px; left: -5px; width: 10px; height: 10px; border-radius: 999px; background: var(--home-signal); box-shadow: 0 0 0 4px rgba(35, 199, 255, .22); }
+.home-page-shell .home-story-callout-stem { position: absolute; bottom: 0; left: -.5px; width: 1px; height: 38px; background: rgba(125, 211, 252, .7); }
+.home-page-shell .home-story-callout-tag {
+  position: absolute; bottom: 38px; left: 10px; display: flex; gap: .7rem; align-items: flex-start; min-width: 11.5rem; padding: .7rem .85rem;
+  border: 1px solid rgba(125, 211, 252, .28); border-radius: .7rem; background: rgba(5, 20, 42, .66); color: var(--home-ink);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+.home-page-shell .home-story-callout.is-left .home-story-callout-tag { right: 10px; left: auto; }
+.home-page-shell .home-story-callout.is-below .home-story-callout-stem { top: 0; bottom: auto; }
+.home-page-shell .home-story-callout.is-below .home-story-callout-tag { top: 38px; bottom: auto; }
+.home-page-shell .home-story-callout-icon { display: grid; flex-shrink: 0; place-items: center; width: 2rem; height: 2rem; border-radius: .5rem; background: rgba(35, 199, 255, .14); color: var(--home-signal); }
+.home-page-shell .home-story-callout-icon svg { width: 18px; height: 18px; }
+.home-page-shell .home-story-callout-body { display: grid; gap: .15rem; min-width: 0; }
+.home-page-shell .home-story-callout-body strong { font-size: .875rem; font-weight: 600; line-height: 1.3; white-space: nowrap; }
+.home-page-shell .home-story-callout-row { display: flex; justify-content: space-between; gap: 1rem; color: var(--home-muted); font-size: .8125rem; line-height: 1.45; white-space: nowrap; }
+.home-page-shell .home-story-callout-row > span:last-child { color: var(--home-ink); font-variant-numeric: tabular-nums; }
+.home-page-shell .home-story-callout.is-alert .home-story-callout-dot { background: #f59e0b; box-shadow: 0 0 0 4px rgba(245, 158, 11, .25); }
+.home-page-shell .home-story-callout.is-alert .home-story-callout-stem { background: rgba(245, 158, 11, .8); }
+.home-page-shell .home-story-callout.is-alert .home-story-callout-tag { border-color: rgba(245, 158, 11, .5); }
+.home-page-shell .home-story-callout.is-alert .home-story-callout-icon { background: rgba(245, 158, 11, .16); color: #fbbf24; }
+/* Narrower screens: the model stands above the text, which sits at the foot of the stage over a scrim; the tools move to the top. */
+@screen lg-down {
+  .home-page-shell .home-story-scrim { background: none; }
+  .home-page-shell .home-story-stage::after { position: absolute; inset: auto 0 0; height: 58%; background: linear-gradient(0deg, var(--home-ground) 28%, rgba(1, 11, 31, 0)); pointer-events: none; content: ''; }
+  .home-page-shell .home-story-panels { z-index: 2; align-items: end; padding-bottom: 5.5rem; }
+  .home-page-shell .home-story-panel { width: min(36rem, 100%); }
+  .home-page-shell .home-story-tools { top: 5.5rem; bottom: auto; }
+  .home-page-shell .home-story-callout-tag { min-width: 0; padding: .5rem .65rem; }
+  .home-page-shell .home-story-callout-icon { display: none; }
+}
+@screen md-down {
+  .home-page-shell .home-story-rail ol { display: none; }
+  .home-page-shell .home-story-panels { padding-bottom: 3.25rem; }
+  .home-page-shell .home-story-text { font-size: 1rem; }
+  .home-page-shell .home-story-note { display: none; }
+  .home-page-shell .home-story-turn > span { display: none; }
+  .home-page-shell .home-story-callout-row:nth-child(n+3) { display: none; }
+}
+/* With reduced motion the stage is not pinned: the model rests in a block of its own and the chapters follow as a list. */
+.home-page-shell .home-story.is-still .home-story-stage { height: auto; overflow: visible; }
+.home-page-shell .home-story.is-still .home-story-viewport { position: relative; height: 72svh; }
+.home-page-shell .home-story.is-still .home-story-stage::after { display: none; }
+.home-page-shell .home-story.is-still .home-story-tools { top: auto; bottom: 1.5rem; }
+.home-page-shell .home-story.is-still .home-story-panels { position: static; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 3rem 4rem; padding-block: 4rem var(--home-section-space); }
+.home-page-shell .home-story.is-still .home-story-panel { grid-area: auto; width: auto; }
+.home-page-shell .home-story.is-still .home-story-panel:first-child { grid-column: 1 / -1; }
+
+/* =====================================================================================================================
+   The Home hero: the chapter film around and through the tower (CinematicTowerHero, towerFilm.ts): one gesture flies the camera to
+   the next service; its text stands at the left of the scene and an index of the services at the right.
+   The original video hero (components/HeroSection.tsx) and its rules above are kept unchanged so it can come back.
+   ===================================================================================================================== */
+.home-page-shell .home-film {
+  --film-ground: var(--paint-navy);
+  --film-ink: #ffffff;
+  --film-soft: rgba(236, 244, 252, .86);
+  --film-muted: rgba(175, 195, 219, .72);
+  --film-signal: var(--paint-cyan);
+  --film-hair: rgba(255, 255, 255, .14);
+  position: relative;
+}
+.home-page-shell .home-film-stage { position: relative; height: 100vh; height: 100svh; overflow: hidden; background: var(--film-ground); }
+/* Under the stage the navy fades into the page background, so the hero hands over softly to the services once it releases. */
+.home-page-shell .home-film::after { display: block; height: clamp(3rem, 7vw, 6rem); background: linear-gradient(180deg, var(--film-ground), rgba(1, 11, 31, 0)); pointer-events: none; content: ""; }
+
+/* ---------- The picture ----------
+   The script sizes the frame to the film's proportions and moves it to crop around each scene's subject. Inside it, the opening's first
+   frame (painted at once), then two stills and three videos laid one over another by towerFilm.ts: only what is on screen is shown
+   (is-on); a still fading in over another is lifted (is-top); is-fading lets a layer fade instead of switching. */
+.home-page-shell .home-film-media { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform-origin: 0 0; will-change: transform; }
+.home-page-shell .home-film-poster,
+.home-page-shell .home-film-layer { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.home-page-shell .home-film-layer { opacity: 0; visibility: hidden; pointer-events: none; }
+.home-page-shell .home-film-layer.is-on { opacity: 1; visibility: visible; }
+.home-page-shell .home-film-still { z-index: 1; }
+.home-page-shell .home-film-still.is-top { z-index: 2; }
+.home-page-shell .home-film-video { z-index: 3; }
+.home-page-shell .home-film-layer.is-fading { transition: opacity var(--fade, .26s) ease, visibility 0s linear var(--fade, .26s); }
+.home-page-shell .home-film-layer.is-fading.is-on { transition: opacity var(--fade, .26s) ease; }
+/* On portrait screens the film fills the upper part of the screen; its edges dissolve into the navy so it never reads as a box. */
+.home-page-shell .home-film-stage.is-portrait .home-film-media {
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 14%, #000 64%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 14%, #000 64%, transparent 100%);
+}
+/* A navy wash under the navigation, so its links read on a plain ground, and a faint one along the foot only; the sides are left untouched, so the film reads as one even picture
+   from edge to edge. */
+.home-page-shell .home-film-scrim {
+  position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(1, 11, 31, .42) 0, rgba(1, 11, 31, .26) 4.5rem, rgba(1, 11, 31, 0) 10rem),
+    linear-gradient(0deg, rgba(1, 11, 31, .1) 0%, rgba(1, 11, 31, 0) 14%);
+}
+/* Behind the text only, and only while there is text: a soft pool of navy that fades in and out with it, so the lines stay legible over
+   bright scenes without a panel or a band down the side. */
+.home-page-shell .home-film-shade {
+  position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0; transition: opacity .5s ease; will-change: opacity;
+  --shade: .46; --shade-wide: 44%; --shade-at: 54%;
+  background: radial-gradient(ellipse var(--shade-wide) 70% at 13% var(--shade-at), rgba(1, 11, 31, var(--shade)), rgba(1, 11, 31, calc(var(--shade) * .44)) 55%, rgba(1, 11, 31, 0) 100%);
+}
+/* The pool is fitted to the scene the text stands on (the stage carries the chapter's id): lighter where the film is already dark behind
+   the text, deeper over the lit apartment and the control room's screens, and lower where the text stands low. */
+.home-page-shell .home-film-stage[data-text="bms"] .home-film-shade { --shade: .38; }
+.home-page-shell .home-film-stage[data-text="scada"] .home-film-shade { --shade: .52; }
+.home-page-shell .home-film-stage[data-text="data-center"] .home-film-shade { --shade: .4; }
+.home-page-shell .home-film-stage[data-text="iot"] .home-film-shade { --shade: .68; --shade-wide: 47%; }
+.home-page-shell .home-film-stage[data-text="ai"] .home-film-shade { --shade: .7; --shade-wide: 47%; --shade-at: 68%; }
+.home-page-shell .home-film-stage[data-text="twin"] .home-film-shade,
+.home-page-shell .home-film-stage[data-text="future"] .home-film-shade { --shade: .5; }
+.home-page-shell .home-film-stage.has-text .home-film-shade { opacity: 1; transition-duration: .9s; }
+/* The handover to the page: as the hero scrolls away after the film (--leave runs 0 to 1, set by the script) the picture sinks into the
+   navy and the text and index clear, so the next section arrives without a hard edge. */
+/* Around the opening picture, where it stands back from the screen's edges on wide screens, so that it runs on to the edge of the screen
+   with no seam and no shading. Over the bare strips at the sides (--side), and a little way in over the picture's own edges: the same
+   picture, enlarged and blurred (a small file made by the build, so nothing is blurred here). Over the strip at the top (--top): the sky of the picture's upper edge, so the navigation stands on
+   plain sky. Still layers, drawn once; the script fades them in as the fly-in lands and out as the camera leaves the opening view. */
+.home-page-shell .home-film-surround { position: absolute; inset: 0; z-index: 2; overflow: hidden; opacity: 0; pointer-events: none; }
+.home-page-shell .home-film-surround > span {
+  position: absolute; inset: 0; overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, #000 var(--side), transparent calc(var(--side) + 5rem), transparent calc(100% - var(--side) - 5rem), #000 calc(100% - var(--side)));
+  mask-image: linear-gradient(90deg, #000 var(--side), transparent calc(var(--side) + 5rem), transparent calc(100% - var(--side) - 5rem), #000 calc(100% - var(--side)));
+}
+.home-page-shell .home-film-surround > span { background-position: center; background-size: cover; }
+.home-page-shell .home-film-surround > i {
+  position: absolute; inset: 0; background: linear-gradient(90deg, rgb(2, 46, 114), rgb(2, 55, 128) 25%, rgb(1, 58, 134) 50%, rgb(1, 59, 136) 75%, rgb(2, 61, 137));
+  -webkit-mask-image: linear-gradient(180deg, #000 var(--top), transparent calc(var(--top) + 4rem));
+  mask-image: linear-gradient(180deg, #000 var(--top), transparent calc(var(--top) + 4rem));
+}
+.home-page-shell .home-film-veil { position: absolute; inset: 0; z-index: 6; background: var(--film-ground); opacity: calc(var(--leave, 0) * 1.15); pointer-events: none; }
+.home-page-shell .home-film-stage::after { position: absolute; inset: auto 0 0; z-index: 6; height: 45%; background: linear-gradient(0deg, var(--film-ground) 4%, rgba(1, 11, 31, 0)); opacity: calc(var(--leave, 0) * 5); pointer-events: none; content: ""; }
+.home-page-shell .home-film-stage .home-film-panels,
+.home-page-shell .home-film-stage .home-film-index { opacity: calc(1 - var(--leave, 0) * 3.2); }
+
+/* ---------- Chapter text: every chapter stands in the same column, one shown at a time ---------- */
+/* The column is the site container (container-ems) with the original hero's top and bottom padding, so the first view lines up as it did. */
+.home-page-shell .home-film-panels { position: absolute; inset: 0; z-index: 4; display: grid; padding-block: 7rem clamp(4rem, 8vw, 7rem); pointer-events: none; }
+/* A service's text keeps to the free space at the left of its scene, clear of the equipment; the opening has more room. */
+.home-page-shell .home-film-panel { grid-area: 1 / 1; align-self: center; width: min(26rem, 30%); pointer-events: auto; }
+.home-page-shell .home-film-panel.is-intro { width: min(36rem, 42%); }
+.home-page-shell .home-film-panel.is-top { align-self: start; }
+.home-page-shell .home-film-panel.is-bottom { align-self: end; }
+/* A small cyan label: the service's number, a short rule, its name. */
+.home-page-shell .home-film-label {
+  display: flex; align-items: center; color: rgba(125, 211, 252, .88); font-family: "Space Grotesk", sans-serif; font-size: clamp(.68rem, .78vw, .76rem);
+  font-weight: 600; line-height: 1.4; letter-spacing: .24em; text-transform: uppercase; text-shadow: 0 1px 2px rgba(1, 11, 31, .55);
+}
+.home-page-shell .home-film-label > span { display: inline-flex; align-items: center; color: var(--film-signal); font-variant-numeric: tabular-nums; }
+.home-page-shell .home-film-label > span::after { width: 1.5rem; height: 1px; margin-inline: .75rem; background: currentColor; opacity: .55; content: ""; }
+/* Titles are set like an editorial cover: the serif in white at a light weight, the first line upright and the second in italic beneath
+   it, straight on the film. The navy pool behind the text keeps it legible; the shadows are close ones only, cheap to draw as the text
+   comes in mid-move (a wide blur here cost the opening several frames). */
+.home-page-shell .home-film-heading {
+  margin-top: .85rem; color: var(--film-ink); font-family: "Playfair Display", Georgia, serif; font-size: clamp(1.85rem, 2.5vw, 2.85rem); font-weight: 400;
+  line-height: 1.06; letter-spacing: -.02em; text-shadow: 0 1px 2px rgba(1, 11, 31, .45);
+}
+.home-page-shell .home-film-heading-accent { display: block; font-style: italic; }
+.home-page-shell .home-film-text {
+  max-width: 24rem; margin-top: 1.1rem; color: rgba(241, 247, 253, .95); font-size: clamp(.94rem, 1.02vw, 1.04rem); line-height: 1.65;
+  text-shadow: 0 1px 2px rgba(1, 11, 31, .7);
+}
+/* Three capabilities, one to a line between hairlines: the name, and a word on it. */
+.home-page-shell .home-film-capabilities { max-width: 24rem; margin-top: 1.35rem; border-bottom: 1px solid var(--film-hair); }
+.home-page-shell .home-film-capabilities li {
+  display: flex; align-items: baseline; gap: 1rem; padding-block: .6rem; border-top: 1px solid var(--film-hair); color: rgba(206, 221, 238, .9);
+  font-size: .84rem; line-height: 1.4; text-shadow: 0 1px 2px rgba(1, 11, 31, .7);
+}
+.home-page-shell .home-film-capabilities li > span {
+  flex: none; width: 5.5rem; color: var(--film-ink); font-family: "Space Grotesk", sans-serif; font-size: .72rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase;
+}
+/* The way to the service: a quiet underlined line in the film's own type, not a button, so the picture stays the subject. */
+.home-page-shell .home-film-explore {
+  display: inline-flex; align-items: center; gap: .65rem; min-height: 44px; margin-top: 1rem; padding-top: .35rem; border-bottom: 1px solid rgba(125, 211, 252, .55);
+  color: var(--film-ink); font-family: "Space Grotesk", sans-serif; font-size: .74rem; font-weight: 600; letter-spacing: .2em; text-transform: uppercase;
+  position: relative; text-shadow: 0 1px 2px rgba(1, 11, 31, .6); transition: color .3s ease;
+}
+.home-page-shell .home-film-explore::after {
+  position: absolute; right: 0; bottom: -1px; left: 0; height: 1px; background: var(--film-signal); transform: scaleX(0); transform-origin: 0 50%;
+  transition: transform .5s cubic-bezier(.22, 1, .36, 1); content: "";
+}
+.home-page-shell .home-film-explore > svg,
+.home-page-shell .home-film-action > svg { transition: transform .4s cubic-bezier(.22, 1, .36, 1); }
+.home-page-shell .home-film-explore:hover,
+.home-page-shell .home-film-explore:focus-visible { color: var(--film-signal); }
+.home-page-shell .home-film-explore:hover::after,
+.home-page-shell .home-film-explore:focus-visible::after { transform: none; }
+.home-page-shell .home-film-explore:hover > svg,
+.home-page-shell .home-film-action:hover > svg { transform: translate3d(4px, 0, 0); }
+.home-page-shell .home-film-explore:active { opacity: .8; }
+.home-page-shell .home-film-explore:focus-visible { outline: 2px solid var(--film-signal); outline-offset: 4px; border-radius: 2px; }
+.home-page-shell .home-film-action { margin-top: 1.6rem; min-height: 46px; padding-inline: 1.4rem; font-size: .875rem; }
+.home-page-shell .home-film-action:focus-visible { outline: 2px solid var(--film-ink); outline-offset: 3px; }
+/* The closing view: the headline at its own size, given weight by what stands around it: a wider measure so each of its two lines stays
+   whole, a short cyan rule over it, "Together." in the opening title's gradient, a line on EMS under it and the two ways on side by side. */
+.home-page-shell .home-film-panel.is-closing { width: min(34rem, 33%); }
+.home-page-shell .home-film-panel.is-closing .home-film-heading { position: relative; margin-top: 1.5rem; padding-top: 1.6rem; }
+.home-page-shell .home-film-panel.is-closing .home-film-heading::before {
+  position: absolute; top: 0; left: 0; width: 4rem; height: 2px; background: linear-gradient(90deg, var(--film-signal), rgba(34, 211, 238, 0)); content: "";
+}
+.home-page-shell .home-film-panel.is-closing .home-film-heading-accent {
+  width: fit-content; padding-right: .12em; background: linear-gradient(100deg, var(--paint-blue-40) 12%, var(--paint-teal-02) 100%); background-clip: text; -webkit-background-clip: text;
+  color: transparent; -webkit-text-fill-color: transparent; text-shadow: none;
+}
+.home-page-shell .home-film-panel.is-closing .home-film-text { max-width: 27rem; margin-top: 1.25rem; }
+.home-page-shell .home-film-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.5rem; margin-top: 1.9rem; }
+.home-page-shell .home-film-actions > * { margin-top: 0; }
+/* The opening text is the original hero's (HeroIntro) in its own type, spacing, buttons and partner logos (the home-hero-* rules at the
+   top of this file), in the free space at the left of the tower. With the film edge to edge behind it, its words keep a close shadow and
+   no backing; the navy pool behind the text does the rest. (The gradient words are left as they are: a shadow would show through them.
+   A CSS filter on the logos would be redrawn on every frame of their fade, over the playing film.) */
+.home-page-shell #home-hero .home-film-panel.is-intro { width: min(560px, var(--intro-room, 46%)); }
+@media (min-height: 640px) and (min-aspect-ratio: 19/20) {
+  .home-page-shell #home-hero .home-film-panel.is-intro { position: relative; top: 1.5rem; }
+  .home-page-shell #home-hero .home-film-panel.is-intro .home-hero-word + .home-hero-word { margin-top: clamp(22px, 2vw, 30px); }
+  .home-page-shell #home-hero .home-film-panel.is-intro .home-hero-trust { margin-top: 3.25rem; }
+}
+@media (min-aspect-ratio: 19/20) and (min-height: 640px) {
+  .home-page-shell #home-hero .home-film-panel.is-intro > .home-hero-support:first-child {
+    position: relative;
+    bottom: max(0px, calc(50svh - 18rem));
+  }
+}
+.home-page-shell #home-hero .home-film-panel.is-intro .home-hero-eyebrow {
+  width: fit-content;
+  font-size: clamp(11px, .78vw, 12px) !important;
+  letter-spacing: .17em !important;
+  text-align: left;
+  text-wrap: balance;
+}
+@media (max-width: 479px) {
+  .home-page-shell #home-hero .home-film-panel.is-intro .home-hero-eyebrow { letter-spacing: .09em !important; }
+}
+/* The two buttons stay side by side; where the room is narrow, the eyebrow and the partners' logos wrap instead. */
+.home-page-shell #home-hero .home-film-panel.is-intro .home-hero-actions { flex-wrap: nowrap; margin-top: 3.75rem; }
+.home-page-shell #home-hero .home-film-panel.is-intro .home-hero-action { flex: none; white-space: nowrap; }
+.home-page-shell #home-hero .home-film-panel.is-intro :is(.home-hero-eyebrow, .home-hero-line-primary, .home-hero-digitalization, .home-hero-trust-item) {
+  text-shadow: 0 1px 2px rgba(1, 11, 31, .6);
+}
+
+/* ---------- How the text comes and goes with the camera ----------
+   The script marks the chapter to show with is-shown once its scene can be recognised, and sets --beat so the last line lands as the
+   camera settles. The lines come in one after another: a fade and a short rise, nothing else, so the type stays crisp. Leaving, they
+   fade together, quickly, as the camera sets off; then they drop back, ready to come in again.
+   Every chapter's text is laid out as the page opens, each line on a layer of its own at no opacity, so coming in is only a fade on the
+   compositor. The chapters not shown are inert (set by the script), so they cannot be reached by keyboard or read out, and take no
+   pointer. */
+.home-page-shell .home-film.is-film .home-film-panel { pointer-events: none; }
+.home-page-shell .home-film.is-film .home-film-panel.is-shown { pointer-events: auto; }
+.home-page-shell .home-film.is-film .home-film-panel > * {
+  opacity: 0; transform: translate3d(0, 14px, 0); transition: opacity .3s ease, transform 0s linear .35s; will-change: opacity, transform;
+}
+.home-page-shell .home-film.is-film .home-film-panel.is-shown > * {
+  opacity: 1; transform: none; transition: opacity .7s cubic-bezier(.22, 1, .36, 1), transform .9s cubic-bezier(.22, 1, .36, 1);
+}
+.home-page-shell .home-film.is-film .home-film-panel.is-shown > :nth-child(2) { transition-delay: var(--beat, .12s); }
+.home-page-shell .home-film.is-film .home-film-panel.is-shown > :nth-child(3) { transition-delay: calc(var(--beat, .12s) * 2); }
+.home-page-shell .home-film.is-film .home-film-panel.is-shown > :nth-child(4) { transition-delay: calc(var(--beat, .12s) * 3); }
+.home-page-shell .home-film.is-film .home-film-panel.is-shown > :nth-child(5) { transition-delay: calc(var(--beat, .12s) * 4); }
+/* Leaving, the text fades and drifts up, all of it together, as the camera sets off (the script then lets it drop back, out of sight). */
+.home-page-shell .home-film.is-film .home-film-panel.is-leaving > * {
+  transform: translate3d(0, -12px, 0); transition: opacity .5s ease, transform .65s cubic-bezier(.4, 0, .6, 1);
+}
+/* The opening text comes in more slowly as the flight in lands. Until then it waits at an opacity too low to see rather than none: the
+   browser leaves a layer with no opacity undrawn, and drawing the headline and the logos for the first time as they came in cost the
+   end of the flight a stutter. */
+.home-page-shell .home-film.is-film .home-film-panel.is-intro.is-shown > * { transition-duration: 1s, 1.2s; }
+.home-page-shell .home-film.is-film .home-film-stage:not(.is-arrived) .home-film-panel.is-intro:not(.is-shown) > * { opacity: .003; }
+/* The closing text waits the same way through the film (its gradient headline and button were drawn for the first time as they came in,
+   and cost the flight into the closing view a stutter). */
+.home-page-shell .home-film.is-film .home-film-stage.is-arrived .home-film-panel.is-closing:not(.is-shown):not(.is-leaving) > * { opacity: .003; }
+
+/* ---------- The index on the right: the services, the one on screen lit, a count and a cyan line that runs with the camera ---------- */
+.home-page-shell .home-film-index {
+  position: absolute; top: 50%; right: clamp(1.25rem, 2.6vw, 2.75rem); z-index: 5; transform: translateY(-50%);
+  transition: opacity .9s ease .3s;
+}
+/* A faint pool of navy behind the index alone, so its small type reads on bright scenes; it fades out to nothing before the screen's edge
+   and the picture around it, so no band forms down the side. */
+.home-page-shell .home-film-index::before {
+  position: absolute; inset: -3rem -2.5rem -3rem -3.25rem; z-index: -1; background: radial-gradient(closest-side, rgba(1, 11, 31, .5), rgba(1, 11, 31, .26) 55%, rgba(1, 11, 31, 0));
+  pointer-events: none; content: "";
+}
+.home-page-shell .home-film-stage:not(.is-arrived) .home-film-index { opacity: 0; pointer-events: none; }
+.home-page-shell .home-film-count {
+  color: var(--film-ink); font-family: "Space Grotesk", sans-serif; font-size: .74rem; font-weight: 600; font-variant-numeric: tabular-nums;
+  letter-spacing: .16em; text-shadow: 0 1px 2px rgba(1, 11, 31, .9), 0 0 10px rgba(1, 11, 31, .65);
+}
+.home-page-shell .home-film-count-total { color: rgba(208, 222, 239, .8); }
+.home-page-shell .home-film-count-name { display: none; }
+.home-page-shell .home-film-index-body { display: grid; grid-template-columns: 1px auto; column-gap: 1rem; margin-top: .9rem; }
+.home-page-shell .home-film-track { position: relative; overflow: hidden; background: rgba(255, 255, 255, .32); }
+.home-page-shell .home-film-track > span { position: absolute; inset: 0; background: var(--film-signal); transform: scaleY(var(--progress, 0)); transform-origin: top; }
+.home-page-shell .home-film-index ol { display: grid; }
+.home-page-shell .home-film-index button {
+  position: relative; display: flex; align-items: center; min-height: 32px; color: rgba(208, 222, 239, .88); font-family: "Space Grotesk", sans-serif;
+  font-size: .66rem; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; text-shadow: 0 1px 2px rgba(1, 11, 31, .9), 0 0 10px rgba(1, 11, 31, .65); transition: color .3s ease;
+}
+.home-page-shell .home-film-index-name { transition: transform .35s cubic-bezier(.22, 1, .36, 1); }
+.home-page-shell .home-film-index button:hover .home-film-index-name { transform: translate3d(3px, 0, 0); }
+/* The service on screen: lit, with a cyan point on the line. */
+.home-page-shell .home-film-index button::before {
+  position: absolute; top: 50%; left: calc(-1rem - 3.5px); width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: var(--film-signal);
+  transform: scale(0); transition: transform .4s cubic-bezier(.22, 1, .36, 1); content: "";
+}
+.home-page-shell .home-film-index button.is-current::before { transform: none; }
+.home-page-shell .home-film-index button:hover,
+.home-page-shell .home-film-index button.is-current { color: var(--film-ink); }
+.home-page-shell .home-film-index button:focus-visible,
+.home-page-shell .home-film-skip:focus-visible { outline: 2px solid var(--film-signal); outline-offset: 3px; border-radius: 3px; }
+.home-page-shell .home-film-skip {
+  display: inline-flex; align-items: center; min-height: 32px; margin-top: .6rem; color: var(--film-muted); font-size: .72rem;
+  text-decoration: underline; text-underline-offset: 4px; opacity: 0; transition: color .3s ease, opacity .35s ease;
+}
+.home-page-shell .home-film-index:hover .home-film-skip,
+.home-page-shell .home-film-index:focus-within .home-film-skip { opacity: 1; }
+.home-page-shell .home-film-skip:hover { color: var(--film-ink); }
+/* "Scroll to explore", once the flight in has landed and until the visitor sets off. */
+.home-page-shell .home-film-cue {
+  position: absolute; bottom: 1.75rem; left: 50%; z-index: 5; display: flex; flex-direction: column; align-items: center; gap: .75rem;
+  transform: translateX(-50%); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .5s ease, visibility 0s linear .5s;
+}
+.home-page-shell .home-film-stage.is-arrived:not(.is-exploring) .home-film-cue { opacity: 1; visibility: visible; transition: opacity .9s ease .8s, visibility 0s linear .8s; }
+.home-page-shell .home-film-cue-text { color: rgba(255, 255, 255, .6); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 9px; letter-spacing: .28em; text-transform: uppercase; }
+
+/* Wide screens: the services' text starts on one line from chapter to chapter (it was centred, so a longer description started higher). */
+@media (min-width: 1024px) and (min-height: 600px) and (min-aspect-ratio: 19/20) {
+  .home-page-shell .home-film.is-film .home-film-panel.is-center:not(.is-closing) {
+    align-self: start; margin-top: max(0px, calc((100svh - 7rem - clamp(4rem, 8vw, 7rem)) / 2 - 12.6rem));
+  }
+}
+/* Tablets, phones and short screens: the index becomes a line along the foot of the screen, one segment per service. */
+@media (max-width: 1023px), (max-height: 599px) {
+  .home-page-shell .home-film-index {
+    top: auto; right: var(--container-gutter); bottom: .9rem; left: var(--container-gutter); display: grid; grid-template-columns: auto 1fr auto;
+    align-items: center; column-gap: 1rem; transform: none;
+  }
+  .home-page-shell .home-film-index::before { display: none; }
+  .home-page-shell .home-film-count { white-space: nowrap; }
+  .home-page-shell .home-film-count-name { display: inline; margin-left: .7rem; color: var(--film-ink); letter-spacing: .14em; text-transform: uppercase; }
+  .home-page-shell .home-film-index-body { display: block; margin: 0; }
+  .home-page-shell .home-film-track { display: none; }
+  .home-page-shell .home-film-index ol { grid-auto-columns: 1fr; grid-auto-flow: column; gap: 4px; }
+  .home-page-shell .home-film-index button { justify-content: center; width: 100%; min-height: 32px; }
+  .home-page-shell .home-film-index button::before { display: none; }
+  .home-page-shell .home-film-index button::after { width: 100%; height: 2px; border-radius: 1px; background: rgba(255, 255, 255, .22); transition: background-color .4s ease; content: ""; }
+  .home-page-shell .home-film-index button.is-current::after { background: var(--film-signal); }
+  .home-page-shell .home-film-index-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .home-page-shell .home-film-skip { margin: 0; opacity: 1; }
+  .home-page-shell .home-film-panels { padding-bottom: 4.25rem; }
+  .home-page-shell .home-film-cue { bottom: 3.6rem; }
+}
+/* Portrait screens: the text stands under the film, at the foot of the screen, over the navy the film fades into. */
+@media (max-aspect-ratio: 19/20) {
+  .home-page-shell .home-film-scrim { background: linear-gradient(0deg, rgba(1, 11, 31, .6) 0%, rgba(1, 11, 31, .3) 28%, rgba(1, 11, 31, 0) 46%); }
+  .home-page-shell .home-film-shade,
+  .home-page-shell .home-film-cue { display: none; }
+  .home-page-shell .home-film-panels { padding-top: 6rem; }
+  .home-page-shell .home-film-panel,
+  .home-page-shell .home-film-panel.is-top,
+  .home-page-shell .home-film-panel.is-intro,
+  .home-page-shell .home-film-panel.is-bottom,
+  .home-page-shell .home-film-panel.is-closing { align-self: end; width: min(36rem, 100%); }
+  .home-page-shell .home-film-heading { margin-top: .7rem; font-size: clamp(1.5rem, 6.2vw, 2.2rem); }
+  .home-page-shell .home-film-text { max-width: 30rem; margin-top: .7rem; font-size: .9375rem; line-height: 1.55; }
+  /* The capabilities side by side, in three short columns. */
+  .home-page-shell .home-film-capabilities { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: none; margin-top: .9rem; border-block: 1px solid var(--film-hair); }
+  .home-page-shell .home-film-capabilities li { flex-direction: column; gap: .2rem; padding: .55rem .6rem .5rem; border: 0; font-size: .74rem; }
+  .home-page-shell .home-film-capabilities li:first-child { padding-left: 0; }
+  .home-page-shell .home-film-capabilities li + li { border-left: 1px solid var(--film-hair); }
+  .home-page-shell .home-film-capabilities li > span { width: auto; font-size: .66rem; }
+  .home-page-shell .home-film-explore { margin-top: .5rem; }
+  /* Under the film the opening text keeps its type but closes up, so the tower stays in view above it; the two buttons stay side by side. */
+  .home-page-shell #home-hero .home-film-panel.is-intro { width: min(36rem, 100%); }
+  .home-page-shell #home-hero .home-film-panel.is-intro .home-hero-title { margin-top: 1.2rem; }
+  .home-page-shell #home-hero .home-film-panel.is-intro .home-hero-word + .home-hero-word { margin-top: .75em; }
+  .home-page-shell #home-hero .home-film-panel.is-intro .home-hero-actions { flex-direction: row; margin-top: 1.65rem; }
+  .home-page-shell #home-hero .home-film-panel.is-intro .home-hero-action { width: auto; height: 46px; }
+  .home-page-shell #home-hero .home-film-panel.is-intro .home-hero-trust { margin-top: 1.5rem; }
+  .home-page-shell #home-hero .home-film-panel.is-intro { position: relative; top: 1rem; }
+  .home-page-shell .home-film-action { margin-top: 1.25rem; }
+  .home-page-shell #home-hero .home-film-panel.is-intro .home-hero-trust { top: 0; }
+  .home-page-shell .home-film-panel.is-closing .home-film-heading { margin-top: 1rem; padding-top: 1.1rem; }
+  .home-page-shell .home-film-panel.is-closing .home-film-text { margin-top: .8rem; }
+  .home-page-shell .home-film-actions { margin-top: 1.25rem; }
+  .home-page-shell .home-film-actions > * { margin-top: 0; }
+}
+/* Upright phones: the two buttons share the width between them. */
+@media (max-aspect-ratio: 19/20) and (max-width: 479px) {
+  .home-page-shell #home-hero .home-film-panel.is-intro .home-hero-action { flex: 1 1 0; padding-inline: 1rem; }
+  /* The closing view keeps to its headline and the two ways on, so its label stays on the navy under the film. */
+  .home-page-shell .home-film-panel.is-closing .home-film-text { display: none; }
+}
+/* Short landscape screens, such as a phone on its side: a compact column without the descriptions' extras. */
+@media (max-height: 520px) and (min-aspect-ratio: 19/20) {
+  .home-page-shell .home-film-panels { padding-top: 4.5rem; padding-bottom: 3.5rem; }
+  .home-page-shell .home-film-panel,
+  .home-page-shell .home-film-panel.is-closing,
+  .home-page-shell #home-hero .home-film-panel.is-intro { width: min(30rem, var(--intro-room, 52%)); }
+  .home-page-shell .home-film-heading { margin-top: .5rem; font-size: clamp(1.4rem, 3.6vw, 2rem); }
+  .home-page-shell #home-hero .home-film-panel.is-intro .home-hero-title { margin-top: .6rem; font-size: clamp(1.3rem, 3.4vw, 1.9rem); }
+  .home-page-shell #home-hero .home-film-panel.is-intro .home-hero-word + .home-hero-word { margin-top: .45em; }
+  .home-page-shell #home-hero .home-film-panel.is-intro .home-hero-actions { margin-top: .8rem; }
+  .home-page-shell #home-hero .home-film-panel.is-intro .home-hero-action { height: 42px; padding-inline: 1.1rem; }
+  .home-page-shell #home-hero .home-film-panel.is-intro .home-hero-trust,
+  .home-page-shell .home-film-capabilities,
+  .home-page-shell .home-film-cue { display: none; }
+  .home-page-shell .home-film-text { margin-top: .5rem; font-size: .9rem; }
+  .home-page-shell .home-film-explore { margin-top: .3rem; }
+  .home-page-shell .home-film-action { margin-top: 1rem; min-height: 44px; }
+  .home-page-shell .home-film-panel.is-closing .home-film-text,
+  .home-page-shell .home-film-panel.is-closing .home-film-explore { display: none; }
+  .home-page-shell .home-film-panel.is-closing .home-film-heading { margin-top: .7rem; padding-top: .8rem; }
+  .home-page-shell .home-film-actions { margin-top: 1rem; }
+  .home-page-shell .home-film-actions > * { margin-top: 0; }
+}
+
+/* ---------- Reduced motion: nothing plays; the tower is the hero and the chapters follow as a list, each with a still of its scene ---------- */
+.home-page-shell .home-film-chapters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 3.5rem 3rem; padding-block: 4rem clamp(4rem, 8vw, 6rem); }
+.home-page-shell .home-film-chapter > img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; margin-bottom: 1.4rem; border-radius: 1rem; object-fit: cover; }
+.home-page-shell .home-film-chapter .home-film-text,
+.home-page-shell .home-film-chapter .home-film-capabilities { max-width: none; }
+@media (prefers-reduced-motion: reduce) {
+  .home-page-shell .home-film-explore,
+  .home-page-shell .home-film-explore::after,
+  .home-page-shell .home-film-explore > svg,
+  .home-page-shell .home-film-action > svg,
+  .home-page-shell .home-film-index-name { transition: none; }
+}

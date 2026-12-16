@@ -1,4 +1,4 @@
-import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, type PanInfo, type Variants } from 'framer-motion'
+import { AnimatePresence, animate, motion, useInView, useMotionValue, useReducedMotion, type PanInfo, type Variants } from 'framer-motion'
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { HiOutlineArrowRight } from 'react-icons/hi2'
 import { Link } from 'react-router-dom'
@@ -70,16 +70,20 @@ function ServiceDescription({ service }: { service: ServiceShowcaseItem }) {
 // A service's clip on its large card: muted and looping, it plays from the start each time its card comes into focus and pauses
 // once it leaves. With reduced motion it holds still on its first frame. It loads only once its card is in or beside the focus.
 // Both clips are small (about 1.6 MB), so they load with the page and play the moment their card opens, with no still picture first.
+// It plays only while it is on screen: the first card's clip would otherwise loop unseen below the hero from the moment the page opens,
+// decoding alongside the hero's film.
 function ShowcaseVideo({ src, playing }: { src: string; playing: boolean }) {
   const ref = useRef<HTMLVideoElement>(null)
+  const onScreen = useInView(ref)
   useEffect(() => {
     const video = ref.current
     if (!video) return
     // The clip rewinds as its card closes rather than as it opens, so its first frame is already showing when the card opens again.
     if (!playing) { video.pause(); if (video.currentTime > 0) video.currentTime = 0; return }
+    if (!onScreen) { video.pause(); return }
     // A browser may refuse to autoplay; the clip then rests on its first frame.
     video.play().catch(() => undefined)
-  }, [playing])
+  }, [playing, onScreen])
   return <video ref={ref} className="is-wide" src={src} muted loop playsInline disablePictureInPicture preload="auto" aria-hidden="true" tabIndex={-1} />
 }
 

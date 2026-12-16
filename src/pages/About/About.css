@@ -223,7 +223,6 @@
 .about-page-shell .about-logo:hover .about-logo-mark { transform: translateY(-4px); }
 .about-page-shell .about-logo-img { width: auto; max-width: 180px; height: 56px; object-fit: contain; }
 .about-page-shell .about-logo-img.is-siemens { height: 34px; }
-.about-page-shell .about-logo-img.is-cisco { height: 58px; }
 .about-page-shell .about-logo-img.is-oracle { width: 172px; max-width: none; height: 26px; object-fit: cover; }
 .about-page-shell .about-logo-name { color: var(--about-paper); font-size: 15px; font-weight: 600; }
 .about-page-shell .about-toolkit { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem 1rem; margin-top: 1.75rem; color: var(--about-text); font-size: 14px; text-align: center; }
@@ -248,7 +247,7 @@
 @screen sm {
   .about-page-shell .about-principles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .about-page-shell .about-milestones, .about-page-shell .about-values-list, .about-page-shell .about-outcome-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .about-page-shell .about-logos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .about-page-shell .about-logos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .about-page-shell .about-logo + .about-logo { border-top: 0; border-left: 1px solid var(--about-line); }
 }
 

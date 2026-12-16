@@ -193,7 +193,7 @@ export const homeServiceShowcase: ServiceShowcaseItem[] = [
   },
 ]
 
-export const featuredPartners = partners.filter(partner => ['siemens', 'cisco', 'oracle'].includes(partner.id))
+export const featuredPartners = partners.filter(partner => ['siemens', 'oracle'].includes(partner.id))
 
 export const industryGroups: { id: string; title: string; image: string; description: string; to: string; video?: string }[] = [
   {
@@ -232,3 +232,172 @@ export const industryGroups: { id: string; title: string; image: string; descrip
     to: '/industries/water-systems',
   },
 ]
+
+// ---------- Inside intelligent infrastructure: the scroll story through the 3D building ----------
+export type StoryIcon = 'hvac' | 'lighting' | 'energy' | 'security' | 'monitoring' | 'climate' | 'access' | 'curtains' | 'pump' | 'water' | 'signal' | 'alert' | 'people' | 'air'
+
+export interface StoryChapter {
+  id: string
+  title: string
+  text: string
+  /** The chapter's name on the rail beside the story; the opening has none. */
+  rail?: string
+}
+
+/** A label pinned to a point of the model while its chapter is in view. Its readings are illustrative. */
+export interface StoryCallout {
+  id: string
+  chapter: string
+  anchor: string
+  icon: StoryIcon
+  title: string
+  rows: [label: string, value: string][]
+  /** Opens to the left of its point on wide screens, to clear a neighbour. */
+  side?: 'left'
+  alert?: boolean
+  /** The one label of its chapter that phones show; the others would crowd a narrow screen. */
+  phone?: boolean
+}
+
+/** In the order the building is explored. Each chapter is one resting view of the model (see InfrastructureStory). */
+export const storyChapters: StoryChapter[] = [
+  { id: 'intro', title: 'Inside Intelligent Infrastructure', text: 'Follow one connected building from the street to its digital twin: the systems EMS integrates, the sensors that report on them and the data that ties them together.' },
+  { id: 'automation', rail: 'Smart Building Automation', title: 'Smart Building Automation', text: 'Climate, lighting, access and security on every floor, run from one building management platform.' },
+  { id: 'infrastructure', rail: 'Connected Infrastructure', title: 'Connected Infrastructure', text: 'Pumps, tanks and the pipe network under the site report to the same supervisory control as the building above.' },
+  { id: 'monitoring', rail: 'Intelligent Monitoring', title: 'Intelligent Monitoring', text: 'Sensors across the facade, the plant rooms and the roof report conditions the moment they change.' },
+  { id: 'data', rail: 'Real-Time Data', title: 'Real-Time Data', text: 'Every reading travels over one data network, so load, occupancy and alarms are visible floor by floor as they happen.' },
+  { id: 'predictive', rail: 'Predictive Intelligence', title: 'Predictive Intelligence', text: 'AI compares each system with its own history, flags the air handler that has started to drift and forecasts tomorrow’s demand.' },
+  { id: 'twin', rail: 'Digital Twin', title: 'One Synchronized Digital Twin', text: 'The whole site mirrored in a navigable 3D model, connected to real equipment and live operations.' },
+]
+
+export const storyCallouts: StoryCallout[] = [
+  { id: 'intro-ventilation', chapter: 'intro', anchor: 'sysHvac', icon: 'hvac', title: 'Ventilation', rows: [['Airflow', '1,250 CFM'], ['Status', 'Normal']], side: 'left' },
+  { id: 'intro-temperature', chapter: 'intro', anchor: 'upperFloor', icon: 'climate', title: 'Temperature control', rows: [['Coolant', '7.2 °C'], ['Status', 'Normal']] },
+  { id: 'intro-elevators', chapter: 'intro', anchor: 'midFloor', icon: 'access', title: 'Elevator control', rows: [['Elevators', '6 in service'], ['Status', 'Normal']] },
+  { id: 'intro-energy', chapter: 'intro', anchor: 'sysEnergy', icon: 'energy', title: 'Energy', rows: [['Consumption', '247 kW'], ['Trend', '−8%']], side: 'left', phone: true },
+  { id: 'automation-climate', chapter: 'automation', anchor: 'roomClimate', icon: 'climate', title: 'Climate control', rows: [['Set point', '22.5 °C']], phone: true },
+  { id: 'automation-lighting', chapter: 'automation', anchor: 'roomLighting', icon: 'lighting', title: 'Lighting scene', rows: [['Daylight', '64%']], side: 'left' },
+  { id: 'automation-curtains', chapter: 'automation', anchor: 'roomCurtains', icon: 'curtains', title: 'Smart curtains', rows: [['Close at', '17:30']] },
+  { id: 'automation-access', chapter: 'automation', anchor: 'roomAccess', icon: 'access', title: 'Access control', rows: [['Doors locked', '4 of 4']], side: 'left' },
+  { id: 'infrastructure-pumps', chapter: 'infrastructure', anchor: 'pumpStation', icon: 'pump', title: 'Pump station', rows: [['Running', '3 of 4'], ['Flow', '6,960 m³/h']], phone: true },
+  { id: 'infrastructure-tank', chapter: 'infrastructure', anchor: 'tank', icon: 'water', title: 'Storage tank', rows: [['Level', '62%']] },
+  { id: 'monitoring-gateway', chapter: 'monitoring', anchor: 'gateway', icon: 'signal', title: 'IoT gateway', rows: [['Sensors online', '96'], ['Protocols', 'BACnet, Modbus']], phone: true },
+  { id: 'monitoring-air', chapter: 'monitoring', anchor: 'midFloor', icon: 'air', title: 'Air quality, floor 8', rows: [['CO₂', '620 ppm']] },
+  { id: 'data-upper', chapter: 'data', anchor: 'upperFloor', icon: 'people', title: 'Floors 10 to 14', rows: [['Occupancy', '38%']] },
+  { id: 'data-mid', chapter: 'data', anchor: 'midFloor', icon: 'people', title: 'Floors 5 to 9', rows: [['Occupancy', '81%']], phone: true },
+  { id: 'data-podium', chapter: 'data', anchor: 'entrance', icon: 'monitoring', title: 'Podium', rows: [['Alarms', 'None']], side: 'left' },
+  { id: 'predictive-ahu', chapter: 'predictive', anchor: 'anomalyFloor', icon: 'alert', title: 'Floor 7 air handler', rows: [['Fan current', '+14% vs normal'], ['Action', 'Inspect this week']], alert: true, phone: true },
+]
+
+// ---------- The Home hero: the chapter film around and through the tower, one gesture per chapter ----------
+/**
+ * One chapter of the hero film. The camera rests on one view per chapter and a gesture flies it to the next (CinematicTowerHero).
+ *
+ * The chapters' content, text timing and layout are set here; their pictures come from the film cut by scripts/tower-film/build.mjs,
+ * which fixes where each chapter rests and how long the camera takes to reach it, and lists both in towerFilm.json (read through
+ * components/towerFilm.ts). The two are joined by position and checked by id, so each entry here is the whole of a chapter:
+ * its content, its `scene`, its `layout`, and from the manifest its resting view, still and transition videos.
+ */
+export interface TowerChapter {
+  id: string
+  /** The small label over the heading (a service's full name). */
+  label: string
+  /** The service's name on the chapter index at the right; the opening and the closing views have none. */
+  rail?: string
+  /** The heading's first line, set upright, and its second, set in italic under it, as in a magazine title. */
+  title: string
+  accent?: string
+  text?: string
+  /** Three things EMS does in the service, as its own page and the services showcase describe them: a short name and a word on it. */
+  capabilities?: [name: string, detail: string][]
+  /** Where the chapter leads, and the words on that link. */
+  to?: string
+  cta?: string
+  /** A second, quieter way on (the closing view's). */
+  also?: { to: string; cta: string }
+  /**
+   * The stretch of the film, in its seconds (24 fps, as towerFilm.json counts them), over which this chapter's scene can be recognised.
+   * As the camera flies in, from either side, the chapter's label comes in once the film is inside this stretch (and the camera is
+   * within TEXT_LEAD of settling) and the rest of its text follows line by line, the last landing as the camera settles. The text of
+   * the chapter being left goes as the camera leaves.
+   */
+  scene: [from: number, to: number]
+  layout: {
+    /** Where the text stands on wide screens, in the free space at the left of the scene. */
+    align: 'top' | 'center' | 'bottom'
+    /**
+     * The subject of the scene, as a share of the picture's width and height. Portrait screens (phones, tablets upright) show the film
+     * above the text, wider than the screen, and crop it around this point; very wide screens crop its top and bottom around it.
+     */
+    focus: [x: number, y: number]
+  }
+}
+
+const exploreSolution = 'Explore Solution'
+
+export const towerChapters: TowerChapter[] = [
+  // The flight in lands on the whole tower at dusk, which the page opens on. Its text is the original hero's (components/HeroIntro: the
+  // eyebrow, the title, the technologies, the two actions and the partners); the title here is what is read out when the film returns to it.
+  {
+    id: 'intro', label: 'Engineering Management Systems', title: 'Artificial Intelligence', accent: 'Automation & Digitalization',
+    scene: [0, 1.9], layout: { align: 'center', focus: [.5, .35] },
+  },
+  // The facade opens on the cutaway of the whole building, which the film holds for two seconds with no text over it; then the camera
+  // climbs to the rooftop plant, where the text comes in.
+  {
+    id: 'bms', label: 'Building Management Systems', rail: 'BMS', title: 'Intelligent Buildings.', accent: 'Smarter Performance.',
+    text: 'Unified building management for HVAC, power, lighting, security and life-safety systems, on one monitoring and control platform.',
+    capabilities: [['Integrate', 'One central platform'], ['Optimize', 'HVAC, lighting & power'], ['Modernize', 'Analytics & Digital Twin']],
+    to: '/services/building-management', cta: exploreSolution, scene: [2.4, 12.4], layout: { align: 'center', focus: [.68, .45] },
+  },
+  // Down into the pump room.
+  {
+    id: 'scada', label: 'SCADA', rail: 'SCADA', title: 'Critical Infrastructure.', accent: 'Connected.',
+    text: 'Real-time supervisory control, alarms and operational visibility across pumping stations and distributed infrastructure.',
+    capabilities: [['Water', 'Pumping & wastewater'], ['PLC', 'Controllers & networks'], ['Central', 'Multi-station control']],
+    to: '/services/scada', cta: exploreSolution, scene: [12.9, 16.9], layout: { align: 'center', focus: [.61, .5] },
+  },
+  // Through the wall into the data hall.
+  {
+    id: 'data-center', label: 'Data Center', rail: 'Data Center', title: 'Digital Infrastructure.', accent: 'Always On.',
+    text: 'Always-on infrastructure engineered around uptime, resilience and precise control, from DCIM integration to fire suppression.',
+    capabilities: [['DCIM', 'BMS integration'], ['Power', 'Quality monitoring'], ['Cooling', 'Precise control']],
+    to: '/industries/data-centers', cta: exploreSolution, scene: [17.9, 21.1], layout: { align: 'center', focus: [.58, .5] },
+  },
+  // Out through the glass and up to the connected apartment.
+  {
+    id: 'iot', label: 'Internet of Things', rail: 'IoT', title: 'Every Device.', accent: 'Connected.',
+    text: 'Connected sensors and devices that turn facility data into clear, actionable insight, integrated with BMS and SCADA.',
+    capabilities: [['Connect', 'Assets & sensors'], ['Monitor', 'Remote status & alerts'], ['Insight', 'Dashboards & trends']],
+    to: '/services/iot', cta: exploreSolution, scene: [22.4, 26.3], layout: { align: 'center', focus: [.57, .5] },
+  },
+  // Around the tower to the AI floors on its far side (they come into view at film 31.1 s) and into the AI control room. The scene ends as the camera backs out through the room's glass (film
+  // 38.0 s), before the digital twin can be seen, so the two chapters' text never shares the screen. It stands low at the left, over the
+  // room's dark flank and floor, clear of the screens.
+  {
+    id: 'ai', label: 'Artificial Intelligence', rail: 'AI', title: 'Predictive Intelligence.', accent: 'Before It Happens.',
+    text: 'AI-powered analytics for smarter decisions, predictive maintenance and efficient operations across BMS and SCADA data.',
+    capabilities: [['Predict', 'Maintenance & faults'], ['Energy', 'Consumption patterns'], ['Detect', 'Operational anomalies']],
+    to: '/services/artificial-intelligence', cta: exploreSolution, scene: [31.1, 38], layout: { align: 'bottom', focus: [.56, .5] },
+  },
+  // Out of the control room, over the roof and back to the whole tower, now showing its digital twin: recognisable from film 39.0 s.
+  {
+    id: 'twin', label: 'Digital Twin', rail: 'Digital Twin', title: 'One Unified', accent: 'Digital Ecosystem.',
+    text: 'A connected digital representation of physical systems for simulation, monitoring and remote insight.',
+    capabilities: [['Assets', 'One coordinated view'], ['Status', 'Live performance'], ['Plan', 'Maintenance & energy']],
+    to: '/services/digital-twin', cta: exploreSolution, scene: [39, 47.2], layout: { align: 'center', focus: [.5, .37] },
+  },
+  // The twin fades and the original tower stands as it did on arrival; the next gesture carries the page on to the services.
+  {
+    id: 'future', label: 'Engineering Management Systems · Since 2016', title: 'Engineering the Future.', accent: 'Together.',
+    text: 'Since 2016, EMS has engineered the systems behind buildings and infrastructure across Egypt, Saudi Arabia and Oman.',
+    to: '/solutions', cta: 'Explore Our Solutions', also: { to: '/contact', cta: 'Talk to Our Engineers' }, scene: [48.2, 50.167], layout: { align: 'center', focus: [.5, .35] },
+  },
+]
+
+/**
+ * The tower in the opening view, as shares of the film's width and height: half its width (the opening text keeps to the room at its
+ * left), where its crown is and where the ground at its foot ends. On wide screens the opening picture stands back just far enough to
+ * show the tower whole, from the crown, clear of the navigation, to the ground.
+ */
+export const towerMaster = { halfWidth: .11, top: .07, ground: .93 }

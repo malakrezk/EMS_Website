@@ -1,15 +1,12 @@
 import { useRef, useState } from 'react'
 import {
-  HiOutlineArrowRight,
-  HiOutlineCheckBadge,
   HiOutlinePlay,
   HiOutlineSpeakerWave, HiOutlineSpeakerXMark
 } from 'react-icons/hi2'
-import { Link } from 'react-router-dom'
 import Container from '../../../components/layout/Container'
 import { images } from '../../../constants/images'
 import '../Home.css'
-import Eyebrow from '../components/Eyebrow'
+import HeroIntro from './HeroIntro'
 
 export default function HeroSection() {
   const heroVideoRef = useRef<HTMLVideoElement>(null)
@@ -38,38 +35,7 @@ export default function HeroSection() {
 
       <Container className="home-hero-content relative z-10 flex min-h-[100svh] items-center pt-28">
         <div className="home-hero-column relative">
-          <div className="home-hero-support"><Eyebrow className="home-hero-eyebrow">Engineering Management Systems · Since 2016</Eyebrow></div>
-          <div className="relative">
-            <div aria-hidden="true" className="pointer-events-none absolute -inset-x-8 -inset-y-6 -z-10 rounded-[2rem] bg-[linear-gradient(90deg,rgba(2,11,24,.18)_0%,rgba(16,42,67,.15)_100%)] blur-2xl" />
-            <h1 className="home-hero-title mt-16">
-              <span className="home-hero-word"><span className="home-hero-line-primary">Artificial Intelligence</span></span>
-              <span className="home-hero-word">
-                <span className="home-hero-line-secondary">
-                  <span className="home-hero-highlight">Automation</span>{' '}
-                  <span className="home-hero-ampersand">&amp;</span>{' '}
-                  <span className="home-hero-digitalization">Digitalization</span>
-                </span>
-              </span>
-            </h1>
-          </div>
-          <p className="home-hero-technologies home-hero-support mt-20">BMS · SCADA · IoT · AI · Digital Twin · Robotics</p>
-          <div className="home-hero-actions home-hero-support mt-12 flex flex-wrap gap-3">
-            <Link to="/solutions" className="home-hero-action home-hero-primary gap-2">Explore Solutions <HiOutlineArrowRight aria-hidden="true" /></Link>
-            <Link to="/projects" className="home-hero-action home-hero-secondary">View Projects</Link>
-          </div>
-          <div className="home-hero-trust home-hero-support mt-10">
-            {/* The logos wrap under the label on narrow phones. Oracle's file is a square with the wordmark across its middle, so it is cropped to the wordmark. */}
-            <div className="home-hero-trust-item flex w-fit flex-wrap items-center gap-x-2 gap-y-3 text-[11px] font-semibold text-paint-muted sm:text-xs">
-              <HiOutlineCheckBadge aria-hidden="true" className="h-[17px] w-[17px] shrink-0 text-paint-accent" />
-              <span>Certified Partners</span>
-              <span className="ml-1 flex items-center gap-4">
-                <img src={images.siemens} alt="Siemens" width={724} height={124} className="h-3.5 w-auto object-contain" />
-                <span className="relative block h-3 w-[90px] shrink-0 overflow-hidden">
-                  <img src={images.oracle} alt="Oracle" width={320} height={320} className="absolute left-1/2 top-1/2 w-[100px] max-w-none -translate-x-1/2 -translate-y-1/2" />
-                </span>
-              </span>
-            </div>
-          </div>
+          <HeroIntro />
         </div>
       </Container>
 

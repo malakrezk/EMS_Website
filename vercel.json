@@ -1,6 +1,9 @@
 {
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "headers": [
+    { "source": "/animations/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] }
+  ],
   "redirects": [
     { "source": "/case-studies", "destination": "/projects", "statusCode": 301 },
     { "source": "/case-studies/:path+", "destination": "/projects/:path+", "statusCode": 301 }

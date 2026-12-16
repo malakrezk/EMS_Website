@@ -130,7 +130,14 @@ test('media changes remove pinning and preserve readable project content', async
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 })
 
-test('home services showcase pairs every service with its photo and route', async ({ page }) => {
+test('home goes directly from the film to projects without the services showcase', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('#home-hero + #home-case-studies')).toBeAttached()
+  await expect(page.locator('#home-services')).toHaveCount(0)
+})
+
+// Keep the showcase-specific checks for when the section returns.
+test.skip('home services showcase pairs every service with its photo and route', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/')
   const services = page.locator('#home-services')
@@ -168,7 +175,7 @@ test('home services showcase pairs every service with its photo and route', asyn
 })
 
 for (const width of [1440, 768, 390]) {
-  test(`home services showcase shows a wide card beside a narrow strip, fully filled, at ${width}px`, async ({ page }) => {
+  test.skip(`home services showcase shows a wide card beside a narrow strip, fully filled, at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/')
@@ -207,7 +214,7 @@ for (const width of [1440, 768, 390]) {
 }
 
 for (const [width, height] of [[1440, 900], [1280, 800]]) {
-  test(`home services showcase text lines up with the heading, pills and card at ${width}x${height}`, async ({ page }) => {
+  test.skip(`home services showcase text lines up with the heading, pills and card at ${width}x${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height })
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/')
@@ -229,8 +236,8 @@ for (const [width, height] of [[1440, 900], [1280, 800]]) {
     ])
     if (!frameBox || !titleBox || !copyBox || !windowBox || !ctaBox || !pillsBox || !introBox) throw new Error('Showcase card, text, button, pills or heading is missing')
     // The service's title is centred above the row, with the pills centred under it. Under them the text and the photo stand apart, each in a
-    // card of its own, with no panel shared between them and no caption over either: the text card has the photo card's top and bottom, the
-    // key points' window starts at its top edge, and the button follows the window inside the card.
+    // column of its own, with no panel shared between them and no caption over either: the text column has the photo card's top and bottom,
+    // the key points' window starts at its top edge, and the button follows the window, ending level with the card's foot.
     await expect(services.locator('.home-showcase-intro')).toHaveCSS('text-align', 'center')
     expect(titleBox.y + titleBox.height).toBeLessThanOrEqual(pillsBox.y)
     expect(pillsBox.y + pillsBox.height).toBeLessThanOrEqual(introBox.y + introBox.height)
@@ -246,7 +253,7 @@ for (const [width, height] of [[1440, 900], [1280, 800]]) {
     expect(Math.abs(windowBox.y - copyBox.y)).toBeLessThan(2)
     expect(Math.abs(ctaBox.x - windowBox.x)).toBeLessThan(2)
     expect(ctaBox.y).toBeGreaterThan(windowBox.y + windowBox.height)
-    expect(ctaBox.y + ctaBox.height).toBeLessThan(copyBox.y + copyBox.height)
+    expect(ctaBox.y + ctaBox.height).toBeLessThanOrEqual(copyBox.y + copyBox.height + 1)
     // The photo stands whole on its own card, with no fade into the text beside it.
     await expect(frame).toHaveCSS('mask-image', 'none')
     // The card has its photo's or clip's shape, so the dashboard in it shows whole.
@@ -255,7 +262,7 @@ for (const [width, height] of [[1440, 900], [1280, 800]]) {
   })
 }
 
-test('home services showcase loops the key points beside the photo and holds them under the pointer', async ({ page }) => {
+test.skip('home services showcase loops the key points beside the photo and holds them under the pointer', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto('/')

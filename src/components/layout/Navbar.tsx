@@ -39,6 +39,7 @@ export default function Navbar() {
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const [overBmsHero, setOverBmsHero] = useState(false)
+  const [overHomeHero, setOverHomeHero] = useState(false)
   const location = useLocation()
   const { itemCount } = useCart()
   const toggleRef = useRef<HTMLButtonElement>(null)
@@ -75,6 +76,10 @@ export default function Navbar() {
       const isBms = location.pathname === '/services/building-management'
       const hero = isBms ? document.querySelector('.bms-hero') : null
       setOverBmsHero(isBms && (!hero || hero.getBoundingClientRect().bottom > 82))
+      // Over the Home hero's film (pinned for the whole film while scrolling) the bar stays clear, as over the BMS hero.
+      const isHome = location.pathname === '/'
+      const homeHero = isHome ? document.getElementById('home-hero') : null
+      setOverHomeHero(isHome && (!homeHero || homeHero.getBoundingClientRect().bottom > 82))
     }
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
@@ -105,15 +110,15 @@ export default function Navbar() {
       'fixed inset-x-0 top-0 z-50 bg-origin-border transition-all duration-500',
       open
         ? 'border-b border-white/10 bg-paint-card/95 shadow-[0_10px_28px_rgba(3,13,28,0.25)] backdrop-blur-xl'
-        : overBmsHero
+        : overBmsHero || overHomeHero
           ? 'border-b border-transparent bg-transparent'
         : scrolled
           ? 'border-b border-white/[.06] bg-paint-navy/75 backdrop-blur-md'
           : 'border-b border-transparent bg-gradient-to-b from-paint-navy/80 via-paint-navy/35 to-transparent backdrop-blur-[3px]'
     )}>
       {/* From lg the links sit in the middle column, centred between the logo and the cart group, so both gaps are equal. */}
-      <nav className={cn('container-ems grid grid-cols-[1fr_auto] items-center transition-all duration-500 lg:grid-cols-[auto_minmax(0,1fr)_auto]', scrolled ? 'h-[68px]' : 'h-[82px]')}>
-        <Link to="/" className="flex min-w-0 items-center pl-2" onClick={() => setOpen(false)} aria-label="EMS home">
+      <nav className={cn('container-ems grid grid-cols-[1fr_auto] items-center transition-all duration-500 lg:grid-cols-[1fr_auto_1fr]', scrolled ? 'h-[68px]' : 'h-[82px]')}>
+        <Link to="/" className="flex min-w-0 items-center justify-self-start pl-2" onClick={() => setOpen(false)} aria-label="EMS home">
           {/* From lg the logo's column sizes to the logo, so max-w-full is lifted (it would resolve against the column and shrink the logo).
               lg:-mr-1.5 trims the logo file's 6px of transparent right edge, so the gap is measured from the visible logo. */}
           <img

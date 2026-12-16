@@ -1,3 +1,4 @@
+import { useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import {
   HiOutlineArrowRight,
@@ -13,38 +14,38 @@ import SectionTitle from '../components/SectionTitle'
 
 const caseStudyCardClassName = 'home-case-card group relative flex min-h-[500px] flex-col overflow-hidden rounded-2xl border border-[rgba(74,169,220,0.28)] bg-[radial-gradient(circle_at_0%_0%,rgba(74,169,220,.16),transparent_40%),linear-gradient(135deg,var(--paint-blue-36)_0%,var(--paint-blue-31)_50%,var(--paint-blue-18)_100%)] shadow-[0_20px_40px_rgba(0,0,0,.35)] transition-all duration-500 ease-out md:hover:-translate-y-2 md:hover:border-[rgba(74,169,220,0.5)] md:hover:bg-[radial-gradient(circle_at_0%_0%,rgba(74,169,220,.24),transparent_42%),linear-gradient(135deg,var(--paint-blue-36)_0%,var(--paint-blue-31)_50%,var(--paint-blue-18)_100%)] md:hover:shadow-[0_26px_54px_rgba(0,0,0,.4),0_0_30px_rgba(74,169,220,.22)]'
 
-// Hover previews the clip in the card; click opens it in the large player.
-function CaseVideo({ clip, onOpen, mediaClassName = '' }: { clip: VideoClip; onOpen: (clip: VideoClip) => void; mediaClassName?: string }) {
+function CaseVideo({ clip }: { clip: VideoClip }) {
+  const videoRef = useRef<HTMLVideoElement>(null)
+  const [playing, setPlaying] = useState(false)
+
+  function play() {
+    videoRef.current?.play().catch(() => undefined)
+  }
+
+  function resetPreview() {
+    const video = videoRef.current
+    if (!video || video.paused && video.currentTime === 0) return
+    video.pause()
+    if (clip.poster) video.load()
+    else if (Number.isFinite(video.duration)) video.currentTime = Math.min(1, Math.max(.2, video.duration * .02))
+  }
+
   return (
     <button
       type="button"
-      onClick={() => onOpen(clip)}
-      onMouseEnter={event => {
-        const video = event.currentTarget.querySelector('video')
-        video?.play().catch(() => undefined)
-      }}
-      onMouseLeave={event => {
-        const video = event.currentTarget.querySelector('video')
-        if (!video) return
-        video.pause()
-        if (clip.poster) {
-          video.load()
-          return
-        }
-        if (Number.isFinite(video.duration)) video.currentTime = Math.min(1, Math.max(.2, video.duration * .02))
-      }}
-      onFocus={event => event.currentTarget.querySelector('video')?.play().catch(() => undefined)}
-      onBlur={event => {
-        const video = event.currentTarget.querySelector('video')
-        if (!video) return
-        video.pause()
-        if (clip.poster) video.load()
-      }}
-      aria-label={`Preview ${clip.name} video; click to open the large video player`}
+      onPointerEnter={event => { if (event.pointerType === 'mouse') play() }}
+      onPointerLeave={event => { if (event.pointerType === 'mouse') resetPreview() }}
+      onBlur={resetPreview}
+      onClick={() => videoRef.current?.paused ? play() : videoRef.current?.pause()}
+      aria-label={`${playing ? 'Pause' : 'Play'} ${clip.name} video`}
       className="group/video relative block h-full w-full cursor-pointer overflow-hidden text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-paint-cyan"
     >
       <video
-        key={`${clip.videoSrc}-dashboard-preview`}
+        ref={videoRef}
+        disablePictureInPicture
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+        onEmptied={() => setPlaying(false)}
         src={clip.videoSrc}
         poster={clip.poster}
         preload="metadata"
@@ -59,21 +60,20 @@ function CaseVideo({ clip, onOpen, mediaClassName = '' }: { clip: VideoClip; onO
           video.dataset.previewReady = 'true'
           video.currentTime = Number.isFinite(video.duration) ? Math.min(1, Math.max(.2, video.duration * .02)) : 1
         }}
-        className={`home-case-media pointer-events-none absolute inset-0 h-full w-full object-cover object-center transition-transform duration-[1200ms] ease-out md:group-hover:scale-[1.06] ${mediaClassName}`}
+        className="home-case-media pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
       >
         Your browser does not support the video element.
       </video>
       <span className="absolute inset-0 bg-paint-navy/[.04] transition duration-300 group-hover/video:bg-transparent" />
-      <span className="home-case-play pointer-events-none absolute left-1/2 top-1/2 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/35 bg-paint-navy/80 text-white shadow-[0_12px_35px_rgba(0,0,0,.4)] backdrop-blur transition-all duration-300 md:group-hover/video:scale-110 md:group-hover/video:shadow-[0_0_22px_rgba(34,211,238,.6)] group-hover/video:scale-90 group-hover/video:opacity-0 group-focus-visible/video:scale-90 group-focus-visible/video:opacity-0"><HiOutlinePlay className="ml-0.5 h-6 w-6" /></span>
+      {!playing && <span className="home-case-play pointer-events-none absolute left-1/2 top-1/2 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/35 bg-paint-navy/80 text-white shadow-[0_12px_35px_rgba(0,0,0,.4)] backdrop-blur transition-all duration-300"><HiOutlinePlay className="ml-0.5 h-6 w-6" /></span>}
     </button>
   )
 }
 
 interface CaseStudiesSectionProps {
   reducedMotion: boolean | null
-  setActiveVideo: React.Dispatch<React.SetStateAction<VideoClip | null>>
 }
-export default function CaseStudiesSection({ reducedMotion, setActiveVideo }: CaseStudiesSectionProps) {
+export default function CaseStudiesSection({ reducedMotion }: CaseStudiesSectionProps) {
   return (
     <section id="home-case-studies" className="home-major-section relative scroll-mt-20 overflow-hidden bg-[radial-gradient(circle_at_50%_-10%,rgba(35,199,255,.13),transparent_38%),radial-gradient(circle_at_8%_58%,rgba(41,155,240,.12),transparent_32%),radial-gradient(circle_at_92%_72%,rgba(20,88,145,.16),transparent_34%),linear-gradient(145deg,var(--paint-neutral-06)_0%,var(--paint-blue-12)_48%,var(--paint-blue-06)_100%)]">
       <div className="home-grid pointer-events-none absolute inset-0 opacity-[.14] [mask-image:radial-gradient(ellipse_at_center,black,transparent_76%)]" />
@@ -101,7 +101,7 @@ export default function CaseStudiesSection({ reducedMotion, setActiveVideo }: Ca
             </header>
             <div className="home-case-frame relative z-10 aspect-video shrink-0 overflow-hidden">
               {project.videoSrc
-                ? <CaseVideo clip={project} onOpen={setActiveVideo} mediaClassName={`${project.id === 'smart-hospital' ? 'scale-[1.025]' : ''} ${project.id === 'industrial-scada-system' ? 'scale-[1.02]' : ''}`} />
+                ? <CaseVideo clip={project} />
                 : project.videoId
                   ? <iframe src={`https://www.youtube-nocookie.com/embed/${project.videoId}?rel=0`} title={`${project.name} project video`} loading="lazy" className="h-full w-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />
                   : <><img src={project.image} alt={`${project.name} — ${project.location}`} loading="lazy" className="home-case-media h-full w-full object-cover transition-transform duration-[1200ms] ease-out md:group-hover:scale-[1.06]" /></>}
@@ -124,7 +124,7 @@ export default function CaseStudiesSection({ reducedMotion, setActiveVideo }: Ca
               <h3 className="home-case-name font-serif text-white">{homeMobileApplicationService.title}</h3>
             </header>
             <div className="home-case-frame relative z-10 aspect-video shrink-0 overflow-hidden">
-              <CaseVideo clip={{ name: homeMobileApplicationService.title, location: homeMobileApplicationService.subtitle, videoSrc: homeMobileApplicationService.videoSrc }} onOpen={setActiveVideo} />
+              <CaseVideo clip={{ name: homeMobileApplicationService.title, location: homeMobileApplicationService.subtitle, videoSrc: homeMobileApplicationService.videoSrc }} />
               <span className="pointer-events-none absolute right-4 top-4 z-10 rounded-full border border-cyan-200/20 bg-paint-navy/70 px-2 py-1 text-[9px] font-semibold uppercase tracking-wider text-paint-cyan backdrop-blur">Mobile Solutions</span>
             </div>
             <div className="home-case-copy relative z-20 flex flex-1 flex-col p-4 sm:p-5">

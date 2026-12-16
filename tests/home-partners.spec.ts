@@ -9,8 +9,8 @@ for (const width of [1440, 1366, 1024, 768, 390, 375]) {
     const section = page.getByRole('region', { name: 'Our Partners', exact: true })
     await section.scrollIntoViewIfNeeded()
     const cards = section.locator('.home-partner-logo-card')
-    await expect(cards).toHaveCount(3)
-    for (const name of ['Siemens', 'Cisco', 'Oracle']) {
+    await expect(cards).toHaveCount(2)
+    for (const name of ['Siemens', 'Oracle']) {
       const logo = section.getByAltText(`${name} logo`)
       await expect(logo).toHaveAttribute('src', `/${name.toLowerCase()}.png`)
       await expect.poll(() => logo.evaluate(image => image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0)).toBe(true)
@@ -19,6 +19,7 @@ for (const width of [1440, 1366, 1024, 768, 390, 375]) {
       await expect(logo).toHaveCSS('opacity', '1')
     }
     await expect(section.getByAltText('AWS logo')).toHaveCount(0)
+    await expect(section.getByAltText('Cisco logo')).toHaveCount(0)
     const boxes = await cards.evaluateAll(elements => elements.map(element => {
       const { width, height, x, right } = element.getBoundingClientRect()
       return { width, height, x, right }
