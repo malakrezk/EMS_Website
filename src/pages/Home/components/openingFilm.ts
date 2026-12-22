@@ -1,7 +1,7 @@
 import manifest from '../openingFilm.json'
 
 /**
- * Plays the film of the Home page's first section (OpeningFilmHero): five minutes, over and over, muted until the visitor turns its sound on.
+ * Plays the film of the Home page's first section (OpeningFilmHero): five minutes, over and over, with sound when allowed.
  *
  * The film comes in parts (scripts/opening-film/build.mjs), cut where the film itself cuts, and streams: the part on screen plays in one
  * of two players while the next is made ready in the other, so one takes over from the other between two shots. The change from the end back
@@ -36,7 +36,7 @@ export interface OpeningFilmHandlers {
   /** Whether it is meant to be playing: the visitor's choice, and the browser's leave to play by itself. */
   playing: (playing: boolean) => void
   /** Whether its sound is on. Told also when the browser will not let it play with sound yet, and it goes on muted. */
-  sound: (on: boolean) => void
+  sound: (on: boolean, blocked: boolean) => void
   /**
    * Enough of it is in hand to play on without the whole connection (or it cannot be had): other things may be fetched now. With the
    * connection's speed, in bytes a second, that the film leaves over, if it has found it.
@@ -54,6 +54,7 @@ export class OpeningFilm {
   private visible = true
   /** The visitor wants its sound, and enough of it is in view to be heard. */
   private sound = false
+  private blockedSound = false
   private near = true
   private fading = 0
   private unmutedAt = 0
@@ -97,11 +98,20 @@ export class OpeningFilm {
 
   /** The visitor wants its sound, or not. The film plays on either way. */
   setSound(on: boolean) {
+    this.blockedSound = false
     this.sound = on
-    this.handlers.sound(on)
+    this.handlers.sound(on, false)
     // Safari lets a player be heard once the visitor has asked for it, player by player: the other one is asked for in the same click.
     if (on) this.players.forEach((video, index) => { if (index !== this.on && video.muted) { video.muted = false; video.muted = true } })
     this.voice()
+  }
+
+  /**
+   * The visitor has touched the page (a click or a key, wherever it is), so the browser now lets the film be heard: the sound it refused at
+   * the start comes on, at once if the film is in view, or as it comes back into view.
+   */
+  retrySound() {
+    if (this.blockedSound) this.setSound(true)
   }
 
   /** On screen, or scrolled away: it plays only while it can be seen, and is heard only while it is `near`, so it is silent by the time it stops. */
@@ -147,7 +157,7 @@ export class OpeningFilm {
     const video = this.players[this.on]
     if (to === 0 && video.muted) { then?.(); return }
     if (to === 1 && video.muted) {
-      video.volume = 0
+      video.volume = video.paused && video.currentTime === 0 ? 1 : 0
       video.muted = false
       this.unmutedAt = performance.now()
     }
@@ -175,8 +185,9 @@ export class OpeningFilm {
   private hush(video: HTMLVideoElement) {
     window.clearTimeout(this.fading)
     video.muted = true
+    this.blockedSound = true
     this.sound = false
-    this.handlers.sound(false)
+    this.handlers.sound(false, true)
     this.play(video)
   }
 

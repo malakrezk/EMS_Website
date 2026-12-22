@@ -324,10 +324,10 @@ test.describe('the opening film, above the tower', () => {
     const { settledOn, shows, stage } = filmChecks(page)
     const playing = opening.locator('video.is-on')
     const paused = () => playing.evaluate(video => (video as HTMLVideoElement).paused)
-    // It fills the screen and plays, muted and inline; the navigation is there once.
+    // It fills the screen and plays inline; the navigation is there once.
     await expect(playing).toHaveCount(1, { timeout: 15000 })
     expect(await paused()).toBe(false)
-    expect(await playing.evaluate(video => (video as HTMLVideoElement).muted && (video as HTMLVideoElement).playsInline)).toBe(true)
+    expect(await playing.evaluate(video => (video as HTMLVideoElement).playsInline)).toBe(true)
     expect(await opening.evaluate(section => { const box = section.getBoundingClientRect(); return [box.top, box.width >= innerWidth - 20, Math.round(box.height)] })).toEqual([0, true, 900])
     await expect(page.locator('header.fixed')).toHaveCount(1)
     await showsHeroText(page)
@@ -380,7 +380,7 @@ test.describe('the opening film, above the tower', () => {
     }
   })
 
-  test('is heard once the visitor asks, without a break in the playing, and is silent away from its section', async ({ page }) => {
+  test('is heard by default when allowed, without a break in the playing, and is silent away from its section', async ({ page }) => {
     test.setTimeout(90000)
     await page.emulateMedia({ reducedMotion: 'no-preference' })
     await page.setViewportSize({ width: 1440, height: 900 })
@@ -395,17 +395,13 @@ test.describe('the opening film, above the tower', () => {
     })
     const sound = () => playing.evaluate(element => { const video = element as HTMLVideoElement; return video.muted ? 0 : video.volume })
     const at = () => playing.evaluate(video => (video as HTMLVideoElement).currentTime)
-    const kept = () => page.evaluate(() => sessionStorage.getItem('ems-home-sound'))
     const unmute = opening.getByRole('button', { name: 'Unmute the film' })
     const mute = opening.getByRole('button', { name: 'Mute the film', exact: true })
-    expect(await sound()).toBe(0)
-    const before = await at()
-    await unmute.click()
     await expect.poll(sound).toBe(1)
-    expect(await kept()).toBe('on')
+    const before = await at()
     await mute.click()
     await expect.poll(sound).toBe(0)
-    expect(await kept()).toBe('off')
+    await expect(unmute).toBeVisible()
     await unmute.click()
     await expect.poll(sound).toBe(1)
     const after = await at()
@@ -436,20 +432,54 @@ test.describe('the opening film, above the tower', () => {
     await expect.poll(sound).toBe(1)
   })
 
+  /** As Chrome and Safari answer before the visitor has touched the page: no sound until a click (scrolling does not count). */
+  const soundHeldBackUntilClick = (page: Page) => page.addInitScript(() => {
+    let blocked = true
+    window.addEventListener('click', () => { blocked = false }, { capture: true })
+    const play = HTMLMediaElement.prototype.play
+    HTMLMediaElement.prototype.play = function (this: HTMLMediaElement) { return !blocked || this.muted ? play.call(this) : Promise.reject(new DOMException('Not allowed', 'NotAllowedError')) }
+  })
+
   test('goes on muted where the browser will not let it start with sound', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' })
-    // As Chrome and Safari answer before the visitor has touched the page.
-    await page.addInitScript(() => {
-      sessionStorage.setItem('ems-home-sound', 'on')
-      const play = HTMLMediaElement.prototype.play
-      HTMLMediaElement.prototype.play = function (this: HTMLMediaElement) { return this.muted ? play.call(this) : Promise.reject(new DOMException('Not allowed', 'NotAllowedError')) }
-    })
+    await soundHeldBackUntilClick(page)
     await page.goto('/')
     const opening = page.locator('#home-opening')
     await expect(opening.locator('video.is-on')).toHaveCount(1, { timeout: 15000 })
     expect(await opening.locator('video.is-on').evaluate(video => (video as HTMLVideoElement).muted && !(video as HTMLVideoElement).paused)).toBe(true)
     await expect(opening.getByRole('button', { name: 'Unmute the film' })).toBeVisible()
+    await opening.getByText('Turn sound on').click()
+    await expect(opening.locator('video.is-on')).toHaveJSProperty('muted', false)
     await expect(opening.getByRole('button', { name: 'Pause the film' })).toBeVisible()
+  })
+
+  test('is heard after the first click anywhere, even one made down at the tower film', async ({ page }) => {
+    test.setTimeout(90000)
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await soundHeldBackUntilClick(page)
+    await page.goto('/')
+    const opening = page.locator('#home-opening')
+    const playing = opening.locator('video.is-on')
+    const sound = () => playing.evaluate(element => { const video = element as HTMLVideoElement; return video.muted ? 0 : video.volume })
+    const paused = () => playing.evaluate(video => (video as HTMLVideoElement).paused)
+    const scrollTop = (top: 'tower' | 0) => page.evaluate(to => {
+      window.scrollTo({ top: to === 'tower' ? document.getElementById('home-hero')!.getBoundingClientRect().top + scrollY : to, behavior: 'instant' })
+    }, top)
+    await expect(playing).toHaveCount(1, { timeout: 15000 })
+    await expect(opening.getByText('Turn sound on')).toBeVisible()
+    // Down at the tower film without a click or a key (which would let the browser play sound): the opening film is out of sight and stops.
+    await scrollTop('tower')
+    await expect.poll(paused).toBe(true)
+    expect(await sound()).toBe(0)
+    // A click there, on the tower's picture: back up, the opening film plays on with its sound.
+    await page.mouse.click(720, 450)
+    await scrollTop(0)
+    await expect.poll(() => page.evaluate(() => Math.round(scrollY)), { timeout: 5000 }).toBe(0)
+    await expect.poll(sound).toBe(1)
+    expect(await paused()).toBe(false)
+    await expect(opening.getByRole('button', { name: 'Mute the film', exact: true })).toBeVisible()
+    await expect(opening.getByText('Turn sound on')).toHaveCount(0)
   })
 
   test('stands still with reduced motion until it is played', async ({ page }) => {

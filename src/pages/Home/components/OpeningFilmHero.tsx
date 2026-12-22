@@ -12,14 +12,8 @@ const PLAYS_FROM = .42
 /** Its sound goes earlier, while this much is still in view, so it has faded out by the time the film stops. */
 const HEARD_FROM = .75
 
-/** The visitor's choice of sound, kept for the browsing session. */
-const SOUND_KEY = 'ems-home-sound'
-const soundKept = () => {
-  try { return window.sessionStorage.getItem(SOUND_KEY) === 'on' } catch { return false }
-}
-const keepSound = (on: boolean) => {
-  try { window.sessionStorage.setItem(SOUND_KEY, on ? 'on' : 'off') } catch { /* Storage is closed to the page: the choice holds until it is left. */ }
-}
+// Remember mute across client-side navigation. A fresh page load requests sound again.
+let soundEnabled = true
 
 interface OpeningFilmHeroProps {
   /** The film has what it needs, or the visitor is moving on: the section below may fetch its own. With the connection's speed, in bytes a
@@ -31,8 +25,8 @@ interface OpeningFilmHeroProps {
 
 /**
  * The first section of the Home page: the Park Lane film across the whole screen (openingFilm.ts), with the Home hero's text
- * (HeroIntro) at its left and the film's own sound at the visitor's call: it starts muted, as browsers ask, and a choice made once holds
- * for the session. It takes no part in the scrolling: the page scrolls off it to the tower film as it does anywhere else. On
+ * (HeroIntro) at its left and the film's own sound: on by default. Where the browser holds the sound back until the visitor has touched the
+ * page, the film plays muted and the sound comes on at the first click or key press anywhere on the page. Muting holds until reload. It takes no part in the scrolling: the page scrolls off it to the tower film as it does anywhere else. On
  * upright screens the film fills the upper part and fades into the navy the text stands on, as in the section below. With reduced motion
  * the film's first picture stands still until the visitor plays it.
  */
@@ -44,16 +38,23 @@ export default function OpeningFilmHero({ onAhead, onExplore }: OpeningFilmHeroP
   const onAheadRef = useRef(onAhead)
   useEffect(() => { onAheadRef.current = onAhead }, [onAhead])
   const [playing, setPlaying] = useState(true)
-  const [sound, setSound] = useState(false)
+  const [sound, setSound] = useState(soundEnabled)
+  const [blocked, setBlocked] = useState(false)
   const [poster] = useState(() => openingPoster(window.matchMedia('(max-width: 767px)').matches))
 
   useEffect(() => {
     const section = sectionRef.current
     const players = [firstRef.current, secondRef.current].filter((video): video is HTMLVideoElement => video !== null)
     if (!section || players.length < 2) return undefined
-    const film = new OpeningFilm(players, { playing: setPlaying, sound: setSound, ahead: speed => onAheadRef.current(speed) })
+    const film = new OpeningFilm(players, { playing: setPlaying, sound: (on, refused) => { setSound(on); setBlocked(refused) }, ahead: speed => onAheadRef.current(speed) })
     filmRef.current = film
-    if (soundKept()) film.setSound(true)
+    film.setSound(soundEnabled)
+    const retrySound = (event: Event) => {
+      if (event.target instanceof Element && event.target.closest('.home-opening-controls button')) return
+      film.retrySound()
+    }
+    window.addEventListener('click', retrySound)
+    window.addEventListener('keydown', retrySound)
     film.want(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
     let ratio = 1
     // A page in a tab behind another is not seen either.
@@ -72,6 +73,8 @@ export default function OpeningFilmHero({ onAhead, onExplore }: OpeningFilmHeroP
     const onScroll = () => onAheadRef.current()
     window.addEventListener('scroll', onScroll, { passive: true, once: true })
     return () => {
+      window.removeEventListener('click', retrySound)
+      window.removeEventListener('keydown', retrySound)
       window.removeEventListener('scroll', onScroll)
       document.removeEventListener('visibilitychange', see)
       watcher.disconnect()
@@ -83,7 +86,7 @@ export default function OpeningFilmHero({ onAhead, onExplore }: OpeningFilmHeroP
   }, [])
 
   const toggleSound = () => {
-    keepSound(!sound)
+    soundEnabled = !sound
     filmRef.current?.setSound(!sound)
   }
 
@@ -104,11 +107,12 @@ export default function OpeningFilmHero({ onAhead, onExplore }: OpeningFilmHeroP
         <span>Scroll to Explore</span>
         <span className="home-scroll-line relative h-10 w-px overflow-hidden bg-white/15" aria-hidden="true" />
       </button>
-      <div className="home-opening-controls">
+      <div className={blocked ? 'home-opening-controls is-blocked' : 'home-opening-controls'}>
         <button type="button" onClick={() => filmRef.current?.want(!playing)} aria-label={playing ? 'Pause the film' : 'Play the film'}>
           {playing ? <HiOutlinePause aria-hidden="true" /> : <HiOutlinePlay aria-hidden="true" />}
         </button>
         <button type="button" className={sound ? 'is-on' : undefined} onClick={toggleSound} aria-label={sound ? 'Mute the film' : 'Unmute the film'}>
+          {blocked && <span className="home-sound-prompt">Turn sound on</span>}
           {sound ? <HiOutlineSpeakerWave aria-hidden="true" /> : <HiOutlineSpeakerXMark aria-hidden="true" />}
         </button>
       </div>
