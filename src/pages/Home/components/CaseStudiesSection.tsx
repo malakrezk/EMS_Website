@@ -7,6 +7,7 @@ import {
 } from 'react-icons/hi2'
 import { Link } from 'react-router-dom'
 import Container from '../../../components/layout/Container'
+import { useNearView } from '../../../hooks/useNearView'
 import type { VideoClip } from '../../../types/content.types'
 import '../Home.css'
 import { ease, homeCaseStudies, homeMobileApplicationService } from '../Home.data'
@@ -17,6 +18,7 @@ const caseStudyCardClassName = 'home-case-card group relative flex min-h-[500px]
 function CaseVideo({ clip }: { clip: VideoClip }) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const [playing, setPlaying] = useState(false)
+  const near = useNearView(videoRef)
 
   function play() {
     videoRef.current?.play().catch(() => undefined)
@@ -46,7 +48,7 @@ function CaseVideo({ clip }: { clip: VideoClip }) {
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
         onEmptied={() => setPlaying(false)}
-        src={clip.videoSrc}
+        src={near ? clip.videoSrc : undefined}
         poster={clip.poster}
         preload="metadata"
         muted

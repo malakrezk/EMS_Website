@@ -16,7 +16,12 @@ import manifest from '../towerFilm.json'
  *   two stills (double-buffered: the view on screen and the next, decoded before it is needed),
  *   three videos (the move playing and the two that can follow it, forward and back, each fetched whole and loaded before it is played).
  * A move is played only once its video is entirely in memory and its first frame decoded, so it never waits mid-way, and the view on
- * screen is never taken away before the next one is ready. Nothing else is fetched ahead: only the moves to the two neighbouring chapters.
+ * screen is never taken away before the next one is ready.
+ *
+ * Fetching, so the film plays on an ordinary connection too: each video comes in the largest size that can be there by the time it is
+ * wanted, going by the speed the film's own downloads have had (`line`), so a slower connection gets a lighter video rather than none. The
+ * next move is fetched while the camera is still flying, then the one after it, one at a time; a download no longer wanted is broken off,
+ * so it never holds up the one that is.
  */
 
 export const towerFilm = manifest
@@ -24,10 +29,20 @@ export type FilmVideo = keyof typeof manifest.video
 export type FilmStill = keyof typeof manifest.stills
 export const LAST_CHAPTER = manifest.chapters.length - 1
 
+const OPENING = 'opening'
+/** The film's sizes, lightest first. */
+const VARIANTS: FilmVideo[] = ['sd', 'hd', 'qhd']
+
 const asset = (path: string) => `${manifest.base}/${path}?v=${manifest.version}`
 export const filmStillUrl = (variant: FilmStill, chapter: number) => asset(`stills/${variant}/chapter-${chapter}.webp`)
-const clipUrl = (variant: FilmVideo, from: number, to: number) => asset(`${variant}/t${from}-${to}.mp4`)
-const openingUrl = (variant: FilmVideo) => asset(`${variant}/opening.mp4`)
+/** A video by what it holds: 'opening', or 'from-to' for a move. */
+const clipUrl = (variant: FilmVideo, key: string) => asset(`${variant}/${key === OPENING ? key : `t${key}`}.mp4`)
+/** Its size in bytes, in each of the film's sizes. */
+const clipSizes = (key: string): Record<FilmVideo, number> => {
+  if (key === OPENING) return manifest.opening.sizes
+  const [from, to] = key.split('-').map(Number)
+  return manifest.transitions[Math.min(from, to)].sizes[to > from ? 'forward' : 'back']
+}
 /** The flight in's first frame, painted until its video plays: 1920 px wide, or 960 for phones. Versioned like the rest of the film, as
  * /animations is served to be cached for good (vercel.json). */
 /** The opening view, small and blurred, for around the picture where it stands back from a wide screen's edges. */
@@ -35,9 +50,20 @@ export const filmSurroundUrl = () => asset('opening-surround.webp')
 export const filmPosterUrl = (phone: boolean) => asset(phone ? 'opening-poster-phone.webp' : 'opening-poster-hd.webp')
 
 /** How long a move waits for its video before crossing to the next view through the stills instead, in ms (a very slow connection). */
-const FALLBACK_WAIT = 6000
+const FALLBACK_WAIT = 9000
 /** How long the opening may take to be ready before the page settles on the tower without it, in ms. */
-const OPENING_PATIENCE = 4000
+const OPENING_PATIENCE = 7000
+/**
+ * How long a video may take to arrive, in seconds, when its size is chosen: the opening, waited for, or fetched ahead while the visitor is
+ * still on the page's first section; a move fetched while the visitor reads
+ * the view before it; one asked for this moment. A move fetched during a flight has the flight's own length and READING_MARGIN.
+ */
+const BUDGET = { opening: 2, ahead: 8, reading: 4, now: 1.5 }
+const READING_MARGIN = 1.5
+/** The part of the measured speed counted on, as it varies. */
+const SPEED_MARGIN = .8
+/** A move being waited for changes to the lightest size if what is left of it would take longer than this, in seconds. */
+const HASTEN_AFTER = 1.5
 /** The cross-fade between two stills, for a jump across several chapters, in seconds. */
 const CUT_SECONDS = .7
 /** How long a video takes to give way to the sharper still of its last frame, in ms. */
@@ -48,11 +74,12 @@ const OPENING_HURRY = 2.2
 const KEEP_CLIPS = 6
 
 /**
- * The sizes to play and rest on, chosen once for the screen: enough pixels for the picture as large as it is shown. The views the camera
+ * The largest sizes to play and rest on, chosen once for the screen (a video may come lighter, for the connection): enough pixels for the
+ * picture as large as it is shown. The views the camera
  * rests on, which are looked at, are as sharp as the screen can show (the 1440p stills from about 2100 device pixels across). The 1440p
  * videos, half as heavy again as the 1080p ones, are kept for large screens, where the picture is shown 1800 px wide or more; on a
- * laptop's dense screen the 1080p video in motion is not told apart from it. Handheld screens play the 1080p videos at most (lighter to
- * decode); a request to save data gets the smallest.
+ * laptop's dense screen the 1080p video in motion is not told apart from it. Tablets play the 1080p videos at most and phones the 720p ones,
+ * which their decoders and connections keep up with at 60 frames a second; a request to save data gets the smallest.
  */
 export function pickFilmQuality(mediaWidth: number): { video: FilmVideo; still: FilmStill } {
   const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
@@ -60,6 +87,7 @@ export function pickFilmQuality(mediaWidth: number): { video: FilmVideo; still: 
   const handheld = window.matchMedia('(pointer: coarse)').matches
   const still: FilmStill = pixels > 2100 ? 'qhd' : 'hd'
   if (connection?.saveData) return { video: 'sd', still: 'hd' }
+  if (handheld && Math.min(window.innerWidth, window.innerHeight) < 600) return { video: 'sd', still }
   const large = pixels > 2300 && mediaWidth >= 1800 && !handheld
   return { video: large ? 'qhd' : pixels > 1150 ? 'hd' : 'sd', still }
 }
@@ -109,6 +137,22 @@ const calm = (limit: number) => new Promise<void>(resolve => {
 })
 const wait = (ms: number) => new Promise<void>(resolve => { window.setTimeout(resolve, ms) })
 
+/**
+ * The connection's speed in bytes a second: the browser's own estimate to begin with (where it gives one, at most 10 Mbit/s; 10 is assumed
+ * elsewhere), then what the film's downloads find. Kept between visits to the page.
+ */
+const line = {
+  speed: 0,
+  now() {
+    if (!this.speed) {
+      const downlink = (navigator as Navigator & { connection?: { downlink?: number } }).connection?.downlink
+      this.speed = (downlink || 10) * 125000
+    }
+    return this.speed
+  },
+  found(speed: number) { this.speed = this.now() * .35 + speed * .65 },
+}
+
 interface VideoSlot {
   video: HTMLVideoElement
   /** What it holds: 'from-to' for a move, 'opening', or '' when empty. */
@@ -120,7 +164,17 @@ interface VideoSlot {
   loads: number
 }
 interface StillSlot { image: HTMLImageElement; chapter: number; ready: Promise<boolean> }
-interface Clip { promise: Promise<string>; controller: AbortController; objectUrl?: string; used: number }
+interface Clip {
+  promise: Promise<string>
+  controller: AbortController
+  variant: FilmVideo
+  started: number
+  /** Bytes in so far. */
+  received: number
+  /** Set once it is whole. */
+  objectUrl?: string
+  used: number
+}
 
 export class TowerFilm {
   state: FilmState = 'loading'
@@ -171,6 +225,22 @@ export class TowerFilm {
     })
   }
 
+  /** Fetches the opening, without playing it, while the visitor is still on the section above; start() then sets off at once. `speed` is the
+   * connection's, in bytes a second, where the section above has found it (0 where not). */
+  prepareOpening(speed: number) {
+    if (this.disposed || this.move || this.state !== 'loading') return
+    if (speed) line.found(Math.min(speed, 12e6))
+    void this.stillFor(0)
+    void this.fetchClip(OPENING, BUDGET.ahead).catch(() => undefined)
+  }
+
+  /**
+   * Whether the film is at its beginning: resting on the opening view, or still flying in to it. A move on from there, under way, has left it.
+   */
+  get atStart() {
+    return this.chapter === 0 && (this.state === 'settled' || this.state === 'loading' || this.move?.kind === 'opening')
+  }
+
   /** Begins with the flight in to the tower, or settles straight on a chapter (the page was opened further down). */
   start(opening: boolean, chapter = 0) {
     if (!opening) {
@@ -189,7 +259,7 @@ export class TowerFilm {
     if (this.disposed) return
     if (this.move?.kind === 'opening' || this.state === 'loading' || this.state === 'ready') {
       // The visitor wants to go on: the flight in hurries to its arrival, where the opening text waits for them.
-      if (this.playing?.key === 'opening') this.playing.video.playbackRate = OPENING_HURRY
+      if (this.playing?.key === OPENING) this.playing.video.playbackRate = OPENING_HURRY
       return
     }
     if (this.move || this.state !== 'settled') return
@@ -256,17 +326,21 @@ export class TowerFilm {
     this.move = move
     this.setState('loading', move)
     const slot = this.videos[0]
-    slot.key = 'opening'
+    slot.key = OPENING
     slot.busy = true
     // The first view's still is needed the moment the flight lands; it loads alongside.
     void this.stillFor(0)
+    // Already on its way but far from here: it comes lighter rather than late.
+    this.hasten(OPENING)
     // Fetched whole first, like the moves: played from memory it never waits on the network mid-flight (streamed, it dropped frames).
-    const load = this.fetchClip(openingUrl(this.quality.video)).then(source => (this.move === move ? this.loadVideo(slot, source) : false), () => false)
+    const load = this.fetchClip(OPENING, BUDGET.opening).then(source => (this.move === move ? this.loadVideo(slot, source) : false), () => false)
     const ready = await Promise.race([load, wait(OPENING_PATIENCE).then(() => false)])
     if (this.disposed || this.move !== move) return
     if (!ready) {
       // Too slow, or the video cannot play here: the page settles on the tower without its flight in.
       slot.busy = false
+      this.unload(slot)
+      this.drop(OPENING)
       this.move = null
       void this.cut(0, CUT_SECONDS)
       return
@@ -278,7 +352,7 @@ export class TowerFilm {
     // the opening has landed (settle), as starting a second video's decoder mid-flight costs the flight frames.
     this.later(600, () => {
       if (this.move !== move) return
-      void this.fetchClip(clipUrl(this.quality.video, 0, 1)).catch(() => undefined)
+      void this.fetchAhead(0, 1, move.seconds + READING_MARGIN)
       this.warmStill(1)
     })
     void this.play(slot, move, null)
@@ -291,12 +365,23 @@ export class TowerFilm {
     // The way on can stop at a view on its way (the BMS cutaway) and so take longer than the way back.
     const move: FilmMove = { kind: 'flight', from, to, seconds: to > from ? transition.seconds : transition.secondsBack }
     this.move = move
-    const slot = this.prepare(from, to)
+    const key = `${from}-${to}`
+    if (!this.clips.get(key)?.objectUrl) {
+      // Whatever else is being fetched gives way to the video now wanted, which comes lighter if it would keep the visitor waiting.
+      this.dropUnfinished([key])
+      this.hasten(key)
+    }
+    const slot = this.prepare(from, to, BUDGET.now)
     void this.stillFor(to)
     // The move starts only once its video can play through; until then the view stays as it is, with no sign of waiting.
     const ready = await Promise.race([slot.ready, wait(FALLBACK_WAIT).then(() => false)])
     if (this.disposed || this.move !== move) return
     if (!ready) { this.move = null; void this.cut(to, CUT_SECONDS); return }
+    // The move after it is fetched during the flight (only fetched: its player is loaded once the camera rests, as in the opening).
+    this.later(600, () => {
+      if (this.move !== move) return
+      void this.fetchAhead(to, to + Math.sign(to - from), move.seconds + READING_MARGIN)
+    })
     void this.play(slot, move, to > from ? transition.forward : transition.back)
   }
 
@@ -375,7 +460,7 @@ export class TowerFilm {
     video.classList.remove('is-on', 'is-fading')
     video.pause()
     slot.busy = false
-    if (slot.key === 'opening') { this.unload(slot); return }
+    if (slot.key === OPENING) { this.unload(slot); return }
     if (!video.currentTime) return
     const loads = slot.loads
     slot.ready = new Promise<boolean>(resolve => {
@@ -452,21 +537,24 @@ export class TowerFilm {
   }
 
   // ---------- Videos ----------
-  /** Gets the moves to both neighbours ready: the one onward first, then the one back. */
+  /** Gets the moves to both neighbours ready, one download at a time: the one onward, the one after it (fetched only), then the one back. */
   private prepareAround(chapter: number) {
-    const onward = chapter < LAST_CHAPTER ? this.prepare(chapter, chapter + 1) : null
+    const here = () => !this.disposed && this.chapter === chapter && !this.move
+    this.dropUnfinished([`${chapter}-${chapter + 1}`, `${chapter}-${chapter - 1}`])
     this.warmStill(chapter + 1)
-    const back = () => {
-      if (this.disposed || this.chapter !== chapter || chapter === 0) return
-      this.prepare(chapter, chapter - 1)
+    const prepare = async () => {
+      if (chapter < LAST_CHAPTER) await this.prepare(chapter, chapter + 1, BUDGET.reading).ready
+      // The one after it has the whole of the next flight to arrive in as well.
+      if (here() && chapter < LAST_CHAPTER) await this.fetchAhead(chapter + 1, chapter + 2, BUDGET.reading + manifest.transitions[chapter].seconds)
+      if (!here() || chapter === 0) return
+      this.prepare(chapter, chapter - 1, BUDGET.reading)
       this.warmStill(chapter - 1)
     }
-    if (onward) void onward.ready.then(back)
-    else back()
+    void prepare()
   }
 
   /** The slot holding (or now loading) the move from one chapter to another. */
-  private prepare(from: number, to: number): VideoSlot {
+  private prepare(from: number, to: number, budget: number): VideoSlot {
     const key = `${from}-${to}`
     const holding = this.videos.find(slot => slot.key === key)
     if (holding) return holding
@@ -477,7 +565,7 @@ export class TowerFilm {
       ?? this.videos[0]
     slot.key = key
     const loads = ++slot.loads
-    slot.ready = this.fetchClip(clipUrl(this.quality.video, from, to))
+    slot.ready = this.fetchClip(key, budget)
       .then(source => (slot.loads === loads && !this.disposed ? this.loadVideo(slot, source, loads) : false))
       .catch(() => false)
     void slot.ready.then(ready => { if (!ready && slot.loads === loads) slot.key = '' })
@@ -510,28 +598,86 @@ export class TowerFilm {
     slot.video.load()
   }
 
-  /** A move's video fetched whole into memory, so it can never stall mid-way; the few most recently used are kept. */
-  private fetchClip(url: string) {
-    let clip = this.clips.get(url)
+  /** The largest size of a video, up to the screen's, that should arrive within `budget` seconds; the lightest if none would. */
+  private variantFor(key: string, budget: number): FilmVideo {
+    const sizes = clipSizes(key)
+    const reach = line.now() * SPEED_MARGIN * budget
+    return VARIANTS.slice(0, VARIANTS.indexOf(this.quality.video) + 1).reverse().find(variant => sizes[variant] <= reach) ?? VARIANTS[0]
+  }
+
+  /**
+   * A video fetched whole into memory, so it can never stall mid-way, in the size that should arrive within `budget` seconds (or in the size
+   * it is already here, or on its way, in); the few most recently used are kept.
+   */
+  private fetchClip(key: string, budget: number) {
+    let clip = this.clips.get(key)
     if (!clip) {
-      const controller = new AbortController()
       const created: Clip = {
-        controller,
+        promise: Promise.resolve(''),
+        controller: new AbortController(),
+        variant: this.variantFor(key, budget),
+        started: performance.now(),
+        received: 0,
         used: 0,
-        promise: fetch(url, { signal: controller.signal })
-          .then(response => {
-            if (!response.ok) throw new Error(`${response.status} ${url}`)
-            return response.blob()
-          })
-          .then(blob => (created.objectUrl = URL.createObjectURL(blob))),
       }
-      created.promise.catch(() => { if (this.clips.get(url) === created) this.clips.delete(url) })
+      created.promise = this.download(created, clipUrl(created.variant, key))
+      created.promise.catch(() => { if (this.clips.get(key) === created) this.clips.delete(key) })
       clip = created
-      this.clips.set(url, clip)
+      this.clips.set(key, clip)
     }
     clip.used = performance.now()
     this.trimClips()
     return clip.promise
+  }
+
+  private async download(clip: Clip, url: string) {
+    const response = await fetch(url, { signal: clip.controller.signal, priority: 'high' })
+    if (!response.ok || !response.body) throw new Error(`${response.status} ${url}`)
+    const reader = response.body.getReader()
+    const parts: BlobPart[] = []
+    for (;;) {
+      const { done, value } = await reader.read()
+      if (done) break
+      parts.push(value)
+      clip.received += value.byteLength
+    }
+    // One from the browser's cache tells nothing about the connection.
+    const entry = performance.getEntriesByName(new URL(url, window.location.href).href).pop() as PerformanceResourceTiming | undefined
+    if (!entry || entry.transferSize > 0) line.found(clip.received / Math.max(.05, (performance.now() - clip.started) / 1000))
+    return (clip.objectUrl = URL.createObjectURL(new Blob(parts, { type: 'video/mp4' })))
+  }
+
+  /** Fetches a move's video without putting it into a player; resolves when that is over, whether it came or not. */
+  private async fetchAhead(from: number, to: number, budget: number) {
+    if (Math.min(from, to) < 0 || Math.max(from, to) > LAST_CHAPTER) return
+    await this.fetchClip(`${from}-${to}`, budget).catch(() => undefined)
+  }
+
+  /** Breaks off the download of a video that is not whole yet. */
+  private drop(key: string) {
+    const clip = this.clips.get(key)
+    if (!clip || clip.objectUrl) return
+    this.clips.delete(key)
+    clip.controller.abort()
+    // A player that was waiting for it is free again.
+    this.videos.forEach(slot => { if (slot.key === key) { slot.key = ''; slot.loads++ } })
+  }
+
+  private dropUnfinished(except: string[]) {
+    for (const key of [...this.clips.keys()]) if (!except.includes(key)) this.drop(key)
+  }
+
+  /** Starts a video that is being waited for again in the lightest size, if the rest of it would take longer than that. */
+  private hasten(key: string) {
+    const clip = this.clips.get(key)
+    if (!clip || clip.objectUrl || clip.variant === VARIANTS[0]) return
+    const sizes = clipSizes(key)
+    const elapsed = (performance.now() - clip.started) / 1000
+    const speed = elapsed > .5 && clip.received ? clip.received / elapsed : line.now()
+    const left = (sizes[clip.variant] - clip.received) / speed
+    if (left < HASTEN_AFTER || sizes[VARIANTS[0]] / speed > left * .7) return
+    line.found(speed)
+    this.drop(key)
   }
 
   private trimClips() {
@@ -540,9 +686,9 @@ export class TowerFilm {
     const oldest = [...this.clips.entries()]
       .filter(([, clip]) => clip.objectUrl && !inUse.has(clip.objectUrl))
       .sort(([, a], [, b]) => a.used - b.used)
-    for (const [url, clip] of oldest.slice(0, this.clips.size - KEEP_CLIPS)) {
+    for (const [key, clip] of oldest.slice(0, this.clips.size - KEEP_CLIPS)) {
       if (clip.objectUrl) URL.revokeObjectURL(clip.objectUrl)
-      this.clips.delete(url)
+      this.clips.delete(key)
     }
   }
 }

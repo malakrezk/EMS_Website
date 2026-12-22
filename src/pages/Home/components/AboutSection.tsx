@@ -4,6 +4,7 @@ import { HiOutlineArrowUpRight } from 'react-icons/hi2'
 import { Link } from 'react-router-dom'
 import Container from '../../../components/layout/Container'
 import { images } from '../../../constants/images'
+import { useNearView } from '../../../hooks/useNearView'
 import '../Home.css'
 import { aboutMilestones, ease, featuredPartners } from '../Home.data'
 
@@ -39,6 +40,8 @@ export default function AboutSection() {
   const routeRef = useRef<HTMLOListElement>(null)
   const drawn = useInView(routeRef, { once: true, amount: .4 })
   const reducedMotion = useReducedMotion()
+  const podcastRef = useRef<HTMLVideoElement>(null)
+  const podcastNear = useNearView(podcastRef)
 
   return (
     <section id="home-about" className="home-major-section relative scroll-mt-20" aria-labelledby="home-about-title">
@@ -103,7 +106,8 @@ export default function AboutSection() {
             <div className="overflow-hidden bg-paint-blue-09">
               <video
                 title="Ahmed Elzayat featured podcast about artificial intelligence"
-                src={images.cBC20TALK}
+                ref={podcastRef}
+                src={podcastNear ? images.cBC20TALK : undefined}
                 controls
                 autoPlay
                 muted
