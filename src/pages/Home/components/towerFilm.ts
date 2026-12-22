@@ -271,9 +271,13 @@ export class TowerFilm {
   /** Straight to a chapter, from the chapter list: the camera flies there from a neighbour; further, the stills cross-fade. */
   goTo(chapter: number) {
     if (this.disposed || chapter < 0 || chapter > LAST_CHAPTER) return
-    if (this.move || this.state !== 'settled') { if (this.move?.kind !== 'opening') this.queued = { chapter }; return }
+    if (this.move || this.state !== 'settled') {
+      this.queued = { chapter }
+      if (this.playing && this.move?.to !== chapter) this.playing.video.playbackRate = OPENING_HURRY
+      return
+    }
     if (chapter === this.chapter) return
-    if (Math.abs(chapter - this.chapter) === 1) void this.fly(chapter)
+    if (Math.abs(chapter - this.chapter) === 1) void this.fly(chapter, 300)
     else void this.cut(chapter, CUT_SECONDS)
   }
 
@@ -359,7 +363,7 @@ export class TowerFilm {
   }
 
   // ---------- Moves ----------
-  private async fly(to: number) {
+  private async fly(to: number, maxWait = FALLBACK_WAIT) {
     const from = this.chapter
     const transition = manifest.transitions[Math.min(from, to)]
     // The way on can stop at a view on its way (the BMS cutaway) and so take longer than the way back.
@@ -374,7 +378,7 @@ export class TowerFilm {
     const slot = this.prepare(from, to, BUDGET.now)
     void this.stillFor(to)
     // The move starts only once its video can play through; until then the view stays as it is, with no sign of waiting.
-    const ready = await Promise.race([slot.ready, wait(FALLBACK_WAIT).then(() => false)])
+    const ready = await Promise.race([slot.ready, wait(maxWait).then(() => false)])
     if (this.disposed || this.move !== move) return
     if (!ready) { this.move = null; void this.cut(to, CUT_SECONDS); return }
     // The move after it is fetched during the flight (only fetched: its player is loaded once the camera rests, as in the opening).
@@ -474,7 +478,7 @@ export class TowerFilm {
     const from = this.chapter
     const move: FilmMove = { kind: 'cut', from, to, seconds }
     this.move = move
-    const still = await this.stillFor(to)
+    const still = await this.stillFor(to) ?? await this.stillFor(to)
     if (this.disposed || this.move !== move) return
     if (!still) {
       // The still could not be had (offline): stay where the film is.
@@ -515,7 +519,10 @@ export class TowerFilm {
       slot.ready = image.decode().then(() => true, () => false)
     }
     const target = slot
-    return (await target.ready) && target.chapter === chapter ? target : null
+    const ready = await target.ready
+    if (target.chapter !== chapter) return null
+    if (!ready) target.chapter = -1
+    return ready ? target : null
   }
 
   /** Puts a still on screen and takes the other away (under it, so nothing shows between). */

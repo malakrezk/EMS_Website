@@ -128,6 +128,19 @@ test('Home hero flies in to the tower by itself, then waits for the visitor', as
   expect(await pastTower(page)).toBe(0)
 })
 
+test('service buttons open on one click starting with SCADA', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/')
+  await toTower(page)
+  const { index, settledOn, shows } = filmChecks(page)
+  await settledOn(0)
+  for (const chapter of [2, 1, 3, 5, 4, 6]) {
+    await index.getByRole('button').nth(chapter - 1).click()
+    await settledOn(chapter)
+    await shows(chapter)
+  }
+})
+
 test('Home hero moves one chapter per gesture, back and forth, then hands the page on to the services', async ({ page }) => {
   test.setTimeout(180000)
   await page.emulateMedia({ reducedMotion: 'no-preference' })
