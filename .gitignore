@@ -17,3 +17,6 @@ type-errors.txt
 
 # Source video too large for GitHub (104.5 MB); the site uses its cut, najd-app-video.mp4
 public/Najd_appvid.mp4
+
+# Source of the Home page's opening film (404 MB); the site uses its web cut, public/animations/opening-film (scripts/opening-film)
+public/Park Lane El Attal - Final Video*.mp4
