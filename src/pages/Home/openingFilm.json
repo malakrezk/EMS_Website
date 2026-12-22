@@ -1,0 +1,19 @@
+{
+  "version": 2,
+  "base": "/animations/opening-film",
+  "width": 1920,
+  "height": 1080,
+  "parts": 2,
+  "bitrate": {
+    "hd": 4500000,
+    "sd": 1900000
+  },
+  "poster": {
+    "width": 1920,
+    "height": 1080
+  },
+  "posterPhone": {
+    "width": 1280,
+    "height": 720
+  }
+}

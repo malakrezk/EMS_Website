@@ -3,22 +3,25 @@ import { useReducedMotion } from 'framer-motion'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
-import { useCallback, useLayoutEffect, useRef } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import './Home.css'
 import AboutSection from './components/AboutSection'
 import CaseStudiesSection from './components/CaseStudiesSection'
 import CinematicTowerHero from './components/CinematicTowerHero'
+import OpeningFilmHero from './components/OpeningFilmHero'
 
 gsap.registerPlugin(ScrollTrigger)
 
 export default function Home() {
   const rootRef = useRef<HTMLDivElement>(null)
   const smoothScroll = useRef<Lenis | null>(null)
+  /** Set once the opening film has what it needs, and the tower film below may fetch its flight in: the connection's speed, 0 if not known. */
+  const [prepareTower, setPrepareTower] = useState<number | null>(null)
 
   const reducedMotion = useReducedMotion()
 
-  // Smooth scrolling for wheel and trackpad below the hero, so the page glides instead of stepping with each wheel notch (the same
-  // set-up as the Projects page; the hero catches the wheel before it while it has the page). Touch keeps the device's own scrolling; reduced motion keeps the browser's.
+  // Smooth scrolling for wheel and trackpad around the tower film, so the page glides instead of stepping with each wheel notch (the same
+  // set-up as the Projects page; the film catches the wheel before it while it has the page). Touch keeps the device's own scrolling; reduced motion keeps the browser's.
   useLayoutEffect(() => {
     const media = gsap.matchMedia()
     media.add('(min-width: 768px) and (min-height: 600px) and (prefers-reduced-motion: no-preference)', () => {
@@ -38,16 +41,26 @@ export default function Home() {
   }, [])
 
   const scrollTo = useCallback((top: number, duration = 1.8) => {
-    if (smoothScroll.current) smoothScroll.current.scrollTo(top, { duration })
-    else window.scrollTo({ top, behavior: 'smooth' })
+    if (smoothScroll.current) smoothScroll.current.scrollTo(top, duration ? { duration } : { immediate: true, force: true })
+    else window.scrollTo({ top, behavior: duration ? 'smooth' : 'instant' })
   }, [])
+  // A wheel's glide that would carry the page on past the tower film ends at it instead, slowing as any other scroll does.
+  const stopAt = useCallback((top: number, direction: 1 | -1) => {
+    const lenis = smoothScroll.current
+    if (lenis && (lenis.targetScroll - top) * direction > 1) lenis.scrollTo(top, { programmatic: false, lerp: lenis.options.lerp })
+  }, [])
+  const toTower = useCallback(() => {
+    const tower = document.getElementById('home-hero')
+    if (tower) scrollTo(Math.round(tower.getBoundingClientRect().top + window.scrollY), 1.6)
+  }, [scrollTo])
+  const onAhead = useCallback((speed = 0) => setPrepareTower(current => current ?? speed), [])
 
   useLayoutEffect(() => {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
     const context = gsap.context(() => {
-      // The original video hero's entrance, for its opening text (components/HeroIntro). The film brings the same text in with its fly-in
-      // (Home.css, in step with the camera), so it is left alone here.
+      // The original video hero's entrance, for its opening text (components/HeroIntro). The opening film brings the same text in by itself
+      // (Home.css), so it is left alone here.
       if (!reducedMotion && rootRef.current?.querySelector('#home-hero:not(.home-film) .home-hero-word')) {
         gsap.fromTo('.home-hero-word > span', { autoAlpha: 0, y: 22 }, { autoAlpha: 1, y: 0, duration: .85, stagger: .1, delay: .2, ease: 'power3.out' })
         gsap.fromTo('.home-hero-support', { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: .85, stagger: .1, delay: .72, ease: 'power3.out' })
@@ -64,13 +77,16 @@ export default function Home() {
     }
   }, [])
 
-  return <div ref={rootRef} className="home-page-shell engineering-page-background overflow-hidden bg-paint-hero text-white">
+  return <div ref={rootRef} className="home-page-shell engineering-page-background bg-paint-hero text-white">
     <PageBackground />
 
-    {/* The hero: the cinematic tower film, one gesture per chapter through BMS, SCADA, the data center, IoT, AI and the digital twin, after
-        a flight in to the tower that brings in the original hero's opening text (components/HeroIntro). The original video hero is kept in components/HeroSection.tsx;
+    {/* The page opens on the Park Lane film with the hero's text (components/OpeningFilmHero), which scrolls away like any section. */}
+    <OpeningFilmHero onAhead={onAhead} onExplore={toTower} />
+
+    {/* The second section: the cinematic tower film, one gesture per chapter through BMS, SCADA, the data center, IoT, AI and the digital twin, after
+        a flight in to the tower, with only a row of service buttons over the picture. The original video hero is kept in components/HeroSection.tsx;
         to bring it back, import HeroSection from './components/HeroSection' and render <HeroSection /> here in place of <CinematicTowerHero />. */}
-    <CinematicTowerHero scrollTo={scrollTo} />
+    <CinematicTowerHero scrollTo={scrollTo} stopAt={stopAt} prepare={prepareTower} />
 
     {/* The scroll-controlled low-poly 3D building (components/InfrastructureStory.tsx, "Inside Intelligent Infrastructure") was the second
         block; the film above replaces it. It is kept unchanged: import it and render <InfrastructureStory /> here to bring it back. */}
