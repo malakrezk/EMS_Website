@@ -419,7 +419,8 @@
   .home-page-shell .home-about-principles p { max-width:34rem;margin-top:.75rem;color:var(--home-text-body);font-size:var(--home-type-body);line-height:1.75; }
   .home-page-shell .home-about-principles a { display:inline-flex;align-items:center;gap:.5rem;min-height:44px;margin-top:.5rem;color:var(--paint-cyan);font-size:var(--home-type-link);font-weight:600;transition:gap .3s ease,color .25s ease; }
   .home-page-shell .home-about-principles a:hover { gap:.75rem;color:#fff; }
-  .home-page-shell .home-founder-heading { max-width:40ch;margin-top:clamp(4rem,8vw,6.5rem);color:#fff;font-family:"Playfair Display",Georgia,serif;font-size:var(--home-type-heading);font-weight:500;line-height:1.3; }
+  /* The founder heading stands centred over the founder and the podcast, a step larger than the section's inner headings (subtitle size). */
+  .home-page-shell .home-founder-heading { max-width:40ch;margin-top:clamp(4rem,8vw,6.5rem);margin-inline:auto;color:#fff;font-family:"Playfair Display",Georgia,serif;font-size:var(--home-type-subtitle);font-weight:500;line-height:1.3;text-align:center;text-wrap:balance; }
   /* The founder's name and the podcast's title head the two columns under the founder heading, at card-title size. */
   .home-page-shell :is(.home-founder-name,.home-podcast-title) { font-size:var(--home-type-card);line-height:1.25; }
   .home-page-shell :is(.home-founder-bio,.home-podcast-text) { color:var(--home-text-body);font-size:var(--home-type-body);line-height:1.75; }
