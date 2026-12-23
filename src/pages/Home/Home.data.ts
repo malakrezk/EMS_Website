@@ -195,6 +195,8 @@ export const homeServiceShowcase: ServiceShowcaseItem[] = [
 ]
 
 export const featuredPartners = partners.filter(partner => ['siemens', 'oracle'].includes(partner.id))
+/** The heading over the partners' logos at the end of the page, and the line under it. */
+export const partnersIntro = { title: 'Powered By', text: 'Advanced technologies behind our intelligent engineering solutions.' }
 
 export const industryGroups: { id: string; title: string; image: string; description: string; to: string; video?: string }[] = [
   {

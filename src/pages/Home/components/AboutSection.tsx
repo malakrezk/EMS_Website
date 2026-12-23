@@ -6,7 +6,7 @@ import Container from '../../../components/layout/Container'
 import { images } from '../../../constants/images'
 import { useNearView } from '../../../hooks/useNearView'
 import '../Home.css'
-import { aboutMilestones, ease } from '../Home.data'
+import { aboutMilestones, ease, partnersIntro } from '../Home.data'
 import PartnersGallery from './PartnersGallery'
 
 const lastMilestone = aboutMilestones.length - 1
@@ -125,9 +125,10 @@ export default function AboutSection() {
         <section id="home-partners" aria-labelledby="home-partners-title">
           <div className="text-center">
             <h2 id="home-partners-title" className="home-partners-heading font-mono font-semibold uppercase text-paint-cyan">
-              Powered By
+              {partnersIntro.title}
             </h2>
             <span aria-hidden="true" className="mx-auto mt-5 block h-0.5 w-12 rounded-full bg-paint-cyan/60" />
+            <p className="home-section-copy section-copy mx-auto mt-5 max-w-2xl leading-7 text-slate-400">{partnersIntro.text}</p>
           </div>
 
           <PartnersGallery />
