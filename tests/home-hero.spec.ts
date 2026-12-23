@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { images } from '../src/constants/images'
+import towerFilm from '../src/pages/Home/towerFilm.json' with { type: 'json' }
 
 // The tower film's chapters (towerChapters in src/pages/Home/Home.data.ts): 0 is the arrival at the tower, 1 to 6 the services, 7 the
 // closing view.
@@ -11,6 +12,19 @@ const serviceTitles = ['Intelligent Buildings. Smarter Performance.', 'Critical 
 const serviceRoutes = ['/services/building-management', '/services/scada', '/industries/data-centers', '/services/iot', '/services/artificial-intelligence', '/services/digital-twin']
 const SERVICES = services.length
 const LAST = SERVICES + 1
+/**
+ * The longest stretch of a move, in its seconds, over which the camera all but stands still: the film it shows (its map, one film time
+ * every mapStep seconds) moving on at under a twentieth of its own pace.
+ */
+const longestStill = (map: readonly number[]) => {
+  let longest = 0
+  let still = 0
+  for (let index = 1; index < map.length; index++) {
+    still = map[index] - map[index - 1] < towerFilm.mapStep / 20 ? still + 1 : 0
+    longest = Math.max(longest, still)
+  }
+  return longest * towerFilm.mapStep
+}
 
 // The original video hero (components/HeroSection.tsx) is kept but not rendered; the cinematic tower film took its place.
 // Re-enable this test if <HeroSection /> is brought back in Home.tsx.
@@ -234,7 +248,7 @@ test('Home hero introduction goes before the camera sets off for a service, and 
   await expect(navMarked(page)).toHaveText('Home')
 })
 
-test('Home hero BMS button always takes the flight from the opening view, by the cutaway without stopping there long, to the roof', async ({ page }) => {
+test('Home hero BMS button always takes the flight from the opening view, past the cutaway without stopping, to the roof', async ({ page }) => {
   test.setTimeout(120000)
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.setViewportSize({ width: 1440, height: 900 })
@@ -276,10 +290,11 @@ test('Home hero BMS button always takes the flight from the opening view, by the
   expect(log.flewFromOpening).toBe(true)
   expect(log.introSeen).toBe(false)
   expect(log.unlit).toBe(false)
-  // Its video stands still on the cutaway from 3.4s to 5.45s: the camera rests there a beat, then goes straight on to the roof.
-  expect(log.flight.some(time => time > 3.35 && time < 3.75)).toBe(true)
-  expect(log.flight.filter(time => time > 4.3 && time < 5.2)).toEqual([])
-  expect(log.flight.some(time => time > 5.45 && time < 9.5)).toBe(true)
+  // Its video is played whole, with no jump, and the camera never stands still on it: past the cutaway and straight on up to the roof.
+  const flight = log.flight.filter(time => time > 0)
+  expect(Math.max(...flight.slice(1).map((time, at) => time - flight[at]))).toBeLessThan(.5)
+  expect(Math.max(...flight)).toBeGreaterThan(towerFilm.transitions[0].seconds - .8)
+  expect(longestStill(towerFilm.transitions[0].forward)).toBeLessThan(.2)
   // The way back has no stop on it and is played whole, with no jump.
   await page.waitForTimeout(600)
   await page.evaluate(() => {

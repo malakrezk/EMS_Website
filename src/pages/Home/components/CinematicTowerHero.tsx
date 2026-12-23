@@ -182,7 +182,7 @@ export default function CinematicTowerHero({ scrollTo, stopAt, prepare = null }:
     /** Crops the film around a chapter's subject, moving with the camera over `seconds`. */
     const frameOn = (chapter: number, seconds: number, back = chapter === 0) => {
       // The opening view's standing back is taken up briefly as the camera leaves it, and found again as it comes back to rest, so the
-      // views between keep their own size (the BMS cutaway is held still).
+      // views between keep their own size.
       const opens = back !== stoodBack && seconds > 0
       const span = opens ? Math.min(seconds, back ? OPEN_SECONDS : CLOSE_SECONDS) : seconds
       const delay = opens && back ? seconds - span : 0

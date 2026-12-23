@@ -346,8 +346,8 @@ const exploreSolution = 'Explore Solution'
 
 export const towerChapters: TowerChapter[] = [
   { id: 'intro', label: 'The smart tower at dusk', layout: { focus: [.5, .35] } },
-  // The facade opens on the cutaway of the whole building, which the film holds for two seconds with no text over it; then the camera
-  // climbs to the rooftop plant, where the text comes in.
+  // The facade opens on the cutaway of the whole building, which the camera passes without stopping, with no text over it, on its way up
+  // to the rooftop plant, where the text comes in.
   {
     id: 'bms', label: 'Building Management Systems', rail: 'BMS', layout: { focus: [.68, .45] },
     copy: {
