@@ -7,8 +7,6 @@ import {
   HiOutlineShieldCheck, HiOutlineUserGroup
 } from 'react-icons/hi2'
 
-export const technologies = ['BMS', 'SCADA', 'IoT', 'Artificial Intelligence', 'Digital Twin', 'Modbus', 'OPC UA', 'BACnet']
-
 export const process = ['Consultation', 'System Design', 'Engineering', 'Installation', 'Commissioning', 'Lifecycle Support']
 
 export const industries = ['Oil & Gas', 'Commercial Buildings', 'Hospitals', 'Factories', 'Airports', 'Utilities', 'Water Treatment', 'Data Centers']

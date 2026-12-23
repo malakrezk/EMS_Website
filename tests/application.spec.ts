@@ -46,6 +46,15 @@ test('home project buttons lead to the Contact page, the mobile application card
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
 })
 
+test('service and sector pages carry no technology ecosystem grid', async ({ page }) => {
+  for (const route of ['/services/scada', '/services/artificial-intelligence', '/industries/hospitals']) {
+    await page.goto(route)
+    await expect(page.locator('h1:visible').first()).toBeVisible()
+    await expect(page.getByText(/Technology ecosystem/i)).toHaveCount(0)
+    await expect(page.getByText(/Platform independent|Open platforms\. Reliable integration/)).toHaveCount(0)
+  }
+})
+
 test('mobile navigation opens and closes after choosing a page', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/')
