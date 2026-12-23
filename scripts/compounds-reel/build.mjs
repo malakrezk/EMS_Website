@@ -4,8 +4,8 @@
 //   node scripts/compounds-reel/build.mjs
 //
 // The card plays its video muted and looped, as a preview, so it gets a short reel of the film's compound shots, without the sound: the
-// walkway among the homes at dusk (the cover, and the reel's first shot), the plaza's fountains, the lawns, the promenade, the commercial
-// building, the entrance and its parking, and the compound from the air, each running into the next. Each shot starts after the film's own
+// walkway among the homes at dusk, the plaza's fountains, the lawns, the promenade, the commercial building, the entrance and its parking,
+// and the compound from the air, each running into the next. Its cover is a frame of the entrance. Each shot starts after the film's own
 // dissolve into it. The source (404 MB) is left as it is and stays out of git.
 import { execFileSync } from 'node:child_process'
 import { statSync } from 'node:fs'
@@ -25,8 +25,8 @@ const SHOTS = [
 ]
 /** How long each shot takes to run into the next, in seconds. */
 const BLEND = .6
-/** The cover: the walkway among the homes, before any sensor shows. */
-const COVER_AT = 69.5
+/** The cover: the compound's entrance under its sign, a car guided to its parking (the frame at 93.88 s), whole, at the film's own size. */
+const COVER_AT = 93.87
 
 const ffmpeg = args => execFileSync('ffmpeg', ['-v', 'error', '-y', ...args], { stdio: 'inherit' })
 const colour = ['-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-color_range', 'tv']
@@ -52,6 +52,6 @@ ffmpeg([
   '-c:v', 'libx264', '-preset', 'slow', '-profile:v', 'high', '-pix_fmt', 'yuv420p', ...colour,
   '-crf', '24', '-maxrate', '2400k', '-bufsize', '4800k', '-g', '60', '-movflags', '+faststart', video,
 ])
-ffmpeg(['-ss', String(COVER_AT), '-i', source, '-frames:v', '1', '-vf', 'scale=1280:720:flags=lanczos', '-c:v', 'libwebp', '-quality', '80', cover])
+ffmpeg(['-ss', String(COVER_AT), '-i', source, '-frames:v', '1', '-c:v', 'libwebp', '-quality', '90', '-compression_level', '6', cover])
 for (const file of [video, cover]) console.log(file, (statSync(file).size / 1e6).toFixed(2), 'MB')
 console.log('reel', length.toFixed(2), 's')
