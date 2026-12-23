@@ -609,9 +609,10 @@
 }
 .home-page-shell .home-film-veil { position: absolute; inset: 0; z-index: 6; background: var(--film-ground); opacity: calc(var(--leave, 0) * 1.15); pointer-events: none; }
 .home-page-shell .home-film-stage::after { position: absolute; inset: auto 0 0; z-index: 6; height: 45%; background: linear-gradient(0deg, var(--film-ground) 4%, rgba(1, 11, 31, 0)); opacity: calc(var(--leave, 0) * 5); pointer-events: none; content: ""; }
+/* The index fades on its glass, not on the whole row: under a parent fading out, the glass would lose its blur at once. */
 .home-page-shell .home-film-stage .home-film-panels,
 .home-page-shell .home-film-stage .home-film-intro-frame,
-.home-page-shell .home-film-stage .home-film-index { opacity: calc(1 - var(--leave, 0) * 3.2); }
+.home-page-shell .home-film-stage .home-film-index-body { opacity: calc(1 - var(--leave, 0) * 3.2); }
 
 /* ---------- A service's text: every service stands in the same column, one shown at a time ---------- */
 /* The column is the site container (container-ems), clear of the navigation above and of the index along the foot. */
@@ -732,14 +733,18 @@
 .home-page-shell .home-film-index {
   position: absolute; bottom: var(--index-foot); left: 50%; z-index: 5; width: max-content; max-width: calc(100% - 2 * var(--container-gutter));
   transform: translateX(-50%);
-  transition: opacity .9s ease .3s, transform .9s cubic-bezier(.22, 1, .36, 1) .3s;
+  transition: transform .9s cubic-bezier(.22, 1, .36, 1) .3s;
 }
-.home-page-shell .home-film-stage:not(.is-arrived) .home-film-index { opacity: 0; transform: translate(-50%, .75rem); pointer-events: none; }
+.home-page-shell .home-film-stage:not(.is-arrived) .home-film-index { transform: translate(-50%, .75rem); pointer-events: none; }
+/* The frosted glass fades in whole, its blur and tint with it, from the first frame: the fade is on the glass itself, since a parent at
+   any opacity under 1 leaves the blur nothing to blur, and the glass would come up clear and turn frosted only as the fade ended. */
 .home-page-shell .home-film-index-body {
   position: relative; padding: .3rem; border: 1px solid rgba(148, 197, 255, .18); border-radius: 999px;
   background: rgba(1, 11, 31, .55); box-shadow: 0 1.25rem 2.5rem rgba(1, 11, 31, .35), inset 0 1px 0 rgba(255, 255, 255, .06);
   -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3);
+  transition: opacity .9s ease .3s;
 }
+.home-page-shell .home-film-stage:not(.is-arrived) .home-film-index-body { opacity: 0; }
 .home-page-shell .home-film-track { position: absolute; right: 1.5rem; bottom: -1px; left: 1.5rem; height: 1px; overflow: hidden; background: rgba(255, 255, 255, .1); }
 .home-page-shell .home-film-track > span { position: absolute; inset: 0; background: var(--film-signal); transform: scaleX(var(--progress, 0)); transform-origin: left; }
 .home-page-shell .home-film-index ol { position: relative; display: flex; gap: .2rem; }
@@ -821,6 +826,7 @@
 .home-page-shell .home-film-chapter .home-film-points { max-width: none; }
 @media (prefers-reduced-motion: reduce) {
   .home-page-shell .home-film-index,
+  .home-page-shell .home-film-index-body,
   .home-page-shell .home-film-index button,
   .home-page-shell .home-film-explore,
   .home-page-shell .home-film-explore::after,
