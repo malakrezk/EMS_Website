@@ -657,24 +657,41 @@
   text-shadow: 0 1px 2px rgba(1, 11, 31, .7);
 }
 .home-page-shell .home-film-points svg { flex: none; width: 1rem; height: 1rem; margin-top: .1rem; color: var(--film-signal); filter: drop-shadow(0 1px 2px rgba(1, 11, 31, .6)); }
-/* The way to the service: a quiet underlined line in the film's own type, not a button, so the picture stays the subject. */
+/* The way to the service: a pill of the index's frosted glass, the label in the film's own type and the arrow in a disc at its end, in a
+   blend of the site's blue and the Siemens logo's petrol. On hover, focus or press that blend sweeps across the pill from left to right,
+   its leading edge rounded like the pill, and covers the disc; the label and arrow turn navy to read on it. Let go, it fades where it
+   stands, then goes back off the left edge unseen, so it only ever moves from left to right. */
 .home-page-shell .home-film-explore {
-  position: relative; display: inline-flex; align-items: center; gap: .65rem; min-height: 44px; margin-top: var(--film-gap-action); padding-top: .35rem; border-bottom: 1px solid rgba(125, 211, 252, .55);
-  color: var(--film-ink); font-family: "Space Grotesk", sans-serif; font-size: .74rem; font-weight: 600; letter-spacing: .2em; text-transform: uppercase;
-  text-shadow: 0 1px 2px rgba(1, 11, 31, .6); transition: color .3s ease;
+  --explore-blend: linear-gradient(90deg, var(--paint-primary), var(--paint-siemens-petrol));
+  position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: .9rem; min-height: 46px; margin-top: var(--film-gap-action);
+  padding: 5px 5px 5px 1.35rem; overflow: hidden; border: 1px solid rgba(148, 197, 255, .3); border-radius: 999px; background: rgba(1, 11, 31, .5);
+  -webkit-backdrop-filter: blur(12px) saturate(1.25); backdrop-filter: blur(12px) saturate(1.25);
+  box-shadow: 0 12px 28px -14px rgba(1, 11, 31, .8), inset 0 1px 0 rgba(255, 255, 255, .07);
+  color: var(--film-ink); font-family: "Space Grotesk", sans-serif; font-size: .74rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase;
+  transition: color .45s ease, border-color .45s ease, box-shadow .45s ease;
 }
+/* The disc, behind the arrow. */
+.home-page-shell .home-film-explore::before {
+  position: absolute; top: 5px; right: 5px; z-index: -1; width: 34px; height: 34px; border-radius: 999px; background: var(--explore-blend); content: "";
+}
+/* The sweep: the pill's own shape, waiting off its left edge; drawn after the disc, so it passes over it. */
 .home-page-shell .home-film-explore::after {
-  position: absolute; right: 0; bottom: -1px; left: 0; height: 1px; background: var(--film-signal); transform: scaleX(0); transform-origin: 0 50%;
-  transition: transform .5s cubic-bezier(.22, 1, .36, 1); content: "";
+  position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--explore-blend); opacity: 0; transform: translate3d(-101%, 0, 0);
+  transition: opacity .35s ease, transform 0s linear .35s; content: "";
 }
-.home-page-shell .home-film-explore > svg { transition: transform .4s cubic-bezier(.22, 1, .36, 1); }
-.home-page-shell .home-film-explore:hover,
-.home-page-shell .home-film-explore:focus-visible { color: var(--film-signal); }
-.home-page-shell .home-film-explore:hover::after,
-.home-page-shell .home-film-explore:focus-visible::after { transform: none; }
-.home-page-shell .home-film-explore:hover > svg { transform: translate3d(4px, 0, 0); }
-.home-page-shell .home-film-explore:active { opacity: .8; }
-.home-page-shell .home-film-explore:focus-visible { outline: 2px solid var(--film-signal); outline-offset: 4px; border-radius: 2px; }
+.home-page-shell .home-film-explore > svg {
+  flex: none; width: 34px; height: 34px; padding: 9px; color: #fff; transition: transform .35s cubic-bezier(.22, 1, .36, 1), color .45s ease;
+}
+.home-page-shell .home-film-explore:is(:hover, :focus-visible, :active) {
+  border-color: transparent; color: var(--paint-navy);
+  box-shadow: 0 12px 30px -10px color-mix(in srgb, color-mix(in srgb, var(--paint-primary), var(--paint-siemens-petrol)) 60%, transparent);
+}
+.home-page-shell .home-film-explore:is(:hover, :focus-visible, :active)::after {
+  opacity: 1; transform: none; transition: opacity .1s ease, transform .65s cubic-bezier(.22, 1, .36, 1);
+}
+.home-page-shell .home-film-explore:is(:hover, :focus-visible, :active) > svg { color: var(--paint-navy); }
+.home-page-shell .home-film-explore:hover > svg { transform: translate3d(3px, 0, 0); }
+.home-page-shell .home-film-explore:focus-visible { outline: 2px solid var(--film-signal); outline-offset: 4px; }
 
 /* ---------- The opening view's introduction (CinematicTowerHero, TowerIntro) ----------
    At the left of the tower, 5% of the screen in from its left edge and about halfway down it (centred between the navigation and the
@@ -839,6 +856,7 @@
   .home-page-shell .home-film-index button,
   .home-page-shell .home-film-explore,
   .home-page-shell .home-film-explore::after,
+  .home-page-shell .home-film-explore:is(:hover, :focus-visible, :active)::after,
   .home-page-shell .home-film-explore > svg { transition: none; }
 }
 
