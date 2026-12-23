@@ -1,6 +1,6 @@
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { HiOutlineArrowRight, HiOutlineCursorArrowRays } from 'react-icons/hi2'
 import { Link } from 'react-router-dom'
 import { towerChapters, towerIntro, towerMaster, type TowerChapter, type TowerChapterCopy } from '../Home.data'
@@ -79,7 +79,9 @@ function TowerIntro() {
   return (
     <>
       <p className="home-film-label">{towerIntro.label}</p>
-      <h2 className="home-film-heading home-film-intro-heading">{towerIntro.title}</h2>
+      <h2 className="home-film-heading home-film-intro-heading">
+        {towerIntro.title.map((line, index) => <Fragment key={line}>{index > 0 && ' '}<span>{line}</span></Fragment>)}
+      </h2>
       <p className="home-film-text">{towerIntro.text}</p>
       <p className="home-film-intro-hint"><HiOutlineCursorArrowRays aria-hidden="true" />{towerIntro.hint}</p>
     </>
