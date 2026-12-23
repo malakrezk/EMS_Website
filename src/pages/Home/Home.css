@@ -587,7 +587,7 @@
 .home-page-shell .home-film-stage[data-text="iot"] .home-film-shade { --shade: .68; --shade-wide: 47%; }
 .home-page-shell .home-film-stage[data-text="ai"] .home-film-shade { --shade: .7; --shade-wide: 47%; --shade-at: 68%; }
 .home-page-shell .home-film-stage[data-text="twin"] .home-film-shade { --shade: .5; }
-.home-page-shell .home-film-stage[data-text="intro"] .home-film-shade { --shade: .42; --shade-wide: 42%; --shade-at: 34%; }
+.home-page-shell .home-film-stage[data-text="intro"] .home-film-shade { --shade: .58; --shade-wide: 44%; --shade-at: 51%; }
 .home-page-shell .home-film-stage.has-text .home-film-shade { opacity: 1; transition-duration: .9s; }
 /* The handover to the page: as the hero scrolls away after the film (--leave runs 0 to 1, set by the script) the picture sinks into the
    navy and the text and index clear, so the next section arrives without a hard edge. */
@@ -670,12 +670,14 @@
 .home-page-shell .home-film-explore:focus-visible { outline: 2px solid var(--film-signal); outline-offset: 4px; border-radius: 2px; }
 
 /* ---------- The opening view's introduction (CinematicTowerHero, TowerIntro) ----------
-   In the sky at the left of the tower, 5% of the screen in from its left edge and about a third of the way down it (centred between the
-   navigation and 58% down). Set as editorial type: a small cyan label after a short line; the headline in the serif of the services'
-   headings, the first line in white and the second in blue; a muted line on the section; and how to go through it. Within 480px or so,
-   clear of the tower. Straight on the film with the navy pool behind it (data-text="intro"), and no panel. */
+   At the left of the tower, 5% of the screen in from its left edge and about halfway down it (centred between the navigation and the
+   index), the headline in the sky and the way on over the skyline. Set as editorial type: a small cyan label after a short line; the
+   headline in the serif of the services' headings, the first line in white and the second in blue; a muted line on the section; and how
+   to go through it. Within 480px or so, clear of the tower. Straight on the film with the navy pool behind it (data-text="intro"), and no
+   panel. */
 .home-page-shell .home-film-intro-frame {
-  position: absolute; inset: 0 0 42%; z-index: 4; display: flex; flex-direction: column; max-width: none; padding: 5.5rem 0 0 5vw; pointer-events: none;
+  position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; max-width: none; padding: 5.5rem 0 calc(var(--index-foot) + 3rem) 5vw;
+  pointer-events: none;
 }
 .home-page-shell .home-film-intro { width: min(31rem, 34vw); margin-block: auto; }
 .home-page-shell .home-film-intro-label {

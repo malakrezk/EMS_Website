@@ -163,12 +163,14 @@ test('Home hero flies in to the tower by itself, then waits for the visitor', as
   expect(sizes[2]).toBeGreaterThanOrEqual(16)
   expect(await headline.evaluate(element => Math.round(element.getBoundingClientRect().height / parseFloat(getComputedStyle(element).lineHeight)))).toBe(2)
   await expect.poll(() => intro.evaluate(element => [...element.children].map(line => getComputedStyle(line).opacity).join())).toBe('1,1,1,1')
-  // 5% in from the left edge, centred a third of the way down, its words clear of the tower (which starts 39% across).
+  // 5% in from the left edge, centred about halfway down and clear of the index, its words clear of the tower (which starts 39% across).
   const introBox = await intro.boundingBox()
   expect(introBox && Math.abs(introBox.x - 1440 * .05) <= 2 && introBox.y >= 82).toBe(true)
   const middle = introBox ? (introBox.y + introBox.height / 2) / 900 : 0
-  expect(middle).toBeGreaterThanOrEqual(.3)
-  expect(middle).toBeLessThanOrEqual(.4)
+  expect(middle).toBeGreaterThanOrEqual(.45)
+  expect(middle).toBeLessThanOrEqual(.55)
+  const indexTop = (await index.boundingBox())?.y ?? 0
+  expect(introBox && introBox.y + introBox.height).toBeLessThan(indexTop - 48)
   const wordsEnd = await intro.evaluate(element => Math.max(...[...element.children].map(line => { const range = document.createRange(); range.selectNodeContents(line); return range.getBoundingClientRect().right })))
   expect(wordsEnd).toBeLessThanOrEqual(1440 * .39)
   await expect(navMarked(page)).toHaveText('Solutions')
