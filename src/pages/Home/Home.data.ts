@@ -5,6 +5,7 @@ import { partners } from '../../data/partners'
 import { projects } from '../../data/projects'
 import { transitions } from '../../theme/transitions'
 import type { ServiceShowcaseItem } from '../../types/content.types'
+import { sectors } from '../Solutions/Solutions.data'
 
 export const solutionCards = [
   { id: 'building-management', title: 'BMS', label: 'Intelligent buildings', image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1800&q=88', text: 'Centralized building management for intelligent monitoring, control and energy efficiency.', to: '/services/building-management' },
@@ -331,14 +332,17 @@ export interface TowerChapter {
 }
 
 /**
- * The words over the opening view, at the left of the tower: what the section is, and how to go through it. The label is set in capitals
- * by Home.css; the headline as a service's, its second line in blue.
+ * The words over the opening view, at the left of the tower: what the section is, the sectors it serves (each a link to its industry
+ * page, from the Solutions page's own list), and how to go through it. The label is set in capitals by Home.css; the headline as a
+ * service's, its second line in blue.
  */
 export const towerIntro = {
   label: 'Our Solutions',
-  title: 'Engineering Intelligence.',
+  title: 'Artificial Intelligence.',
   accent: 'At Every Level.',
   text: 'Integrated technologies for smarter buildings, connected infrastructure and intelligent operations.',
+  sectorsLabel: 'Sectors',
+  sectors: sectors.map(({ id, name, route }) => ({ id, name, to: route })),
   hint: 'Select a solution below to explore.',
 }
 

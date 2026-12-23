@@ -76,7 +76,7 @@ const filmChecks = (page: Page) => {
       if (chapter === 0) {
         await expect(intro).toHaveClass(/is-shown/)
         await expect(intro).toHaveJSProperty('inert', false)
-        await expect(intro.getByRole('heading', { level: 2, name: 'Engineering Intelligence. At Every Level.' })).toBeVisible()
+        await expect(intro.getByRole('heading', { level: 2, name: 'Artificial Intelligence. At Every Level.' })).toBeVisible()
       } else {
         await expect(intro).not.toHaveClass(/is-shown/)
         await expect(intro).toHaveJSProperty('inert', true)
@@ -165,18 +165,24 @@ test('Home hero flies in to the tower by itself, then waits for the visitor', as
   const label = intro.locator('.home-film-intro-label')
   await expect(label).toHaveText('Our Solutions')
   await expect(label).toHaveCSS('text-transform', 'uppercase')
-  const headline = intro.getByRole('heading', { level: 2, name: 'Engineering Intelligence. At Every Level.' })
+  const headline = intro.getByRole('heading', { level: 2, name: 'Artificial Intelligence. At Every Level.' })
   const text = intro.getByText('Integrated technologies for smarter buildings, connected infrastructure and intelligent operations.')
   await expect(headline).toBeVisible()
   await expect(text).toBeVisible()
   await expect(intro.getByText('Select a solution below to explore.')).toBeVisible()
   await expect(intro.locator('.home-film-intro-hint svg')).toHaveAttribute('aria-hidden', 'true')
+  // Under the line, the sectors the section serves, each a way to its industry page.
+  const sectorLinks = intro.getByRole('list', { name: 'Sectors' }).getByRole('link')
+  await expect(sectorLinks).toHaveText(['Towers', 'Compounds', 'Hospitals', 'Factories', 'Water', 'Data Center'])
+  expect(await sectorLinks.evaluateAll(links => links.map(link => link.getAttribute('href')))).toEqual([
+    '/industries/commercial-buildings', '/industries/residential', '/industries/hospitals', '/industries/industrial', '/industries/water-systems', '/industries/data-centers',
+  ])
   const sizes = await Promise.all([label, headline, text].map(line => line.evaluate(element => parseFloat(getComputedStyle(element).fontSize))))
   expect(sizes[0]).toBeLessThanOrEqual(14)
   expect(sizes[1]).toBeGreaterThanOrEqual(42)
   expect(sizes[2]).toBeGreaterThanOrEqual(16)
   expect(await headline.evaluate(element => Math.round(element.getBoundingClientRect().height / parseFloat(getComputedStyle(element).lineHeight)))).toBe(2)
-  await expect.poll(() => intro.evaluate(element => [...element.children].map(line => getComputedStyle(line).opacity).join())).toBe('1,1,1,1')
+  await expect.poll(() => intro.evaluate(element => [...element.children].map(line => getComputedStyle(line).opacity).join())).toBe('1,1,1,1,1')
   // 5% in from the left edge, centred about halfway down and clear of the index, its words clear of the tower (which starts 39% across).
   const introBox = await intro.boundingBox()
   expect(introBox && Math.abs(introBox.x - 1440 * .05) <= 2 && introBox.y >= 82).toBe(true)
