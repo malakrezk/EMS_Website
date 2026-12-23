@@ -1,7 +1,7 @@
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { HiMiniCheck, HiOutlineArrowRight } from 'react-icons/hi2'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { HiMiniCheck, HiOutlineArrowRight, HiOutlineCursorArrowRays } from 'react-icons/hi2'
 import { Link } from 'react-router-dom'
 import { towerChapters, towerIntro, towerMaster, type TowerChapter, type TowerChapterCopy } from '../Home.data'
 import { filmPosterUrl, filmStillUrl, filmSurroundUrl, LAST_CHAPTER, pickFilmQuality, TowerFilm, towerFilm, type FilmMove } from './towerFilm'
@@ -57,19 +57,12 @@ const inScene = (index: number, time: number) => {
   return !!scene && time >= scene[0] - .02 && time <= scene[1] + .02
 }
 
-/** The short phrases of a service's line ("One. Two. Three."), each with its full stop. */
-const phrasesOf = (line: string) => line.split('. ').map((phrase, index, all) => (index < all.length - 1 ? `${phrase}.` : phrase))
-
-/** A service's text: its number and name, the heading, a line under it, what it covers point by point and the way to the service. */
+/** A service's text: its number and name, the heading, what it covers point by point and the way to the service. */
 function ServiceText({ chapter, copy, number }: { chapter: TowerChapter; copy: TowerChapterCopy; number?: number }) {
   return (
     <>
       <p className="home-film-label">{number !== undefined && <span aria-hidden="true">{pad(number)}</span>}{chapter.label}</p>
       <h2 className="home-film-heading">{copy.title}{' '}<span className="home-film-heading-accent">{copy.accent}</span></h2>
-      {/* Each phrase is kept whole (Home.css), so the line breaks only between two of them. */}
-      <p className="home-film-text">
-        {phrasesOf(copy.text).map((phrase, index) => <Fragment key={phrase}>{index > 0 && ' '}<span>{phrase}</span></Fragment>)}
-      </p>
       <ul className="home-film-points" aria-label={`${chapter.label}: what it covers`}>
         {copy.points.map(point => <li key={point}><HiMiniCheck aria-hidden="true" />{point}</li>)}
       </ul>
@@ -80,13 +73,17 @@ function ServiceText({ chapter, copy, number }: { chapter: TowerChapter; copy: T
   )
 }
 
-/** The opening view's introduction: the section's title, a subtitle under it and a line on the section, one block to a line as it comes in. */
+/**
+ * The opening view's introduction: a small label, the headline in the serif of the services' headings, a line on the section and how to go
+ * through it, one block to a line as it comes in.
+ */
 function TowerIntro() {
   return (
     <>
-      <h2 className="home-film-intro-title">{towerIntro.title}</h2>
-      <p className="home-film-heading home-film-intro-subtitle">{towerIntro.subtitle}</p>
+      <p className="home-film-intro-label">{towerIntro.label}</p>
+      <h2 className="home-film-heading home-film-intro-heading">{towerIntro.title}{' '}<span className="home-film-heading-accent">{towerIntro.accent}</span></h2>
       <p className="home-film-text">{towerIntro.text}</p>
+      <p className="home-film-intro-hint"><HiOutlineCursorArrowRays aria-hidden="true" />{towerIntro.hint}</p>
     </>
   )
 }

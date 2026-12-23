@@ -62,7 +62,7 @@ const filmChecks = (page: Page) => {
       if (chapter === 0) {
         await expect(intro).toHaveClass(/is-shown/)
         await expect(intro).toHaveJSProperty('inert', false)
-        await expect(intro.getByRole('heading', { level: 2, name: 'Our Solutions' })).toBeVisible()
+        await expect(intro.getByRole('heading', { level: 2, name: 'Engineering Intelligence. At Every Level.' })).toBeVisible()
       } else {
         await expect(intro).not.toHaveClass(/is-shown/)
         await expect(intro).toHaveJSProperty('inert', true)
@@ -80,7 +80,7 @@ const filmChecks = (page: Page) => {
       await expect(panel.locator('.home-film-points li')).toHaveCount(5)
       await expect(panel.locator('.home-film-points li > svg[aria-hidden="true"]')).toHaveCount(5)
       await expect(panel.getByRole('link', { name: /^Explore Solution/ })).toHaveAttribute('href', serviceRoutes[chapter - 1])
-      await expect.poll(() => panel.evaluate(element => [...element.children].map(line => getComputedStyle(line).opacity).join())).toBe('1,1,1,1,1')
+      await expect.poll(() => panel.evaluate(element => [...element.children].map(line => getComputedStyle(line).opacity).join())).toBe('1,1,1,1')
       const box = await panel.boundingBox()
       const bar = await index.boundingBox()
       const view = page.viewportSize()
@@ -146,20 +146,30 @@ test('Home hero flies in to the tower by itself, then waits for the visitor', as
   await expect(hero.getByRole('heading', { level: 1 })).toHaveCount(0)
   await expect(hero.getByRole('link', { name: /Explore Solutions|View Projects/ })).toHaveCount(0)
   const intro = hero.locator('.home-film-intro')
-  // The title in capitals, well over the subtitle under it, and that over the line on the section.
-  const title = intro.getByRole('heading', { level: 2, name: 'Our Solutions' })
-  await expect(title).toHaveCSS('text-transform', 'uppercase')
-  const subtitle = intro.getByText('Explore Our Intelligent Solutions.')
-  const text = intro.getByText('Discover how our technologies bring buildings and infrastructure to life.')
-  await expect(subtitle).toBeVisible()
+  // A small label in capitals, the headline in the services' serif, its first line whole, well over the line on the section; and the way on.
+  const label = intro.locator('.home-film-intro-label')
+  await expect(label).toHaveText('Our Solutions')
+  await expect(label).toHaveCSS('text-transform', 'uppercase')
+  const headline = intro.getByRole('heading', { level: 2, name: 'Engineering Intelligence. At Every Level.' })
+  const text = intro.getByText('Integrated technologies for smarter buildings, connected infrastructure and intelligent operations.')
+  await expect(headline).toBeVisible()
   await expect(text).toBeVisible()
-  const sizes = await Promise.all([title, subtitle, text].map(line => line.evaluate(element => parseFloat(getComputedStyle(element).fontSize))))
-  expect(sizes[0]).toBeGreaterThan(sizes[1] * 1.5)
-  expect(sizes[1]).toBeGreaterThan(sizes[2] * 1.3)
-  await expect(intro.getByText('Select a solution below to explore.')).toHaveCount(0)
-  await expect.poll(() => intro.evaluate(element => [...element.children].map(line => getComputedStyle(line).opacity).join())).toBe('1,1,1')
+  await expect(intro.getByText('Select a solution below to explore.')).toBeVisible()
+  await expect(intro.locator('.home-film-intro-hint svg')).toHaveAttribute('aria-hidden', 'true')
+  const sizes = await Promise.all([label, headline, text].map(line => line.evaluate(element => parseFloat(getComputedStyle(element).fontSize))))
+  expect(sizes[0]).toBeLessThanOrEqual(14)
+  expect(sizes[1]).toBeGreaterThanOrEqual(42)
+  expect(sizes[2]).toBeGreaterThanOrEqual(16)
+  expect(await headline.evaluate(element => Math.round(element.getBoundingClientRect().height / parseFloat(getComputedStyle(element).lineHeight)))).toBe(2)
+  await expect.poll(() => intro.evaluate(element => [...element.children].map(line => getComputedStyle(line).opacity).join())).toBe('1,1,1,1')
+  // 5% in from the left edge, centred a third of the way down, its words clear of the tower (which starts 39% across).
   const introBox = await intro.boundingBox()
-  expect(introBox && introBox.x + introBox.width <= 1440 * .36 && introBox.y >= 82 && introBox.y + introBox.height <= 900 / 2).toBe(true)
+  expect(introBox && Math.abs(introBox.x - 1440 * .05) <= 2 && introBox.y >= 82).toBe(true)
+  const middle = introBox ? (introBox.y + introBox.height / 2) / 900 : 0
+  expect(middle).toBeGreaterThanOrEqual(.3)
+  expect(middle).toBeLessThanOrEqual(.4)
+  const wordsEnd = await intro.evaluate(element => Math.max(...[...element.children].map(line => { const range = document.createRange(); range.selectNodeContents(line); return range.getBoundingClientRect().right })))
+  expect(wordsEnd).toBeLessThanOrEqual(1440 * .39)
   await expect(navMarked(page)).toHaveText('Solutions')
   // The services' buttons are up once the camera has landed, in one row along the foot of the film; the navigation stays clear over it.
   await expect(index).toBeVisible()
@@ -438,9 +448,9 @@ test('Home hero rests on the tower with reduced motion, the chapters following a
     await expect(list.locator(`a[href="${serviceRoutes[position]}"]`)).toHaveCount(1)
   }
   await expect(list.locator('.home-film-points li')).toHaveCount(SERVICES * 5)
-  // The BMS text: its line under the heading and its five points, in place of the description and the three rows it had.
+  // No line under the headings; the BMS text: its five points, in place of the description and the three rows it had.
+  await expect(list.locator('.home-film-text')).toHaveCount(0)
   const bms = list.locator('.home-film-chapter').filter({ has: page.getByRole('heading', { level: 2, name: serviceTitles[0] }) })
-  await expect(bms.locator('.home-film-text')).toHaveText('Centralized control. Seamless integration. Smarter operations.')
   await expect(bms.getByRole('list', { name: 'Building Management Systems: what it covers' }).getByRole('listitem')).toHaveText([
     'Centralized monitoring & control', 'HVAC, lighting & power automation', 'Security & life-safety integration', 'Real-time energy optimization',
     'Advanced analytics & Digital Twin integration',
