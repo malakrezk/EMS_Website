@@ -381,15 +381,17 @@
   .home-page-shell .home-about-marker { position:absolute;left:0;top:0;z-index:1;display:grid;place-items:center;width:var(--about-marker);height:var(--about-marker);border:1px solid rgba(56,189,248,.4);border-radius:50%;background:#0a1f3d;color:var(--paint-cyan);box-shadow:0 0 26px rgba(41,155,240,.22);transition:border-color .35s ease,box-shadow .35s ease; }
   .home-page-shell .home-about-marker svg { width:1.25rem;height:1.25rem;transition:transform .45s cubic-bezier(.22,1,.36,1); }
   .home-page-shell .home-about-ping { position:absolute;inset:-1px;border:1px solid var(--paint-cyan);border-radius:50%;pointer-events:none; }
-  .home-page-shell .home-about-card { position:relative;isolation:isolate;display:flex;flex:1;flex-direction:column;min-height:10.5rem;overflow:hidden;padding:clamp(1.5rem,2.2vw,2rem);border:1px solid rgba(255,255,255,.05);border-radius:1rem;background:linear-gradient(160deg,rgba(11,37,72,.5),rgba(7,24,46,.85) 70%);transition:translate .5s cubic-bezier(.22,1,.36,1),border-color .4s ease,box-shadow .4s ease; }
+  .home-page-shell .home-about-card { position:relative;isolation:isolate;display:flex;flex:1;flex-direction:column;min-height:10.5rem;overflow:hidden;padding:clamp(1.5rem,2.2vw,2rem);border:1px solid rgba(186,230,253,.14);border-radius:1rem;background:linear-gradient(150deg,rgba(255,255,255,.09),rgba(255,255,255,.025) 42%,rgba(56,189,248,.05)),rgba(8,30,60,.38);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 24px 48px -28px rgba(1,8,24,.75);transition:translate .5s cubic-bezier(.22,1,.36,1),border-color .4s ease,box-shadow .4s ease; }
   /* A soft light that follows the pointer across the card. */
   .home-page-shell .home-about-card::before { content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(22rem circle at var(--spot-x,30%) var(--spot-y,0%),rgba(35,199,255,.12),transparent 62%);opacity:0;transition:opacity .4s ease; }
+  /* Frosted glass: a lit edge along the top of the card. */
+  .home-page-shell .home-about-card::after { content:"";position:absolute;inset:0 0 auto;z-index:-1;height:1px;background:linear-gradient(90deg,transparent,rgba(186,230,253,.55) 30%,rgba(56,189,248,.35) 70%,transparent);pointer-events:none; }
   .home-page-shell .home-about-card h3 { color:var(--paint-cyan);font-size:var(--home-type-card);font-weight:600;line-height:1.3; }
   .home-page-shell .home-about-card p { max-width:34rem;margin-top:.6rem;color:var(--home-text-body);font-size:var(--home-type-small);line-height:1.65; }
   @media (hover: hover) {
     .home-page-shell .home-about-step:hover .home-about-marker { border-color:var(--paint-cyan);box-shadow:0 0 0 4px rgba(56,189,248,.12),0 0 32px rgba(35,199,255,.38); }
     .home-page-shell .home-about-step:hover .home-about-marker svg { transform:scale(1.12) rotate(-6deg); }
-    .home-page-shell .home-about-step:hover .home-about-card { translate:0 -6px;border-color:rgba(41,155,240,.32);box-shadow:0 22px 48px rgba(0,0,0,.28); }
+    .home-page-shell .home-about-step:hover .home-about-card { translate:0 -6px;border-color:rgba(125,211,252,.34);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 28px 56px -26px rgba(1,8,24,.8),0 0 0 1px rgba(56,189,248,.08); }
     .home-page-shell .home-about-step:hover .home-about-card::before { opacity:1; }
   }
   @screen md {
@@ -431,6 +433,10 @@
     .home-page-shell .home-about-route[data-drawn] .home-about-signal::before { animation:none; }
     .home-page-shell .home-about-card { transition:border-color .4s ease,box-shadow .4s ease; }
     .home-page-shell .home-about-step:hover .home-about-card { translate:none; }
+  }
+  /* Where the system asks for less transparency, the cards keep a solid ground. */
+  @media (prefers-reduced-transparency: reduce) {
+    .home-page-shell .home-about-card { background:#0b2142;-webkit-backdrop-filter:none;backdrop-filter:none; }
   }
 
 /* While a project video is open the navbar is hidden entirely. */
