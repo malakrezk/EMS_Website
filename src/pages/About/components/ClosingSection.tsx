@@ -1,5 +1,6 @@
 import { HiOutlineArrowRight } from 'react-icons/hi2'
 import AppButton from '../../../components/common/AppButton'
+import PageBackground from '../../../components/common/PageBackground'
 import Container from '../../../components/layout/Container'
 import Reveal from '../../../components/ui/Reveal'
 import { closing } from '../About.data'
@@ -12,9 +13,8 @@ interface ClosingSectionProps {
 
 export default function ClosingSection({ primaryLabel = closing.primary.label, showSecondary = true, headingId = 'about-closing-title' }: ClosingSectionProps) {
   return (
-    <section className="about-closing" aria-labelledby={headingId}>
-      <img src={closing.image} alt="" aria-hidden="true" loading="lazy" decoding="async" className="about-closing-image" />
-      <div aria-hidden="true" className="about-closing-light" />
+    <section className="about-closing engineering-page-background" aria-labelledby={headingId}>
+      <PageBackground />
       <Container className="about-closing-inner">
         <Reveal>
           <p className="eyebrow about-label justify-center"><span aria-hidden="true" className="about-label-rule" />Talk to our engineering team</p>

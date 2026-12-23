@@ -156,7 +156,6 @@ export const technology = {
 export const closing = {
   title: "Let's Engineer What's Next.",
   text: 'Discover how EMS can support your next engineering, automation, or intelligent infrastructure project.',
-  image: media.aboutClosing,
   primary: { label: 'Contact EMS', to: '/contact' },
   secondary: { label: 'Explore Our Projects', to: '/projects' },
 }
