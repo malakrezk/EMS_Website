@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { HiOutlineEnvelope, HiOutlineMapPin, HiOutlinePaperAirplane } from 'react-icons/hi2'
 import AppButton from '../../../components/common/AppButton'
 import AppInput, { inputClassName } from '../../../components/common/AppInput'
+import PageBackground from '../../../components/common/PageBackground'
 import Container from '../../../components/layout/Container'
 import { offices, services } from '../Contact.data'
 
@@ -20,7 +21,8 @@ export default function ContactSection() {
   }
 
   return (
-    <section id="contact" className="section-padding relative scroll-mt-24 overflow-hidden border-t border-white/10 bg-paint-navy">
+    <section id="contact" className="engineering-page-background section-padding relative scroll-mt-24 overflow-hidden border-t border-white/10">
+      <PageBackground />
       <Container>
         <div className="grid grid-cols-1 gap-8 border-b border-white/10 pb-9 lg:grid-cols-[.8fr_1.2fr] lg:items-end">
           <div>

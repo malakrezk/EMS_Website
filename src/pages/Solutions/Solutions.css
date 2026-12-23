@@ -8,7 +8,6 @@
   .solutions-page > section { position:relative;z-index:1;background:transparent !important; }
   .solutions-page > .about-page-shell { background:transparent !important; }
   .solutions-page > .about-page-shell::after { content:none; }
-  .solutions-page .about-page-shell .about-closing { background:transparent; }
   .solutions-page :is(h1,h2,h3,h4) { font-family:"Cormorant Garamond",Georgia,serif; }
   .solutions-hero-title { text-shadow:0 4px 18px rgba(0,0,0,.72),0 12px 42px rgba(0,0,0,.48); }
   .solutions-stage { perspective:1500px; }
