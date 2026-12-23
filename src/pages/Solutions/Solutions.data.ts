@@ -54,6 +54,9 @@ export const sectors = [
   },
 ]
 
+// Each sector card leads to the Contact page, to discuss the visitor's own project, as the Projects page's project buttons do.
+export const sectorCta = { label: 'Discuss your project', to: '/contact' }
+
 export const approach = [
   { number: '01', title: 'Understand the operation', text: 'We map the environment, critical assets, workflows and outcomes before defining technology.' },
   { number: '02', title: 'Engineer one architecture', text: 'Controls, field devices, networks and platforms are designed as one coordinated system.' },
