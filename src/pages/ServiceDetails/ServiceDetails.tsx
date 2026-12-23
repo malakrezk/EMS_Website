@@ -8,7 +8,6 @@ import IndustriesSection from './components/IndustriesSection'
 import OverviewSection from './components/OverviewSection'
 import ProcessSection from './components/ProcessSection'
 import RelatedWorkSection from './components/RelatedWorkSection'
-import TechnologySection from './components/TechnologySection'
 import TrustSection from './components/TrustSection'
 import { projectByService, serviceHeroes } from './ServiceDetails.data'
 
@@ -35,8 +34,6 @@ export default function ServiceDetails() {
       <CapabilitiesSection service={service} />
 
       <ArchitectureSection architecture={architecture} />
-
-      <TechnologySection />
 
       <IndustriesSection />
 
