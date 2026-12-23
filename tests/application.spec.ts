@@ -55,6 +55,16 @@ test('service and sector pages carry no technology ecosystem grid', async ({ pag
   }
 })
 
+test('the SCADA page goes without how it works, industries served, why EMS and more services; other service pages keep them', async ({ page }) => {
+  const headings = ['One connected path from field system to operating insight.', 'Built around the realities of your operation', 'Confidence at every stage', 'Continue through the system.']
+  for (const [route, count] of [['/services/scada', 0], ['/services/artificial-intelligence', 1]] as const) {
+    await page.goto(route)
+    await expect(page.locator('h1:visible').first()).toBeVisible()
+    for (const name of headings) await expect(page.getByRole('heading', { name }), `${route}: ${name}`).toHaveCount(count)
+    await expect(page.getByText('See it in action', { exact: true })).toHaveCount(1)
+  }
+})
+
 test('mobile navigation opens and closes after choosing a page', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/')
