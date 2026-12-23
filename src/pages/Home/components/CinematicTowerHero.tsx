@@ -48,7 +48,6 @@ if (import.meta.env.DEV) {
   })
 }
 
-const pad = (value: number) => String(value).padStart(2, '0')
 /** Keeps an edge of the film within `slack` of the screen's edge: covering the screen when the film is larger, inside it when smaller. */
 const within = (value: number, slack: number) => Math.min(Math.max(value, Math.min(0, slack)), Math.max(0, slack))
 /** Whether a film time lies in the stretch over which a chapter's scene can be recognised. */
@@ -57,11 +56,11 @@ const inScene = (index: number, time: number) => {
   return !!scene && time >= scene[0] - .02 && time <= scene[1] + .02
 }
 
-/** A service's text: its number and name, the heading, what it covers point by point and the way to the service. */
-function ServiceText({ chapter, copy, number }: { chapter: TowerChapter; copy: TowerChapterCopy; number?: number }) {
+/** A service's text: its name after a short line, the heading, what it covers point by point and the way to the service. */
+function ServiceText({ chapter, copy }: { chapter: TowerChapter; copy: TowerChapterCopy }) {
   return (
     <>
-      <p className="home-film-label">{number !== undefined && <span aria-hidden="true">{pad(number)}</span>}{chapter.label}</p>
+      <p className="home-film-label">{chapter.label}</p>
       <h2 className="home-film-heading">{copy.title}{' '}<span className="home-film-heading-accent">{copy.accent}</span></h2>
       <ul className="home-film-points" aria-label={`${chapter.label}: what it covers`}>
         {copy.points.map(point => <li key={point}><HiMiniCheck aria-hidden="true" />{point}</li>)}
@@ -538,7 +537,7 @@ export default function CinematicTowerHero({ scrollTo, stopAt, prepare = null }:
               <div className="home-film-panels container-ems">
                 {towerChapters.map((chapter, index) => chapter.copy && (
                   <article key={chapter.id} ref={element => { panelRefs.current[index] = element }} className={`home-film-panel is-${chapter.copy.align}`}>
-                    <ServiceText chapter={chapter} copy={chapter.copy} number={index} />
+                    <ServiceText chapter={chapter} copy={chapter.copy} />
                   </article>
                 ))}
               </div>
