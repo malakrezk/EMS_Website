@@ -35,6 +35,12 @@ export const projectByService: Record<string, string> = {
   'robotics-iot': 'industrial-scada-system',
 }
 
+/** Sections of the shared service page a service goes without. */
+export type ServiceSectionId = 'architecture' | 'industries' | 'trust' | 'more-services'
+export const hiddenServiceSections: Partial<Record<string, ServiceSectionId[]>> = {
+  scada: ['architecture', 'industries', 'trust', 'more-services'],
+}
+
 export const overviewStats: [string, string][] = [['Unified', 'Visibility'], ['Live', 'System data'], ['Connected', 'Operations']]
 
 /** Per-service overview pictures; other services show the shared engineering photo. `position` sets where a tall picture is cropped. */

@@ -9,7 +9,7 @@ import OverviewSection from './components/OverviewSection'
 import ProcessSection from './components/ProcessSection'
 import RelatedWorkSection from './components/RelatedWorkSection'
 import TrustSection from './components/TrustSection'
-import { projectByService, serviceHeroes } from './ServiceDetails.data'
+import { hiddenServiceSections, projectByService, serviceHeroes, type ServiceSectionId } from './ServiceDetails.data'
 
 import { Navigate, useParams } from 'react-router-dom'
 import { projects } from '../../data/projects'
@@ -23,6 +23,7 @@ export default function ServiceDetails() {
   const relatedProject = projects.find(project => project.id === projectByService[service.id]) || projects[0]
   const relatedServices = services.filter(item => item.id !== service.id).slice(0, 3)
   const architecture = [service.capabilities[0], 'Controllers & gateways', service.label, 'ZETA platform', 'Operations dashboard']
+  const shows = (section: ServiceSectionId) => !hiddenServiceSections[service.id]?.includes(section)
 
   return (
     <div className="service-detail-page engineering-page-background overflow-hidden text-white">
@@ -33,17 +34,17 @@ export default function ServiceDetails() {
 
       <CapabilitiesSection service={service} />
 
-      <ArchitectureSection architecture={architecture} />
+      {shows('architecture') && <ArchitectureSection architecture={architecture} />}
 
-      <IndustriesSection />
+      {shows('industries') && <IndustriesSection />}
 
       <ProcessSection />
 
       <GallerySection service={service} />
 
-      <TrustSection />
+      {shows('trust') && <TrustSection />}
 
-      <RelatedWorkSection relatedProject={relatedProject} relatedServices={relatedServices} />
+      <RelatedWorkSection relatedProject={relatedProject} relatedServices={relatedServices} moreServices={shows('more-services')} />
 
       <ContactSection service={service} />
     </div>
