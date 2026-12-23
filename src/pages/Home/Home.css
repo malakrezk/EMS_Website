@@ -749,18 +749,27 @@
   max-width: 27rem; margin-top: var(--film-gap-body); color: rgba(226, 236, 246, .8); font-size: clamp(1rem, 1.1vw, 1.0625rem); line-height: 1.7;
   text-wrap: pretty;
 }
-/* The sectors the section serves, under the line: one under another, each after its icon in the film's cyan, softly lit, as a service's
-   points follow their checks. Words only, not links: like the rest of the frame they let the pointer through to the film. The space
-   between them closes up a little on shorter screens. */
-.home-page-shell .home-film-intro-sectors { display: grid; gap: clamp(.5rem, 1.45vh, .85rem); margin-top: clamp(1.25rem, 3.4vh, 1.9rem); }
+/* The sectors the section serves, under the line: one under another, each after its icon in a small lit badge of navy glass with a cyan
+   edge, the badges strung on a fine cyan line, like systems joined up. Words only, not links: like the rest of the frame they let the
+   pointer through to the film. The badges and the space between them close up a little on shorter screens. */
+.home-page-shell .home-film-intro-sectors {
+  --badge: clamp(1.5rem, 3.3vh, 2rem);
+  position: relative; display: grid; gap: clamp(.35rem, 1vh, .6rem); margin-top: clamp(1.25rem, 3.4vh, 1.9rem);
+}
+.home-page-shell .home-film-intro-sectors::before {
+  position: absolute; top: calc(var(--badge) / 2); bottom: calc(var(--badge) / 2); left: calc(var(--badge) / 2 - .5px); width: 1px;
+  background: linear-gradient(180deg, rgba(35, 199, 255, .7), rgba(35, 199, 255, .4) 60%, rgba(35, 199, 255, .15)); content: "";
+}
 .home-page-shell .home-film-intro-sectors li {
-  display: flex; align-items: center; gap: .8rem; color: rgba(236, 244, 252, .94); font-family: "Space Grotesk", sans-serif; font-size: clamp(.9rem, 1vw, 1rem);
-  font-weight: 500; line-height: 1.3; letter-spacing: .02em; text-shadow: 0 1px 2px rgba(1, 11, 31, .7);
+  position: relative; display: flex; align-items: center; gap: .85rem; color: #f1f6fc; font-family: "Space Grotesk", sans-serif;
+  font-size: clamp(.9rem, 1vw, 1rem); font-weight: 500; line-height: 1.3; letter-spacing: .03em; text-shadow: 0 1px 2px rgba(1, 11, 31, .75);
 }
-.home-page-shell .home-film-intro-sectors svg {
-  flex: none; width: 1.15rem; height: 1.15rem; color: var(--film-signal);
-  filter: drop-shadow(0 0 6px rgba(35, 199, 255, .35)) drop-shadow(0 1px 2px rgba(1, 11, 31, .6));
+.home-page-shell .home-film-intro-sector-badge {
+  display: grid; flex: none; place-items: center; width: var(--badge); height: var(--badge); border: 1px solid rgba(35, 199, 255, .42); border-radius: 30%;
+  background: linear-gradient(145deg, rgba(35, 199, 255, .26), rgba(35, 199, 255, .05) 70%), rgba(3, 18, 42, .92); color: var(--film-signal);
+  box-shadow: 0 0 .9rem rgba(35, 199, 255, .2), inset 0 1px 0 rgba(255, 255, 255, .1);
 }
+.home-page-shell .home-film-intro-sector-badge > svg { width: 56%; height: 56%; filter: drop-shadow(0 0 4px rgba(35, 199, 255, .45)); }
 /* As far below the line as a service's way on is below its points (that link carries room of its own above its words). */
 .home-page-shell .home-film-intro-hint {
   display: flex; align-items: center; gap: .55rem; margin-top: calc(var(--film-gap-action) + .8rem); color: rgba(206, 221, 238, .78); font-size: .875rem; line-height: 1.4;
@@ -793,6 +802,15 @@
   transform: translate3d(0, -12px, 0); transition: opacity .5s ease, transform .65s cubic-bezier(.4, 0, .6, 1);
 }
 .home-page-shell .home-film.is-film .home-film-intro.is-leaving > * { transition-duration: .38s, .6s; }
+/* The sectors come in one after another, in their order (--order, set by TowerIntro), from a little to the left, the last of them just
+   before the way on. Leaving, they go with their list. Only with the film: under reduced motion they stand as they are. */
+.home-page-shell .home-film.is-film .home-film-intro-sectors li {
+  opacity: 0; transform: translate3d(-10px, 0, 0); transition: opacity .3s ease, transform 0s linear .35s; will-change: opacity, transform;
+}
+.home-page-shell .home-film.is-film .home-film-intro.is-shown .home-film-intro-sectors li {
+  opacity: 1; transform: none; transition: opacity .6s cubic-bezier(.22, 1, .36, 1), transform .8s cubic-bezier(.22, 1, .36, 1);
+  transition-delay: calc(var(--beat, .12s) * (3 + var(--order, 0) / 6));
+}
 /* Wide screens: the services' text starts on one line from chapter to chapter (centred, a longer description would start higher). */
 @media (min-width: 1024px) and (min-height: 600px) and (min-aspect-ratio: 19/20) {
   .home-page-shell .home-film.is-film .home-film-panel.is-center {
@@ -881,9 +899,8 @@
 /* Phones upright: the sectors a little closer together, and the navy rising higher behind the introduction, which their list makes
    taller, so the label and headline stand on it rather than on the lit tower. */
 @media (max-aspect-ratio: 19/20) and (max-width: 639px) {
-  .home-page-shell .home-film-intro-sectors { gap: .5rem; }
+  .home-page-shell .home-film-intro-sectors { --badge: 1.55rem; gap: .4rem; }
   .home-page-shell .home-film-intro-sectors li { gap: .7rem; font-size: .875rem; }
-  .home-page-shell .home-film-intro-sectors svg { width: 1.05rem; height: 1.05rem; }
   .home-page-shell .home-film-stage[data-text="intro"] .home-film-shade {
     background: linear-gradient(0deg, rgba(1, 11, 31, .92) 0%, rgba(1, 11, 31, .86) 40%, rgba(1, 11, 31, .72) 60%, rgba(1, 11, 31, .5) 72%, rgba(1, 11, 31, .2) 80%, rgba(1, 11, 31, 0) 88%);
   }
