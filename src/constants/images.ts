@@ -140,6 +140,8 @@ export const images = {
   "parkLaneMobileApp": "/park-lane-mobile-app.jpg",
   "serviceScadaControlRoom": "/service-scada-control-room.webp",
   "serviceScadaHero": "/service-scada-hero.webp",
+  "serviceScadaStationDashboard": "/scada1.jpeg",
+  "serviceScadaGeneratorDashboard": "/scada2.jpeg",
   "serviceRoboticsHero": "/service-robotics-hero.webp",
   "serviceRoboticsCommandHub": "/Futuristic AI Robotics Command Hub.webp",
   "serviceIot": "/service-iot.webp",

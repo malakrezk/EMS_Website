@@ -55,8 +55,8 @@ test('service and sector pages carry no technology ecosystem grid', async ({ pag
   }
 })
 
-test('the SCADA page goes without how it works, industries served, why EMS and more services; other service pages keep them', async ({ page }) => {
-  const headings = ['One connected path from field system to operating insight.', 'Built around the realities of your operation', 'Confidence at every stage', 'Continue through the system.']
+test('the SCADA page goes without how it works, industries served, engineering in action, why EMS and more services; other service pages keep them', async ({ page }) => {
+  const headings = ['One connected path from field system to operating insight.', 'Built around the realities of your operation', 'Engineering in action', 'Confidence at every stage', 'Continue through the system.']
   for (const [route, count] of [['/services/scada', 0], ['/services/artificial-intelligence', 1]] as const) {
     await page.goto(route)
     await expect(page.locator('h1:visible').first()).toBeVisible()
