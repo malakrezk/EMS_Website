@@ -76,7 +76,9 @@ const filmChecks = (page: Page) => {
       await expect(index.getByRole('button', { name: services[chapter - 1] })).toHaveAttribute('aria-current', 'step')
       await expect(panel.getByRole('heading', { level: 2, name: serviceTitles[chapter - 1] })).toBeVisible()
       await expect(panel.locator('.home-film-label')).toHaveText(`${String(chapter).padStart(2, '0')}${services[chapter - 1]}`)
-      await expect(panel.locator('.home-film-capabilities li')).toHaveCount(3)
+      // What it covers: five points, each after a check that is not read out.
+      await expect(panel.locator('.home-film-points li')).toHaveCount(5)
+      await expect(panel.locator('.home-film-points li > svg[aria-hidden="true"]')).toHaveCount(5)
       await expect(panel.getByRole('link', { name: /^Explore Solution/ })).toHaveAttribute('href', serviceRoutes[chapter - 1])
       await expect.poll(() => panel.evaluate(element => [...element.children].map(line => getComputedStyle(line).opacity).join())).toBe('1,1,1,1,1')
       const box = await panel.boundingBox()
@@ -435,7 +437,15 @@ test('Home hero rests on the tower with reduced motion, the chapters following a
     await expect(list.getByRole('heading', { level: 2, name: title })).toBeAttached()
     await expect(list.locator(`a[href="${serviceRoutes[position]}"]`)).toHaveCount(1)
   }
-  await expect(list.locator('.home-film-capabilities li')).toHaveCount(SERVICES * 3)
+  await expect(list.locator('.home-film-points li')).toHaveCount(SERVICES * 5)
+  // The BMS text: its line under the heading and its five points, in place of the description and the three rows it had.
+  const bms = list.locator('.home-film-chapter').filter({ has: page.getByRole('heading', { level: 2, name: serviceTitles[0] }) })
+  await expect(bms.locator('.home-film-text')).toHaveText('Centralized control. Seamless integration. Smarter operations.')
+  await expect(bms.getByRole('list', { name: 'Building Management Systems: what it covers' }).getByRole('listitem')).toHaveText([
+    'Centralized monitoring & control', 'HVAC, lighting & power automation', 'Security & life-safety integration', 'Real-time energy optimization',
+    'Advanced analytics & Digital Twin integration',
+  ])
+  await expect(bms.getByText(/Integrate|Optimize|Modernize/)).toHaveCount(0)
   await expect(list.getByRole('img', { name: 'The smart tower, as it stands' })).toHaveCount(1)
   expect(await list.evaluate(wordsShown)).toContain('Intelligent Buildings. Smarter Performance.')
 })
