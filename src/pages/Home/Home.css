@@ -112,17 +112,43 @@
   .home-page-shell .home-solutions-progress.is-paused { animation-play-state:paused; }
   .home-page-shell #home-about { padding-bottom:clamp(4.5rem,8vw,6.5rem); }
   .home-page-shell > .projects-bg > .projects-bg-floor { display:none; }
-  /* Partners: a centred heading over one row of logo cards. */
+  /* Partners: a centred heading over the partners' logo cards on a slowly turning ring (PartnersGallery), the partners in turn round it.
+     The ring stands one radius back, so its nearest card faces the visitor at its own size; those beside it turn away and grow smaller,
+     and those behind are hidden. The stage fades deeply at its sides, so the cards turning edge-on melt away. The ring stops under the
+     pointer and with its button. */
   .home-page-shell #home-partners { position:relative;margin-top:clamp(3.5rem,6vw,5.5rem);background:transparent; }
-  .home-page-shell .home-partners-cards { position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem;max-width:31rem;margin:2.5rem auto 0; }
-  .home-page-shell .home-partner-logo-card { position:relative;display:flex;align-items:center;justify-content:center;height:112px;overflow:hidden;border:1px solid rgba(50,169,245,.16);border-radius:.875rem;background:rgba(9,30,58,.55);transition:transform .25s ease,border-color .25s ease; }
+  .home-page-shell .home-partners-gallery { --card-w:15rem;--card-h:7rem;--radius:calc(var(--card-w) * 1.32);position:relative;max-width:calc(var(--radius) * 2 + 2rem);margin:2.5rem auto 0; }
+  .home-page-shell .home-partners-stage { position:relative;height:calc(var(--card-h) + 3rem);overflow:hidden;perspective:1100px;-webkit-mask-image:linear-gradient(90deg,transparent 3%,rgba(0,0,0,.4) 13%,#000 27%,#000 73%,rgba(0,0,0,.4) 87%,transparent 97%);mask-image:linear-gradient(90deg,transparent 3%,rgba(0,0,0,.4) 13%,#000 27%,#000 73%,rgba(0,0,0,.4) 87%,transparent 97%); }
+  /* A soft pool of light under the nearest card. */
+  .home-page-shell .home-partners-stage::before { position:absolute;right:22%;bottom:.2rem;left:22%;height:2.5rem;border-radius:50%;background:radial-gradient(closest-side,rgba(56,189,248,.2),transparent);content:''; }
+  .home-page-shell .home-partners-ring { position:absolute;top:1.5rem;left:50%;width:var(--card-w);height:var(--card-h);margin-left:calc(var(--card-w) / -2);transform:translateZ(calc(var(--radius) * -1));transform-style:preserve-3d;animation:homePartnersTurn 36s linear infinite; }
+  .home-page-shell .home-partners-gallery:is(:hover,.is-paused) .home-partners-ring { animation-play-state:paused; }
+  .home-page-shell .home-partner-logo-card {
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid rgba(50,169,245,.22);border-radius:.875rem;
+    background:linear-gradient(160deg,rgba(14,42,78,.94),rgba(7,22,44,.94));box-shadow:inset 0 1px 0 rgba(125,211,252,.14),0 14px 30px -18px rgba(1,11,31,.9);
+    transform:rotateY(calc(var(--slot) * 360deg / var(--ring-cards))) translateZ(var(--radius));-webkit-backface-visibility:hidden;backface-visibility:hidden;transition:border-color .25s ease;
+  }
   .home-page-shell .home-partner-logo { display:block;width:auto;max-width:80%;object-fit:contain; }
   .home-page-shell .home-partner-logo-siemens { height:22px; }
   /* Oracle's file is a square with the wordmark across its middle, so it is sized by width and the card trims the empty top and bottom. */
   .home-page-shell .home-partner-logo-oracle { position:absolute;top:50%;left:50%;width:124px;max-width:none;height:auto;transform:translate(-50%,-50%); }
-  @media (hover:hover) and (prefers-reduced-motion:no-preference) { .home-page-shell .home-partner-logo-card:hover { transform:translateY(-4px);border-color:rgba(56,189,248,.6); } }
-  @screen md-down { .home-page-shell .home-partners-cards { gap:1rem; } }
-  @screen phone-down { .home-page-shell .home-partners-cards { grid-template-columns:1fr;gap:.875rem;max-width:22rem; }.home-page-shell .home-partner-logo-card { height:88px; } }
+  @media (hover:hover) { .home-page-shell .home-partner-logo-card:hover { border-color:rgba(56,189,248,.6); } }
+  /* The way to stop it for the keyboard and touch: a small round button under the ring, as the Projects carousel has. */
+  .home-page-shell .home-partners-toggle { display:flex;align-items:center;justify-content:center;width:40px;height:40px;margin:.5rem auto 0;border:1px solid rgba(255,255,255,.1);border-radius:50%;background:rgba(255,255,255,.02);color:rgba(175,195,219,.7);transition:background-color .2s ease,border-color .2s ease,color .2s ease; }
+  .home-page-shell .home-partners-toggle:hover { border-color:rgba(56,189,248,.6);background:rgba(56,189,248,.12);color:#fff; }
+  .home-page-shell .home-partners-toggle:focus-visible { outline:2px solid var(--paint-cyan);outline-offset:3px; }
+  .home-page-shell .home-partners-toggle > svg { width:.9rem;height:.9rem; }
+  @keyframes homePartnersTurn { from { transform:translateZ(calc(var(--radius) * -1)) rotateY(0deg); } to { transform:translateZ(calc(var(--radius) * -1)) rotateY(-360deg); } }
+  @screen phone-down { .home-page-shell .home-partners-gallery { --card-w:10rem;--card-h:5.5rem; } }
+  /* Reduced motion: the ring gives way to a still row of one card per partner, one under the other on a phone. */
+  @media (prefers-reduced-motion:reduce) {
+    .home-page-shell .home-partners-stage { height:auto;overflow:visible;perspective:none;-webkit-mask-image:none;mask-image:none; }
+    .home-page-shell .home-partners-stage::before,.home-page-shell .home-partner-logo-card[aria-hidden='true'],.home-page-shell .home-partners-toggle { display:none; }
+    .home-page-shell .home-partners-ring { position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem;width:auto;max-width:31rem;height:auto;margin:0 auto;transform:none;animation:none; }
+    .home-page-shell .home-partner-logo-card { position:relative;inset:auto;height:112px;transform:none; }
+  }
+  @screen md-down { @media (prefers-reduced-motion:reduce) { .home-page-shell .home-partners-ring { gap:1rem; } } }
+  @screen phone-down { @media (prefers-reduced-motion:reduce) { .home-page-shell .home-partners-ring { grid-template-columns:1fr;gap:.875rem;max-width:22rem; }.home-page-shell .home-partner-logo-card { height:88px; } } }
   @keyframes homeScrollLine { 0%{transform:translateY(-100%)} 45%,55%{transform:translateY(0)} 100%{transform:translateY(100%)} }
   @keyframes homeNetworkFlow { to{stroke-dashoffset:-84} }
   @keyframes homeDataFloat { 0%,100%{opacity:.18;transform:translate3d(0,0,0)} 50%{opacity:.75;transform:translate3d(0,-10px,0)} }
