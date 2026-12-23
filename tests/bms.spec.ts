@@ -7,11 +7,9 @@ for (const width of [1440, 768, 390]) {
     await page.setViewportSize({ width, height: 1000 })
     const errors: string[] = []
     page.on('pageerror', error => errors.push(error.message))
-    await page.goto('/services', { waitUntil: 'domcontentloaded' })
-    const bmsLink = width >= 1024
-      ? page.getByRole('link', { name: 'Explore Building Management Systems', exact: true })
-      : page.locator('section[class*="lg:hidden"]').getByRole('link', { name: 'Explore Building Management Systems', exact: true })
-    await bmsLink.click()
+    // Reached from any page through the footer's capabilities (the services' own list has been taken down).
+    await page.goto('/contact', { waitUntil: 'domcontentloaded' })
+    await page.locator('footer a[href="/services/building-management"]').click()
     await expect(page).toHaveURL(/\/services\/building-management$/)
     await expect(page).toHaveTitle('BMS System Integration & Building Automation | EMS')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Intelligent Buildings. Smarter Performance.')

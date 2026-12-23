@@ -42,7 +42,7 @@ const DEVICE_VIEWPORTS = [
 ]
 // Pages with their own layout. Pages that share a template are represented by one or two examples.
 const ROUTES = [
-  '/', '/about', '/services', '/services/building-management', '/services/iot', '/services/scada', '/services/artificial-intelligence',
+  '/', '/about', '/services/building-management', '/services/iot', '/services/scada', '/services/artificial-intelligence',
   '/industries/hospitals', '/solutions', '/projects', '/partners', '/mobile-app',
   '/store', '/cart', '/cart?filled', '/contact', '/missing-page',
 ]

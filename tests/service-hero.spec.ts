@@ -27,7 +27,7 @@ for (const width of [1440, 390]) {
       await expect(copy.locator(':scope > p')).toHaveCount(1)
       if (crumb) {
         const breadcrumb = page.getByRole('navigation', { name: 'Breadcrumb' })
-        await expect(breadcrumb.getByRole('link', { name: 'Services' })).toHaveAttribute('href', '/services')
+        await expect(breadcrumb.getByRole('link', { name: 'Solutions' })).toHaveAttribute('href', '/solutions')
         await expect(breadcrumb.locator('[aria-current="page"]')).toHaveText(crumb)
       }
       const box = await copy.boundingBox()

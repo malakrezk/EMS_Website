@@ -6,7 +6,8 @@
   ],
   "redirects": [
     { "source": "/case-studies", "destination": "/projects", "statusCode": 301 },
-    { "source": "/case-studies/:path+", "destination": "/projects", "statusCode": 301 }
+    { "source": "/case-studies/:path+", "destination": "/projects", "statusCode": 301 },
+    { "source": "/services", "destination": "/solutions", "statusCode": 301 }
   ],
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/$1" },

@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { industries } from '../src/data/industries'
 import { services } from '../src/data/services'
 
-const routes = ['/', '/about', '/services', '/services/scada', '/industries/hospitals', '/solutions', '/case-studies', '/case-studies/data-center-operations', '/partners', '/mobile-app', '/contact', '/store', '/cart', '/missing-page']
+const routes = ['/', '/about', '/services/scada', '/industries/hospitals', '/solutions', '/case-studies', '/case-studies/data-center-operations', '/partners', '/mobile-app', '/contact', '/store', '/cart', '/missing-page']
 
 for (const width of [1440, 768, 390]) {
   test(`pages render without runtime errors or horizontal overflow at ${width}px`, async ({ page }) => {
@@ -22,7 +22,7 @@ for (const width of [1440, 768, 390]) {
 test('legacy and invalid detail routes retain their redirects', async ({ page }) => {
   for (const [from, to] of [
     ['/case-studies', '/projects'], ['/case-studies/data-center-operations', '/projects'], ['/projects/data-center-operations', '/projects'],
-    ['/digital-twin', '/solutions#digital-twin'], ['/services/unknown', '/services'], ['/industries/unknown', '/'],
+    ['/digital-twin', '/solutions#digital-twin'], ['/services', '/solutions'], ['/services/unknown', '/solutions'], ['/industries/unknown', '/'],
     ['/case-studies/unknown', '/projects'],
   ]) {
     await page.goto(from)
@@ -241,7 +241,7 @@ test.skip('home smart building story follows the scroll and leads on to the serv
   expect(blocks).toEqual(['home-hero', 'home-story', 'home-services'])
   const story = page.locator('#home-story')
   await expect(story.getByRole('heading', { name: 'Inside Intelligent Infrastructure', level: 2 })).toBeVisible()
-  await expect(story.getByRole('link', { name: 'View Services' }).first()).toHaveAttribute('href', '/services')
+  await expect(story.getByRole('link', { name: 'View Solutions' }).first()).toHaveAttribute('href', '/solutions')
   // The rail takes the visitor along the pinned scroll to a chapter.
   await story.getByRole('navigation', { name: 'Inside intelligent infrastructure' }).getByRole('button', { name: 'Real-Time Data' }).click()
   await expect(story.getByRole('heading', { name: 'Real-Time Data', level: 3 })).toBeVisible()
