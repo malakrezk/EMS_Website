@@ -37,6 +37,10 @@ for (const width of [1440, 1366, 1024, 768, 390, 375]) {
     await expect(section).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
     await expect(section).toHaveCSS('background-image', 'none')
     await expect(section.getByRole('heading', { name: 'Powered By' })).toBeVisible()
+    // A line on the partners under the heading, centred over the logos.
+    const line = section.getByText('Advanced technologies behind our intelligent engineering solutions.')
+    await expect(line).toBeVisible()
+    await expect(line).toHaveCSS('text-align', 'center')
     await expect(section.locator('.home-partners-grid')).toHaveCount(0)
     await expect(page.locator('.home-page-shell > .projects-bg > .projects-bg-floor')).toBeHidden()
     expect(await section.locator('.home-partners-gallery').evaluate(element => parseFloat(getComputedStyle(element).marginTop))).toBe(40)
