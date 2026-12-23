@@ -41,6 +41,7 @@ const sector = (id: string) => {
 	return match
 }
 
+// EMS projects: each leads to the Contact page, to discuss the visitor's own project.
 const projectItem = (project: Project): GalleryItem => ({
 	id: project.id,
 	name: project.name,
@@ -48,11 +49,11 @@ const projectItem = (project: Project): GalleryItem => ({
 	description: project.description,
 	image: projectCardImages[project.id] ?? project.image,
 	imageAlt: project.name,
-	to: `/projects/${project.id}`,
-	linkLabel: 'View Project',
+	to: '/contact',
+	linkLabel: 'Discuss your project',
 })
 
-// Live EMS dashboards. They have no project detail pages, so each links to its industry page.
+// Live EMS dashboards: each links to its industry page.
 const dashboardItem = (id: string, name: string, sectorId: string, image: string, imageAlt: string): GalleryItem => {
 	const { name: category, description, route } = sector(sectorId)
 	return { id, name, category, description, image, imageAlt, to: route, linkLabel: `Explore ${category}` }

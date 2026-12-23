@@ -43,6 +43,9 @@ export const homeCaseStudies = homeCaseStudyOrder
 
 export const ease = transitions.reveal
 
+/** The button under each project's video: every project leads to the Contact page, to discuss the visitor's own. */
+export const homeCaseStudyCta = { label: 'Discuss your project', to: '/contact' }
+
 export const homeMobileApplicationService = {
   title: 'Mobile Applications',
   subtitle: 'Connected Operations, Wherever You Are',

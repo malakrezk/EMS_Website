@@ -43,13 +43,12 @@ const DEVICE_VIEWPORTS = [
 // Pages with their own layout. Pages that share a template are represented by one or two examples.
 const ROUTES = [
   '/', '/about', '/services', '/services/building-management', '/services/iot', '/services/scada', '/services/artificial-intelligence',
-  '/industries/hospitals', '/solutions', '/projects', '/projects/data-center-operations', '/partners', '/mobile-app',
+  '/industries/hospitals', '/solutions', '/projects', '/partners', '/mobile-app',
   '/store', '/cart', '/cart?filled', '/contact', '/missing-page',
 ]
 const EXTENDED_ROUTES = [
   '/services/digital-twin', '/services/robotics-iot',
   ...['industrial', 'hotels', 'schools', 'water-systems', 'oil-gas', 'residential', 'commercial-buildings', 'airports', 'data-centers', 'smart-cities', 'government-facilities'].map(id => `/industries/${id}`),
-  ...['zia-building-complex', 'water-treatment-plant-automation', 'smart-hospital', 'industrial-scada-system', 'al-attal-new-cairo', 'wadi-zaha-project'].map(id => `/projects/${id}`),
 ]
 // A cart with an item, so the filled cart layout is audited too.
 const FILLED_CART = [{ id: 'audit-cpu-1510', name: 'SIMATIC S7-1500 CPU 1510SP-1 PN for distributed automation', partNumber: '6ES7510-1DJ01-0AB0', price: null, image: '/store-products/CPU 1510.jpg', quantity: 2 }]
