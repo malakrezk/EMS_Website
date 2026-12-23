@@ -6,7 +6,7 @@ for (const width of [1440, 1366, 1024, 768, 390, 375]) {
     const errors: string[] = []
     page.on('pageerror', error => errors.push(error.message))
     await page.goto('/')
-    const section = page.getByRole('region', { name: 'Our Partners', exact: true })
+    const section = page.getByRole('region', { name: 'Powered By', exact: true })
     await section.scrollIntoViewIfNeeded()
     const cards = section.locator('.home-partner-logo-card')
     await expect(cards).toHaveCount(2)
@@ -33,7 +33,7 @@ for (const width of [1440, 1366, 1024, 768, 390, 375]) {
     }
     await expect(section).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
     await expect(section).toHaveCSS('background-image', 'none')
-    await expect(section.getByRole('heading', { name: 'Our Partners' })).toBeVisible()
+    await expect(section.getByRole('heading', { name: 'Powered By' })).toBeVisible()
     await expect(section.locator('.home-partners-grid')).toHaveCount(0)
     await expect(page.locator('.home-page-shell > .projects-bg > .projects-bg-floor')).toBeHidden()
     expect(await section.locator('.home-partners-cards').evaluate(element => parseFloat(getComputedStyle(element).marginTop))).toBe(40)
@@ -57,5 +57,5 @@ test('home partner hover is restrained and respects reduced motion', async ({ pa
   await expect(card).toHaveCSS('border-top-color', 'rgba(56, 189, 248, 0.6)')
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await expect(card).toHaveCSS('transform', 'none')
-  await expect(page.getByRole('heading', { name: 'Our Partners', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Powered By', exact: true })).toBeVisible()
 })

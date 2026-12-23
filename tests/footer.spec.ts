@@ -8,7 +8,7 @@ for (const width of [1440, 768, 390]) {
     await footer.scrollIntoViewIfNeeded()
 
     const navigate = footer.getByRole('navigation', { name: 'Navigate' })
-    for (const [label, href] of [['Home', '/'], ['Solutions', '/solutions'], ['Services', '/services'], ['Projects', '/projects'], ['Products', '/store'], ['About', '/about']]) {
+    for (const [label, href] of [['Home', '/'], ['Solutions', '/solutions'], ['Services', '/services'], ['Sectors', '/projects'], ['Products', '/store'], ['About', '/about']]) {
       await expect(navigate.getByRole('link', { name: label, exact: true })).toHaveAttribute('href', href)
     }
     await expect(navigate.getByRole('link', { name: 'About', exact: true })).toHaveAttribute('aria-current', 'page')

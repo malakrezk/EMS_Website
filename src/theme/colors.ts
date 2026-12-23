@@ -63,6 +63,8 @@ export const paintColors = {
   "blue-37": "#217ebd",
   "action-green": "#21d3b8",
   "action-blue": "#22aeef",
+  // The petrol of the Siemens logo, blended with the site's blue in the tower film's links.
+  "siemens-petrol": "#009999",
   "cyan": "#23c7ff",
   "blue-38": "#245270",
   "blue-39": "#2463a2",

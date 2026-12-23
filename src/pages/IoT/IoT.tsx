@@ -1,13 +1,14 @@
 import { useEffect } from 'react'
 import PageBackground from '../../components/common/PageBackground'
+import ServiceHero from '../../components/ui/ServiceHero'
 import IoTApproach from './components/IoTApproach'
 import IoTContact from './components/IoTContact'
-import IoTHero from './components/IoTHero'
 import IoTIndustries from './components/IoTIndustries'
 import IoTIntegrations from './components/IoTIntegrations'
 import IoTIntro from './components/IoTIntro'
 import IoTServices from './components/IoTServices'
 import IoTWhy from './components/IoTWhy'
+import { iotHero } from './IoT.data'
 import './IoT.css'
 
 export default function IoT() {
@@ -35,7 +36,7 @@ export default function IoT() {
 
   return <div className="iot-page engineering-page-background text-white">
     <PageBackground />
-    <IoTHero />
+    <ServiceHero content={iotHero} titleId="iot-title" next="iot-overview" />
     <IoTIntro />
     <IoTServices />
     <IoTIndustries />

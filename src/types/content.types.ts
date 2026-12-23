@@ -36,6 +36,40 @@ export interface Service extends PlatformLayer {
   short: string
 }
 
+/** The words that open a service page, laid out like a service's text in the Home page's tower film. */
+export interface ServiceHeroText {
+  /** The service's full name, in small blue capitals after a short blue line, above the title. */
+  label: string
+  /** The title's first line, in white, and its second, in the same type in blue beneath it. */
+  title: string
+  accent: string
+  /** What the service covers: short points, one to a line, each after a check. */
+  points: readonly string[]
+}
+
+/** The picture behind a service page's opening words. */
+export interface ServiceHeroImage {
+  src: string
+  /** Other widths of the same picture, as a srcset; the browser picks one for the size the picture is drawn at. */
+  srcSet?: string
+  width: number
+  height: number
+  alt: string
+  /** The picture's subject, as an object-position: it stays in view where the screen's shape crops the picture. */
+  focus: string
+  /**
+   * 'right' draws the picture in the right part of a wide screen, its left edge fading into the navy behind the words: for artwork with
+   * its subject in the middle and detail at its edges, which the words would cover. By default it covers the whole hero.
+   */
+  place?: 'right'
+}
+
+export interface ServiceHeroContent extends ServiceHeroText {
+  image: ServiceHeroImage
+  /** The service's short name, last in the breadcrumb at the top of the opening. */
+  crumb: string
+}
+
 export interface ShowcaseService {
   id: string
   title: string

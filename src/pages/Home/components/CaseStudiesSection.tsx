@@ -7,6 +7,7 @@ import {
 } from 'react-icons/hi2'
 import { Link } from 'react-router-dom'
 import Container from '../../../components/layout/Container'
+import { useNearView } from '../../../hooks/useNearView'
 import type { VideoClip } from '../../../types/content.types'
 import '../Home.css'
 import { ease, homeCaseStudies, homeMobileApplicationService } from '../Home.data'
@@ -17,6 +18,7 @@ const caseStudyCardClassName = 'home-case-card group relative flex min-h-[500px]
 function CaseVideo({ clip }: { clip: VideoClip }) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const [playing, setPlaying] = useState(false)
+  const near = useNearView(videoRef)
 
   function play() {
     videoRef.current?.play().catch(() => undefined)
@@ -46,7 +48,7 @@ function CaseVideo({ clip }: { clip: VideoClip }) {
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
         onEmptied={() => setPlaying(false)}
-        src={clip.videoSrc}
+        src={near ? clip.videoSrc : undefined}
         poster={clip.poster}
         preload="metadata"
         muted
@@ -87,7 +89,7 @@ export default function CaseStudiesSection({ reducedMotion }: CaseStudiesSection
       <div aria-hidden="true" className="home-data-particle pointer-events-none absolute right-[17%] top-[42%] h-1 w-1 rounded-full bg-paint-primary/70 shadow-[0_0_14px_rgba(41,155,240,.7)] [animation-delay:-1.8s]" />
       <div aria-hidden="true" className="home-data-particle pointer-events-none absolute bottom-[18%] left-[46%] h-1 w-1 rounded-full bg-paint-cyan/55 shadow-[0_0_12px_rgba(35,199,255,.6)] [animation-delay:-3.2s]" />
       <Container className="relative">
-        <div className="flex flex-col items-center text-center"><SectionTitle eyebrow="Projects" title="Complex Systems. Clear Results." text="Selected EMS applications show how complex infrastructure becomes a clearer, connected operating environment." align="center" /><Link to="/projects" className="home-reveal home-case-all touch-target mt-6 inline-flex w-fit items-center gap-2 text-paint-primary transition hover:gap-3">View all projects <HiOutlineArrowRight /></Link></div>
+        <div className="flex flex-col items-center text-center"><SectionTitle eyebrow="Sectors" title="Complex Systems. Clear Results." text="Selected EMS applications show how complex infrastructure becomes a clearer, connected operating environment." align="center" /><Link to="/projects" className="home-reveal home-case-all touch-target mt-6 inline-flex w-fit items-center gap-2 text-paint-primary transition hover:gap-3">View all sectors <HiOutlineArrowRight /></Link></div>
         <div className="mx-auto mt-8 grid w-full max-w-[1400px] gap-4 md:grid-cols-2 xl:grid-cols-3">
           {homeCaseStudies.map((project, index) => <motion.article key={project.id} initial={reducedMotion ? false : { opacity: 0, y: 34, scale: .96 }} whileInView={{ opacity: 1, y: 0, scale: 1 }} viewport={{ once: true, margin: '-80px' }} transition={{ duration: .75, delay: (index % 3) * .12, ease }} className={caseStudyCardClassName}>
             {/* The project's own image, blurred, fills the whole card so the media blends into it. */}

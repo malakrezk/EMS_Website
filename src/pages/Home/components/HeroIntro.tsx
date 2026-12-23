@@ -4,12 +4,12 @@ import Eyebrow from './Eyebrow'
 import HeroPartners from './HeroPartners'
 
 /**
- * The Home hero's opening text: the eyebrow, the title, the technologies (left out in the film, whose index lists the services), the two actions and the certified partners.
- * It takes its type and spacing from the `home-hero-*` rules in Home.css, so render it inside an element with the `home-hero-column`
- * class within #home-hero. Shown in the tower film's first view (CinematicTowerHero), and by the original video hero (HeroSection). Its
- * blocks are the film's lines: they come in one after another, so keep them the fragment's direct children.
+ * The Home hero's text: the eyebrow, the title, the technologies, the two actions and the technology partners. It takes its type and
+ * spacing from the `home-hero-*` rules in Home.css, so render it inside an element with the `home-hero-column` class within
+ * #home-opening or #home-hero. Shown over the opening film (OpeningFilmHero), and by the original video hero (HeroSection). Its blocks
+ * come in one after another, so keep them the fragment's direct children.
  */
-export default function HeroIntro({ technologies = true }: { technologies?: boolean }) {
+export default function HeroIntro() {
   return (
     <>
       <div className="home-hero-support"><Eyebrow className="home-hero-eyebrow">Engineering Management Systems · Since 2016</Eyebrow></div>
@@ -26,10 +26,10 @@ export default function HeroIntro({ technologies = true }: { technologies?: bool
           </span>
         </h1>
       </div>
-      {technologies && <p className="home-hero-technologies home-hero-support mt-20">BMS · SCADA · IoT · AI · Digital Twin · Robotics</p>}
+      <p className="home-hero-technologies home-hero-support mt-20">BMS · SCADA · IoT · AI · Digital Twin · Robotics</p>
       <div className="home-hero-actions home-hero-support mt-12 flex flex-wrap gap-3">
         <Link to="/solutions" className="home-hero-action home-hero-primary gap-2">Explore Solutions <HiOutlineArrowRight aria-hidden="true" /></Link>
-        <Link to="/projects" className="home-hero-action home-hero-secondary">View Projects</Link>
+        <Link to="/projects" className="home-hero-action home-hero-secondary">View Sectors</Link>
       </div>
       <HeroPartners className="relative top-3 mt-10 md:top-5" />
     </>

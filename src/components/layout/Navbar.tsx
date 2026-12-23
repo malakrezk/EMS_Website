@@ -38,8 +38,9 @@ export default function Navbar() {
   const { breakpoints } = useAppTheme()
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
-  const [overBmsHero, setOverBmsHero] = useState(false)
+  const [overServiceHero, setOverServiceHero] = useState(false)
   const [overHomeHero, setOverHomeHero] = useState(false)
+  const [overHomeSolutions, setOverHomeSolutions] = useState(false)
   const location = useLocation()
   const { itemCount } = useCart()
   const toggleRef = useRef<HTMLButtonElement>(null)
@@ -73,13 +74,18 @@ export default function Navbar() {
   useEffect(() => {
     const onScroll = () => {
       setScrolled(window.scrollY > 24)
-      const isBms = location.pathname === '/services/building-management'
-      const hero = isBms ? document.querySelector('.bms-hero') : null
-      setOverBmsHero(isBms && (!hero || hero.getBoundingClientRect().bottom > 82))
-      // Over the Home hero's film (pinned for the whole film while scrolling) the bar stays clear, as over the BMS hero.
+      // A service page opens on its scene (ServiceHero), and the bar stays clear over it until the hero has loaded and while it is in view.
+      // The Digital Twin page opens on its 3D story instead.
+      const isServicePage = /^\/services\/[^/]+$/.test(location.pathname) && location.pathname !== '/services/digital-twin'
+      const serviceHero = isServicePage ? document.querySelector('.service-hero') : null
+      setOverServiceHero(isServicePage && (!serviceHero || serviceHero.getBoundingClientRect().bottom > 82))
+      // Over the Home hero's film (pinned for the whole film while scrolling) the bar stays clear, as over a service page's scene.
       const isHome = location.pathname === '/'
       const homeHero = isHome ? document.getElementById('home-hero') : null
       setOverHomeHero(isHome && (!homeHero || homeHero.getBoundingClientRect().bottom > 82))
+      // The film presents the solutions: while it has the middle of the screen, the links mark Solutions rather than Home.
+      const film = homeHero?.getBoundingClientRect()
+      setOverHomeSolutions(!!film && film.top <= window.innerHeight / 2 && film.bottom >= window.innerHeight / 2)
     }
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
@@ -110,7 +116,7 @@ export default function Navbar() {
       'fixed inset-x-0 top-0 z-50 bg-origin-border transition-all duration-500',
       open
         ? 'border-b border-white/10 bg-paint-card/95 shadow-[0_10px_28px_rgba(3,13,28,0.25)] backdrop-blur-xl'
-        : overBmsHero || overHomeHero
+        : overServiceHero || overHomeHero
           ? 'border-b border-transparent bg-transparent'
         : scrolled
           ? 'border-b border-white/[.06] bg-paint-navy/75 backdrop-blur-md'
@@ -132,7 +138,9 @@ export default function Navbar() {
 
         <div className="hidden items-center justify-center gap-4 lg:flex xl:gap-7">
           {links.map((link) => {
-            const isActive = link.to === '/' ? location.pathname === '/' : location.pathname.startsWith(link.to)
+            const isActive = overHomeSolutions
+              ? link.to === '/solutions'
+              : link.to === '/' ? location.pathname === '/' : location.pathname.startsWith(link.to)
             return (
               <NavLink
                 key={link.to}
@@ -192,12 +200,15 @@ export default function Navbar() {
             <div className="flex max-h-[calc(100svh-82px)] flex-col gap-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6">
               {links.map((link, index) => (
                 <motion.div key={link.to} initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: index * 0.04 }}>
+                  {/* Closed on the click itself, so the page is let go at once: a link to the page already open (Home, on the home page)
+                      moves it, back up to the top. */}
                   <NavLink
                     to={link.to}
                     end={link.to === '/'}
+                    onClick={() => setOpen(false)}
                     className={({ isActive }) => cn(
                       'block rounded-md px-4 py-3 text-base font-medium transition-colors',
-                      isActive ? 'bg-white/10 text-white' : 'text-white/80 hover:bg-white/5 hover:text-white'
+                      (overHomeSolutions ? link.to === '/solutions' : isActive) ? 'bg-white/10 text-white' : 'text-white/80 hover:bg-white/5 hover:text-white'
                     )}
                   >
                     {link.label}

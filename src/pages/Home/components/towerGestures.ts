@@ -22,14 +22,14 @@ const SWIPE_TRAVEL = 36
 export type Direction = 1 | -1
 
 export interface TowerGestureOptions {
-  /** Whether the hero has the page now (it is at the top of the page and the hero is running). */
+  /** Whether the hero has the page now (it fills the screen and is running). */
   owns: () => boolean
-  /** Whether a fresh gesture in this direction should scroll the page instead (forward past the last chapter). */
+  /** Whether a fresh gesture in this direction should scroll the page instead (on past the last chapter, or back before the first). */
   passes: (direction: Direction) => boolean
   /** One whole step, forward or back. */
   step: (direction: Direction, source: 'wheel' | 'touch' | 'key') => void
-  /** A key asked to go on past the last chapter: the hero carries the page on itself. */
-  release: () => void
+  /** A key asked to go on past the last chapter, or back before the first: the hero carries the page there itself. */
+  release: (direction: Direction) => void
 }
 
 /** Listens until `signal` aborts. */
@@ -38,7 +38,7 @@ export function listenForTowerGestures({ owns, passes, step, release }: TowerGes
   let wheelTravel = 0
   let wheelDirection = 0
   let wheelSpent = false
-  /** Whether the gesture under way scrolls the page rather than the film (it began past the last chapter). */
+  /** Whether the gesture under way scrolls the page rather than the film (it began at the film's end, or its start, going out of it). */
   let wheelPassing = false
   /** The size of the gesture's last wheel event and of its largest. */
   let wheelLast = 0
@@ -88,7 +88,7 @@ export function listenForTowerGestures({ owns, passes, step, release }: TowerGes
     lastWheel = now
     wheelLast = size
     wheelPeak = Math.max(wheelPeak, size)
-    // A gesture that began past the last chapter scrolls the page, all of it, glide included.
+    // A gesture that began by leaving the film scrolls the page, all of it, glide included.
     if (wheelPassing) return
     event.preventDefault()
     event.stopImmediatePropagation()
@@ -106,14 +106,14 @@ export function listenForTowerGestures({ owns, passes, step, release }: TowerGes
   }, { capture: true, passive: true, signal })
   window.addEventListener('touchmove', event => {
     if (event.touches.length !== 1 || !owns()) return
-    // A drag that began lower on the page and has brought it back to the top is held there, and spent.
+    // A drag that began elsewhere on the page and has brought it to the film is held there, and spent.
     if (touchY === null) { touchY = event.touches[0].clientY; touchX = event.touches[0].clientX; touchSpent = true; touchOwned = true }
     const travel = touchY - event.touches[0].clientY
     const across = Math.abs(event.touches[0].clientX - touchX)
     if (touchOwned === null) {
       if (Math.max(across, Math.abs(travel)) < 6) return
-      // Sideways drags stay the page's (and the browser's); so does a swipe on past the last chapter.
-      touchOwned = across <= Math.abs(travel) && !(travel > 0 && passes(1))
+      // Sideways drags stay the page's (and the browser's); so does a swipe out of the film, past its last chapter or before its first.
+      touchOwned = across <= Math.abs(travel) && !passes(travel > 0 ? 1 : -1)
     }
     if (!touchOwned) return
     event.preventDefault()
@@ -135,15 +135,19 @@ export function listenForTowerGestures({ owns, passes, step, release }: TowerGes
     if (!forward && !back) return
     event.preventDefault()
     if (event.repeat) return
-    if (forward && passes(1)) release()
-    else step(forward ? 1 : -1, 'key')
+    const direction = forward ? 1 : -1
+    if (passes(direction)) release(direction)
+    else step(direction, 'key')
   }, { signal })
 
-  // Coming back up to the top from the page below, the scroll that brought the page there is spent: the film moves on the next one.
+  // Arriving from the page above or below, the scroll that brought the page here is spent: the film moves on the next one.
   let wasOwned = owns()
+  let lastY = window.scrollY
   window.addEventListener('scroll', () => {
     const now = owns()
-    if (now && !wasOwned) spend(-1)
+    const direction = window.scrollY >= lastY ? 1 : -1
+    lastY = window.scrollY
+    if (now && !wasOwned) spend(direction)
     wasOwned = now
   }, { passive: true, signal })
 

@@ -10,7 +10,7 @@ export default function OverviewSection({ service }: OverviewSectionProps) {
   const reducedMotion = useReducedMotion()
   const picture = overviewOverrides[service.id] ?? { image: gallery[0], alt: 'EMS engineers at work' }
   return (
-    <section className="section-padding relative">
+    <section id="service-overview" className="section-padding relative scroll-mt-16">
       <Container className="grid items-center gap-12 lg:grid-cols-2">
         <motion.div variants={reveal} initial="hidden" whileInView="show" viewport={{ once: true }}>
           <p className="text-xs uppercase tracking-[.3em] text-cyan-300">About the service</p>

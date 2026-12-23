@@ -11,7 +11,7 @@ const viewports = [
   { width: 1024, height: 768 }, { width: 1440, height: 900 }, { width: 2560, height: 1440 },
 ]
 const menuPages = [
-  { label: 'Home', path: '/' }, { label: 'Solutions', path: '/solutions' }, { label: 'Projects', path: '/projects' },
+  { label: 'Home', path: '/' }, { label: 'Solutions', path: '/solutions' }, { label: 'Sectors', path: '/projects' },
   { label: 'Products', path: '/store' }, { label: 'About', path: '/about' },
 ]
 
