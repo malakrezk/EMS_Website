@@ -685,8 +685,9 @@
 .home-page-shell .home-film-intro-label::before { flex: none; width: 2rem; height: 1px; background: currentColor; opacity: .75; content: ""; }
 /* Each of the headline's two lines stays whole: the type is sized to the screen so they fit. */
 .home-page-shell .home-film-intro-heading { margin-top: clamp(1rem, 2.6vh, 1.5rem); font-size: clamp(1.75rem, min(2.95vw, 5.4vh), 3rem); white-space: nowrap; }
+/* The line on the section stands well clear of the headline, with room to breathe between them. */
 .home-page-shell .home-film-intro .home-film-text {
-  max-width: 27rem; margin-top: clamp(1.1rem, 2.8vh, 1.6rem); color: rgba(226, 236, 246, .8); font-size: clamp(1rem, 1.1vw, 1.0625rem); line-height: 1.7;
+  max-width: 27rem; margin-top: clamp(2rem, 5vh, 3rem); color: rgba(226, 236, 246, .8); font-size: clamp(1rem, 1.1vw, 1.0625rem); line-height: 1.7;
   text-wrap: pretty;
 }
 .home-page-shell .home-film-intro-hint {
@@ -797,7 +798,7 @@
   .home-page-shell .home-film-intro-frame { inset: 0; padding: 6rem 5vw calc(var(--index-foot) + 5rem); }
   .home-page-shell .home-film-intro { width: min(30rem, 100%); margin-block: auto 0; }
   .home-page-shell .home-film-intro-heading { margin-top: .85rem; font-size: clamp(1.6rem, 7vw, 2.4rem); }
-  .home-page-shell .home-film-intro .home-film-text { max-width: 26rem; margin-top: .85rem; font-size: .9375rem; line-height: 1.6; }
+  .home-page-shell .home-film-intro .home-film-text { max-width: 26rem; margin-top: 1.5rem; font-size: .9375rem; line-height: 1.6; }
   .home-page-shell .home-film-intro-hint { margin-top: 1.1rem; }
   .home-page-shell .home-film-stage.has-text[data-text="intro"] .home-film-cue { opacity: 0; visibility: hidden; transition: opacity .3s ease, visibility 0s linear .3s; }
   /* Shorter than a service's text, the introduction needs the navy only as high as itself: the tower above keeps its light. */
@@ -816,7 +817,7 @@
   .home-page-shell .home-film-intro-frame { inset: 0; padding: 4.5rem 5vw calc(var(--index-foot) + 4.5rem); }
   .home-page-shell .home-film-intro { width: min(24rem, 36vw); }
   .home-page-shell .home-film-intro-heading { margin-top: .55rem; font-size: clamp(1.3rem, 3.4vw, 1.8rem); }
-  .home-page-shell .home-film-intro .home-film-text { margin-top: .6rem; font-size: .85rem; line-height: 1.5; }
+  .home-page-shell .home-film-intro .home-film-text { margin-top: 1rem; font-size: .85rem; line-height: 1.5; }
   .home-page-shell .home-film-intro-hint { margin-top: .75rem; font-size: .8rem; }
 }
 
