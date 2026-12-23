@@ -29,7 +29,7 @@ export default function HeroIntro() {
       <p className="home-hero-technologies home-hero-support mt-20">BMS · SCADA · IoT · AI · Digital Twin · Robotics</p>
       <div className="home-hero-actions home-hero-support mt-12 flex flex-wrap gap-3">
         <Link to="/solutions" className="home-hero-action home-hero-primary gap-2">Explore Solutions <HiOutlineArrowRight aria-hidden="true" /></Link>
-        <Link to="/projects" className="home-hero-action home-hero-secondary">View Projects</Link>
+        <Link to="/projects" className="home-hero-action home-hero-secondary">View Sectors</Link>
       </div>
       <HeroPartners className="relative top-3 mt-10 md:top-5" />
     </>
