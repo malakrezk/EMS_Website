@@ -8,8 +8,11 @@ for (const width of [1440, 1366, 1024, 768, 390, 375]) {
     await page.goto('/')
     const section = page.getByRole('region', { name: 'Powered By', exact: true })
     await section.scrollIntoViewIfNeeded()
-    const cards = section.locator('.home-partner-logo-card')
+    // With reduced motion (the project's default here) the ring stands still as one card per partner; its repeats are not shown.
+    const cards = section.locator('.home-partner-logo-card:not([aria-hidden="true"])')
     await expect(cards).toHaveCount(2)
+    await expect(section.locator('.home-partner-logo-card[aria-hidden="true"]').first()).toBeHidden()
+    await expect(section.getByRole('button', { name: 'Pause partner logos' })).toBeHidden()
     for (const name of ['Siemens', 'Oracle']) {
       const logo = section.getByAltText(`${name} logo`)
       await expect(logo).toHaveAttribute('src', `/${name.toLowerCase()}.png`)
@@ -36,7 +39,7 @@ for (const width of [1440, 1366, 1024, 768, 390, 375]) {
     await expect(section.getByRole('heading', { name: 'Powered By' })).toBeVisible()
     await expect(section.locator('.home-partners-grid')).toHaveCount(0)
     await expect(page.locator('.home-page-shell > .projects-bg > .projects-bg-floor')).toBeHidden()
-    expect(await section.locator('.home-partners-cards').evaluate(element => parseFloat(getComputedStyle(element).marginTop))).toBe(40)
+    expect(await section.locator('.home-partners-gallery').evaluate(element => parseFloat(getComputedStyle(element).marginTop))).toBe(40)
     if (width >= 768) {
       const tops = await cards.evaluateAll(elements => elements.map(element => element.getBoundingClientRect().top))
       expect(new Set(tops).size).toBe(1)
@@ -47,15 +50,41 @@ for (const width of [1440, 1366, 1024, 768, 390, 375]) {
   })
 }
 
-test('home partner hover is restrained and respects reduced motion', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'no-preference' })
-  await page.goto('/')
-  const card = page.locator('#home-partners .home-partner-logo-card').first()
-  await card.scrollIntoViewIfNeeded()
-  await card.hover()
-  await expect(card).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, -4)')
-  await expect(card).toHaveCSS('border-top-color', 'rgba(56, 189, 248, 0.6)')
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  await expect(card).toHaveCSS('transform', 'none')
-  await expect(page.getByRole('heading', { name: 'Powered By', exact: true })).toBeVisible()
-})
+for (const width of [1440, 390]) {
+  test(`home partners turn on a ring that stops under the pointer and by its button at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await page.goto('/')
+    const section = page.getByRole('region', { name: 'Powered By', exact: true })
+    await section.scrollIntoViewIfNeeded()
+    const ring = section.locator('.home-partners-ring')
+    // Eight cards round the ring, the partners in turn; each partner is named once, its repeats hidden from assistive technology.
+    await expect(ring.locator('.home-partner-logo-card')).toHaveCount(8)
+    await expect(ring.locator('.home-partner-logo-card:not([aria-hidden="true"])')).toHaveCount(2)
+    for (const name of ['Siemens', 'Oracle']) await expect(section.getByAltText(`${name} logo`)).toHaveCount(1)
+    await expect(ring).toHaveCSS('animation-name', 'homePartnersTurn')
+    await expect(ring).toHaveCSS('animation-play-state', 'running')
+    const angle = () => ring.evaluate(element => getComputedStyle(element).transform)
+    const before = await angle()
+    await expect.poll(angle).not.toBe(before)
+    // Under the pointer it stops, and its button stops and starts it for the keyboard and touch.
+    await section.locator('.home-partners-stage').hover()
+    await expect(ring).toHaveCSS('animation-play-state', 'paused')
+    await page.mouse.move(0, 0)
+    await expect(ring).toHaveCSS('animation-play-state', 'running')
+    await section.getByRole('button', { name: 'Pause partner logos' }).click()
+    await page.mouse.move(0, 0)
+    await expect(ring).toHaveCSS('animation-play-state', 'paused')
+    await section.getByRole('button', { name: 'Play partner logos' }).click()
+    await page.mouse.move(0, 0)
+    await expect(ring).toHaveCSS('animation-play-state', 'running')
+    // The ring stays within the page.
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+    // With reduced motion it stands still, without the button.
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await expect(ring).toHaveCSS('animation-name', 'none')
+    await expect(ring).toHaveCSS('transform', 'none')
+    await expect(section.getByRole('button', { name: /partner logos/ })).toBeHidden()
+    await expect(page.getByRole('heading', { name: 'Powered By', exact: true })).toBeVisible()
+  })
+}

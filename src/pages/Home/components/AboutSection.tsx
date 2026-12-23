@@ -6,7 +6,8 @@ import Container from '../../../components/layout/Container'
 import { images } from '../../../constants/images'
 import { useNearView } from '../../../hooks/useNearView'
 import '../Home.css'
-import { aboutMilestones, ease, featuredPartners } from '../Home.data'
+import { aboutMilestones, ease } from '../Home.data'
+import PartnersGallery from './PartnersGallery'
 
 const lastMilestone = aboutMilestones.length - 1
 
@@ -129,16 +130,7 @@ export default function AboutSection() {
             <span aria-hidden="true" className="mx-auto mt-5 block h-0.5 w-12 rounded-full bg-paint-cyan/60" />
           </div>
 
-          <div className="home-partners-cards">
-            {featuredPartners.map(partner => (
-              <div
-                key={partner.id}
-                className="home-partner-logo-card"
-              >
-                <img src={partner.logo} alt={`${partner.name} logo`} loading="lazy" decoding="async" className={`home-partner-logo home-partner-logo-${partner.id}`} />
-              </div>
-            ))}
-          </div>
+          <PartnersGallery />
         </section>
       </Container>
     </section>
