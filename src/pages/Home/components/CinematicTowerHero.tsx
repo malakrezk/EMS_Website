@@ -1,7 +1,7 @@
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { HiOutlineArrowRight, HiOutlineCursorArrowRays } from 'react-icons/hi2'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { HiOutlineArrowRight } from 'react-icons/hi2'
 import { Link } from 'react-router-dom'
 import { towerChapters, towerIntro, towerMaster, type TowerChapter, type TowerChapterCopy } from '../Home.data'
 import { filmPosterUrl, filmStillUrl, filmSurroundUrl, LAST_CHAPTER, pickFilmQuality, TowerFilm, towerFilm, type FilmMove } from './towerFilm'
@@ -74,16 +74,13 @@ function ServiceText({ chapter, copy, number }: { chapter: TowerChapter; copy: T
   )
 }
 
-/** The opening view's introduction: a label, the heading, a line on the section and how to go through it, one block to a line as it comes in. */
+/** The opening view's introduction: the section's title, a subtitle under it and a line on the section, one block to a line as it comes in. */
 function TowerIntro() {
   return (
     <>
-      <p className="home-film-label">{towerIntro.label}</p>
-      <h2 className="home-film-heading home-film-intro-heading">
-        {towerIntro.title.map((line, index) => <Fragment key={line}>{index > 0 && ' '}<span>{line}</span></Fragment>)}
-      </h2>
+      <h2 className="home-film-intro-title">{towerIntro.title}</h2>
+      <p className="home-film-heading home-film-intro-subtitle">{towerIntro.subtitle}</p>
       <p className="home-film-text">{towerIntro.text}</p>
-      <p className="home-film-intro-hint"><HiOutlineCursorArrowRays aria-hidden="true" />{towerIntro.hint}</p>
     </>
   )
 }
