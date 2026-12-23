@@ -66,6 +66,11 @@ const SPEED_MARGIN = .8
 const HASTEN_AFTER = 1.5
 /** The cross-fade between two stills, for a jump across several chapters, in seconds. */
 const CUT_SECONDS = .7
+/**
+ * BMS, the first service. Its flight from the opening view stops on the cutaway of the whole building for two seconds before the camera
+ * climbs to the rooftop plant, so its button always goes that way: from the opening view, or back there first from anywhere else.
+ */
+const BMS = 1
 /** How long a video takes to give way to the sharper still of its last frame, in ms. */
 const SETTLE_FADE = 260
 /** How much faster the opening plays when a gesture asks to move on while it is still flying in. */
@@ -268,7 +273,11 @@ export class TowerFilm {
     void this.fly(to)
   }
 
-  /** Straight to a chapter, from the chapter list: the camera flies there from a neighbour; further, the stills cross-fade. */
+  /**
+   * Straight to a chapter, from the chapter list: the camera flies there from a neighbour; further, the stills cross-fade. BMS is reached
+   * by its own flight from the opening view, waited for as a gesture's is: from anywhere else the stills cross-fade back to the opening
+   * view first, and the flight follows.
+   */
   goTo(chapter: number) {
     if (this.disposed || chapter < 0 || chapter > LAST_CHAPTER) return
     if (this.move || this.state !== 'settled') {
@@ -277,8 +286,21 @@ export class TowerFilm {
       return
     }
     if (chapter === this.chapter) return
+    if (chapter === BMS) {
+      if (this.chapter === 0) void this.fly(BMS)
+      else {
+        this.queued = { chapter: BMS }
+        void this.cut(0, CUT_SECONDS)
+      }
+      return
+    }
     if (Math.abs(chapter - this.chapter) === 1) void this.fly(chapter, 300)
     else void this.cut(chapter, CUT_SECONDS)
+  }
+
+  /** The chapter picked from the list that the film goes on to as soon as it lands, if any. */
+  get next() {
+    return this.queued?.chapter ?? null
   }
 
   dispose() {
@@ -481,8 +503,9 @@ export class TowerFilm {
     const still = await this.stillFor(to) ?? await this.stillFor(to)
     if (this.disposed || this.move !== move) return
     if (!still) {
-      // The still could not be had (offline): stay where the film is.
+      // The still could not be had (offline): stay where the film is, and give up the chapter picked meanwhile, which would only try again.
       this.move = null
+      this.queued = null
       this.settle(from)
       return
     }

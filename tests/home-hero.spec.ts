@@ -55,9 +55,18 @@ const filmChecks = (page: Page) => {
     /** The camera has come to rest on a chapter. */
     settledOn: (chapter: number) => expect.poll(state, { timeout: 25000 }).toBe(`settled:${chapter}`),
     /** A service's view: its button lit on the index and its text up beside it, the only text up, whole on screen and clear of the
-     * index. The opening and closing views stand with no text over them. */
+     * index. The opening view has the section's introduction instead, and the closing view no text at all. */
     shows: async (chapter: number) => {
       const service = chapter >= 1 && chapter <= SERVICES
+      const intro = hero.locator('.home-film-intro')
+      if (chapter === 0) {
+        await expect(intro).toHaveClass(/is-shown/)
+        await expect(intro).toHaveJSProperty('inert', false)
+        await expect(intro.getByRole('heading', { level: 2, name: 'Explore Our Intelligent Solutions.' })).toBeVisible()
+      } else {
+        await expect(intro).not.toHaveClass(/is-shown/)
+        await expect(intro).toHaveJSProperty('inert', true)
+      }
       const panel = hero.locator('.home-film-panel.is-shown')
       await expect(index.locator('[aria-current="step"]')).toHaveCount(service ? 1 : 0)
       await expect(panel).toHaveCount(service ? 1 : 0)
@@ -81,6 +90,29 @@ const filmChecks = (page: Page) => {
   }
 }
 
+/** The link the navigation marks as where the visitor is: the one with the line under it. */
+const navMarked = (page: Page) => page.locator('header.fixed nav a:has(span.bg-cyan-300)')
+
+interface Departure { introGone?: number; setOff?: number }
+/** From now on, notes when the film's introduction starts to go and when the camera next sets off (performance.now, in ms). */
+const watchDeparture = (page: Page) => page.evaluate(() => {
+  const stage = document.querySelector('#home-hero .home-film-stage') as HTMLElement
+  const intro = document.querySelector('#home-hero .home-film-intro') as HTMLElement
+  const times: { introGone?: number; setOff?: number } = {}
+  new MutationObserver(() => {
+    if (times.introGone === undefined && !intro.classList.contains('is-shown')) times.introGone = performance.now()
+    if (times.setOff === undefined && stage.dataset.state === 'transitioning') times.setOff = performance.now()
+  }).observe(stage, { attributes: true, subtree: true, attributeFilter: ['class', 'data-state'] })
+  Object.assign(window, { departure: times })
+})
+/** How long the camera waited for the introduction, in ms, once it has set off. */
+const introLead = async (page: Page) => {
+  const read = () => page.evaluate(() => (window as unknown as { departure: Departure }).departure)
+  await expect.poll(async () => (await read()).setOff ?? 0, { timeout: 10000 }).toBeGreaterThan(0)
+  const { introGone, setOff } = await read()
+  return (setOff ?? 0) - (introGone ?? Infinity)
+}
+
 /** A trackpad swipe: a short rise and a long dwindling glide, one gesture. */
 const trackpadSwipe = async (page: Page, direction: 1 | -1) => {
   const deltas = [3, 9, 24, 46, 58, 52, 44, 36, 29, 23, 18, 14, 11, 9, 7, 5, 4, 3, 3, 2, 2, 1, 1, 1]
@@ -99,16 +131,28 @@ test('Home hero flies in to the tower by itself, then waits for the visitor', as
   await expect(hero.locator('.home-film-poster')).toHaveAttribute('src', /\/animations\/tower-film\/opening-poster-hd\.webp\?v=/)
   const blocks = await page.locator('.home-page-shell > section').evaluateAll(sections => sections.slice(0, 2).map(section => section.id))
   expect(blocks).toEqual(['home-opening', 'home-hero'])
-  // While the visitor is on the first section the flight waits.
+  // While the visitor is on the first section the flight waits, and the navigation marks Home.
   await page.waitForTimeout(2500)
   await expect(stage).not.toHaveAttribute('data-state')
+  await expect(navMarked(page)).toHaveText('Home')
   await toTower(page)
   await settledOn(0)
   await shows(0)
-  // No service's text and no hero text stands over the tower: the page's own hero text is in the section above.
+  // No service's text and no hero text stands over the tower: the page's own hero text is in the section above. The section's
+  // introduction stands at the left of the tower, in the sky above the skyline, and the navigation marks Solutions while it is here.
   await expect(hero.locator('.home-film-panel.is-shown')).toHaveCount(0)
   await expect(hero.getByRole('heading', { level: 1 })).toHaveCount(0)
   await expect(hero.getByRole('link', { name: /Explore Solutions|View Projects/ })).toHaveCount(0)
+  const intro = hero.locator('.home-film-intro')
+  await expect(intro.locator('.home-film-label')).toHaveText('Our Solutions')
+  await expect(intro.locator('.home-film-label')).toHaveCSS('text-transform', 'uppercase')
+  await expect(intro.getByText('Discover how our technologies bring buildings and infrastructure to life.')).toBeVisible()
+  await expect(intro.getByText('Select a solution below to explore.')).toBeVisible()
+  await expect(intro.locator('.home-film-intro-hint svg')).toHaveAttribute('aria-hidden', 'true')
+  await expect.poll(() => intro.evaluate(element => [...element.children].map(line => getComputedStyle(line).opacity).join())).toBe('1,1,1,1')
+  const introBox = await intro.boundingBox()
+  expect(introBox && introBox.x + introBox.width <= 1440 * .36 && introBox.y >= 82 && introBox.y + introBox.height <= 900 / 2).toBe(true)
+  await expect(navMarked(page)).toHaveText('Solutions')
   // The services' buttons are up once the camera has landed, in one row along the foot of the film; the navigation stays clear over it.
   await expect(index).toBeVisible()
   await expect(index.getByRole('button')).toHaveCount(SERVICES)
@@ -126,6 +170,84 @@ test('Home hero flies in to the tower by itself, then waits for the visitor', as
   await page.waitForTimeout(2500)
   await settledOn(0)
   expect(await pastTower(page)).toBe(0)
+})
+
+test('Home hero introduction goes before the camera sets off for a service, and comes back with the opening view', async ({ page }) => {
+  test.setTimeout(120000)
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/')
+  await toTower(page)
+  const { index, settledOn, shows } = filmChecks(page)
+  const intro = page.locator('#home-hero .home-film-intro')
+  await settledOn(0)
+  await shows(0)
+  // Chosen: the button lights at once and the introduction fades, and only then does the camera set off.
+  await watchDeparture(page)
+  await index.getByRole('button', { name: 'BMS' }).click()
+  await expect(index.locator('button.is-current')).toHaveText('BMS')
+  await expect(intro).toHaveJSProperty('inert', true)
+  expect(await introLead(page)).toBeGreaterThan(300)
+  expect(await intro.evaluate(element => Math.max(...[...element.children].map(line => Number(getComputedStyle(line).opacity))))).toBeLessThan(.35)
+  await settledOn(1)
+  await shows(1)
+  await expect(navMarked(page)).toHaveText('Solutions')
+  // Back to the opening view, the introduction comes back with it.
+  await page.waitForTimeout(600)
+  await page.keyboard.press('ArrowUp')
+  await settledOn(0)
+  await shows(0)
+  // A gesture on from the opening view sends the introduction away first too.
+  await page.waitForTimeout(600)
+  await watchDeparture(page)
+  await page.keyboard.press('ArrowDown')
+  expect(await introLead(page)).toBeGreaterThan(300)
+  await settledOn(1)
+  // Up and out of the film to the opening film: the navigation marks Home again.
+  await page.waitForTimeout(600)
+  await page.keyboard.press('ArrowUp')
+  await settledOn(0)
+  await page.waitForTimeout(600)
+  await page.keyboard.press('ArrowUp')
+  await expect.poll(() => page.evaluate(() => Math.round(scrollY)), { timeout: 5000 }).toBe(0)
+  await expect(navMarked(page)).toHaveText('Home')
+})
+
+test('Home hero BMS button always takes the flight from the opening view, by the cutaway, to the roof', async ({ page }) => {
+  test.setTimeout(120000)
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/')
+  await toTower(page)
+  const { index, settledOn, shows } = filmChecks(page)
+  await settledOn(0)
+  await index.getByRole('button', { name: /^AI/ }).click()
+  await settledOn(5)
+  // From AI, far off: back to the opening view (a cross-fade), then the BMS flight from there, played as a video; its button lit
+  // throughout and the introduction not brought in on the way.
+  await page.evaluate(() => {
+    const stage = document.querySelector('#home-hero .home-film-stage') as HTMLElement
+    const intro = document.querySelector('#home-hero .home-film-intro') as HTMLElement
+    const bms = document.querySelector('#home-hero .home-film-index button') as HTMLElement
+    const log = { states: [] as string[], flewFromOpening: false, introSeen: false, unlit: false }
+    new MutationObserver(() => {
+      const state = `${stage.dataset.state}:${stage.dataset.chapter}`
+      if (log.states[log.states.length - 1] !== state) log.states.push(state)
+      if (state === 'transitioning:0' && stage.querySelector('video.is-on')) log.flewFromOpening = true
+      if (intro.classList.contains('is-shown')) log.introSeen = true
+      if (!bms.classList.contains('is-current')) log.unlit = true
+    }).observe(stage, { attributes: true, subtree: true, attributeFilter: ['class', 'data-state'] })
+    Object.assign(window, { bmsLog: log })
+  })
+  await index.getByRole('button', { name: /^BMS/ }).click()
+  await settledOn(1)
+  await shows(1)
+  const log = await page.evaluate(() => (window as unknown as { bmsLog: { states: string[]; flewFromOpening: boolean; introSeen: boolean; unlit: boolean } }).bmsLog)
+  // (The button lights on the click itself, before the camera leaves AI.)
+  expect(log.states.filter(state => state !== 'settled:5')).toEqual(['transitioning:5', 'settled:0', 'transitioning:0', 'settled:1'])
+  expect(log.flewFromOpening).toBe(true)
+  expect(log.introSeen).toBe(false)
+  expect(log.unlit).toBe(false)
 })
 
 test('service buttons open on one click starting with SCADA', async ({ page }) => {
