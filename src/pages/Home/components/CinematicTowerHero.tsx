@@ -74,7 +74,7 @@ function ServiceText({ chapter, copy }: { chapter: TowerChapter; copy: TowerChap
 
 /**
  * The opening view's introduction: a small label, the headline in the serif of the services' headings, a line on the section, the sectors
- * it serves (each a way to its industry page) and how to go through it, one block to a line as it comes in.
+ * it serves (one under another, each after its icon, as words only) and how to go through it, one block to a line as it comes in.
  */
 function TowerIntro() {
   return (
@@ -83,7 +83,7 @@ function TowerIntro() {
       <h2 className="home-film-heading home-film-intro-heading">{towerIntro.title}{' '}<span className="home-film-heading-accent">{towerIntro.accent}</span></h2>
       <p className="home-film-text">{towerIntro.text}</p>
       <ul className="home-film-intro-sectors" aria-label={towerIntro.sectorsLabel}>
-        {towerIntro.sectors.map(sector => <li key={sector.id}><Link to={sector.to}>{sector.name}</Link></li>)}
+        {towerIntro.sectors.map(({ id, name, icon: Icon }) => <li key={id}><Icon aria-hidden="true" />{name}</li>)}
       </ul>
       <p className="home-film-intro-hint"><HiOutlineCursorArrowRays aria-hidden="true" />{towerIntro.hint}</p>
     </>

@@ -171,12 +171,17 @@ test('Home hero flies in to the tower by itself, then waits for the visitor', as
   await expect(text).toBeVisible()
   await expect(intro.getByText('Select a solution below to explore.')).toBeVisible()
   await expect(intro.locator('.home-film-intro-hint svg')).toHaveAttribute('aria-hidden', 'true')
-  // Under the line, the sectors the section serves, each a way to its industry page.
-  const sectorLinks = intro.getByRole('list', { name: 'Sectors' }).getByRole('link')
-  await expect(sectorLinks).toHaveText(['Towers', 'Compounds', 'Hospitals', 'Factories', 'Water', 'Data Center'])
-  expect(await sectorLinks.evaluateAll(links => links.map(link => link.getAttribute('href')))).toEqual([
-    '/industries/commercial-buildings', '/industries/residential', '/industries/hospitals', '/industries/industrial', '/industries/water-systems', '/industries/data-centers',
-  ])
+  // Under the line, the sectors the section serves, one under another, each after its icon: words only, none of them a link.
+  const sectors = intro.getByRole('list', { name: 'Sectors' })
+  await expect(sectors.getByRole('listitem')).toHaveText(['Towers', 'Compounds', 'Hospitals', 'Factories', 'Water', 'Data Center'])
+  await expect(sectors.getByRole('link')).toHaveCount(0)
+  await expect(sectors.locator('li > svg[aria-hidden="true"]')).toHaveCount(6)
+  const sectorBoxes = await sectors.getByRole('listitem').evaluateAll(items => items.map(item => item.getBoundingClientRect()).map(({ left, top, bottom }) => ({ left, top, bottom })))
+  for (const [at, box] of sectorBoxes.entries()) {
+    if (!at) continue
+    expect(Math.abs(box.left - sectorBoxes[0].left)).toBeLessThan(1)
+    expect(box.top).toBeGreaterThanOrEqual(sectorBoxes[at - 1].bottom)
+  }
   const sizes = await Promise.all([label, headline, text].map(line => line.evaluate(element => parseFloat(getComputedStyle(element).fontSize))))
   expect(sizes[0]).toBeLessThanOrEqual(14)
   expect(sizes[1]).toBeGreaterThanOrEqual(42)
