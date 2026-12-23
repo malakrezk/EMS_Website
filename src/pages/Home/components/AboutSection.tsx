@@ -124,7 +124,7 @@ export default function AboutSection() {
         <section id="home-partners" aria-labelledby="home-partners-title">
           <div className="text-center">
             <h2 id="home-partners-title" className="home-partners-heading font-mono font-semibold uppercase text-paint-cyan">
-              Our Partners
+              Powered By
             </h2>
             <span aria-hidden="true" className="mx-auto mt-5 block h-0.5 w-12 rounded-full bg-paint-cyan/60" />
           </div>
