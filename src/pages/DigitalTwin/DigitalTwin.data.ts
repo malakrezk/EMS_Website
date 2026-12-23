@@ -1,15 +1,26 @@
 import { images } from '../../constants/images'
+import type { ServiceHeroText } from '../../types/content.types'
 
 /** Which systems a chapter of the story switches on in the 3D twin. */
 export type TwinLayer = 'intro' | 'copy' | 'bms' | 'scada' | 'iot' | 'ai' | 'monitor' | 'predict' | 'ems'
 
-export interface TwinChapter {
-  id: TwinLayer
+/** The opening chapter: the page's opening words, set over the twin the way every service page opens (ServiceHeroCopy). */
+interface TwinOpening {
+  id: 'intro'
+  hero: ServiceHeroText
+  rail?: undefined
+}
+
+/** A stop of the camera, with its heading and text. */
+interface TwinStop {
+  id: Exclude<TwinLayer, 'intro'>
   /** Short name for the chapter rail; chapters without one are not listed there. */
   rail?: string
   title: string
   text: string
 }
+
+export type TwinChapter = TwinOpening | TwinStop
 
 /**
  * The scroll story, in order. Each chapter is one stop of the camera around the twin; the model changes between stops.
@@ -18,8 +29,16 @@ export interface TwinChapter {
 export const twinChapters: TwinChapter[] = [
   {
     id: 'intro',
-    title: 'Digital Twin',
-    text: 'A navigable 3D environment connected to real equipment and live operations, engineered by EMS.',
+    // In the layout of the Digital Twin text in the Home page's tower film.
+    hero: {
+      label: 'Digital Twin',
+      title: 'One Unified',
+      accent: 'Digital Ecosystem.',
+      points: [
+        'Live 3D view of every asset', 'Real-time performance monitoring', 'Operational simulation', 'Remote system insight',
+        'Maintenance & energy planning',
+      ],
+    },
   },
   {
     id: 'copy',

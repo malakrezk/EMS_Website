@@ -4,20 +4,24 @@ import {
   HiOutlineCubeTransparent, HiOutlineSparkles, HiOutlineWrenchScrewdriver,
 } from 'react-icons/hi2'
 import { images } from '../../constants/images'
+import type { ServiceHeroContent } from '../../types/content.types'
+import { filmStill } from '../../utils/filmStill'
 
-export const hero = {
-  title: 'IoT Solutions for Smart Buildings and Infrastructure',
-  subtitle: 'Connecting Assets, Systems and Operational Data',
-  lead: 'Engineering Management Systems (EMS) develops integrated technology solutions that connect physical assets, sensors, control systems and operational platforms through the Internet of Things (IoT).',
+/** The page's opening, in the layout of the IoT text in the Home page's tower film, over the same scene: the tower's connected apartment. */
+export const iotHero: ServiceHeroContent = {
+  label: 'Internet of Things',
+  title: 'Every Device.',
+  accent: 'Connected.',
+  points: [
+    'Connected assets & sensors', 'Device management & data collection', 'Remote status monitoring & alerts', 'Live dashboards & trends',
+    'Integration with BMS & SCADA',
+  ],
+  crumb: 'IoT',
+  image: filmStill(
+    [images.serviceHeroIotSd, images.serviceHeroIotHd, images.serviceHeroIotQhd],
+    'A cutaway of an apartment high in a smart tower at dusk, its sensors, panels and devices linked by glowing lines', '57% 50%',
+  ),
 }
-
-/** Points on the hero photograph, in percent of the image, that the connection lines start from. */
-export const heroNodes = [
-  { id: 'assets', label: 'Physical assets', x: 48.7, y: 50.5 },
-  { id: 'sensors', label: 'Sensors', x: 62.5, y: 59.8 },
-  { id: 'control', label: 'Control systems', x: 75.3, y: 37.3 },
-]
-export const heroPlatform = { label: 'Operational platforms', x: 80, y: 24 }
 
 export const intro = {
   statement: 'Our approach helps organizations improve visibility across buildings, infrastructure and industrial operations by making relevant operational data more accessible, structured and useful for decision-making.',

@@ -1,0 +1,125 @@
+/* ---------- A service page's opening (ServiceHero) ----------
+   The service's scene across the screen and, over its left, the words laid out like a service's text in the Home page's tower film: a
+   blue line and the service's name in blue capitals, the title in the serif with its second line in blue, what the service covers
+   after small blue checks, and an underlined way on into the page. Straight on the picture, over a navy pool at the left, with no panel.
+   ServiceHeroCopy is also set over the Digital Twin's 3D model, so the words keep to their own classes. */
+.service-hero {
+  --service-hero-ground: var(--paint-neutral-08);
+  position: relative; isolation: isolate; display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; overflow: hidden;
+  background: var(--paint-navy); color: #fff;
+}
+.service-hero-image { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+/* Navy under the navigation, at the left behind the words, and at the foot, where the scene gives way to the page. */
+.service-hero-shade {
+  position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--paint-navy) 62%, transparent) 0%, transparent 9rem),
+    linear-gradient(0deg, var(--service-hero-ground) 0%, transparent 24%),
+    linear-gradient(90deg, color-mix(in srgb, var(--paint-navy) 90%, transparent) 0%, color-mix(in srgb, var(--paint-navy) 72%, transparent) 32%, color-mix(in srgb, var(--paint-navy) 26%, transparent) 56%, transparent 76%);
+}
+/* A picture placed at the right (place: 'right') starts 30% in on wide screens, its left edge fading into the navy behind the words. */
+@media (min-aspect-ratio: 19/20) {
+  .service-hero.is-picture-right .service-hero-image {
+    left: 30%; width: 70%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 28%); mask-image: linear-gradient(90deg, transparent, #000 28%);
+  }
+}
+.service-hero-layout { display: flex; flex: 1; flex-direction: column; width: 100%; padding-block: 6.25rem clamp(3rem, 9vh, 5.5rem); }
+
+.service-hero-breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem .7rem; color: rgba(222, 234, 246, .72); font-size: .75rem; text-shadow: 0 1px 3px rgba(1, 11, 31, .8); }
+.service-hero-breadcrumb a { display: inline-flex; align-items: center; min-height: 44px; transition: color .25s ease; }
+.service-hero-breadcrumb a:hover { color: var(--paint-cyan); }
+.service-hero-breadcrumb a:focus-visible { outline: 2px solid var(--paint-cyan); outline-offset: 2px; border-radius: 2px; }
+.service-hero-breadcrumb svg { width: .65rem; height: .65rem; opacity: .7; }
+.service-hero-breadcrumb [aria-current] { color: #fff; }
+
+.service-hero-copy { width: min(36rem, 100%); }
+/* In the hero the words stand in the middle of the space under the breadcrumb (over the twin, its panel places them). */
+.service-hero .service-hero-copy { margin-block: auto; padding-top: 2rem; }
+/* The service's full name after a short blue line. */
+.service-hero-label {
+  display: flex; align-items: center; gap: .9rem; color: var(--paint-cyan); font-family: "Space Grotesk", sans-serif; font-size: clamp(.72rem, .82vw, .82rem);
+  font-weight: 600; line-height: 1.4; letter-spacing: .24em; text-transform: uppercase; text-shadow: 0 1px 2px rgba(1, 11, 31, .55);
+}
+.service-hero-label::before {
+  flex: none; width: 2.75rem; height: 2px; border-radius: 1px; background: currentColor; box-shadow: 0 0 .75rem color-mix(in srgb, var(--paint-cyan) 55%, transparent);
+  transform-origin: left; content: "";
+}
+/* The title as an editorial cover, as the tower film's headings: one serif at a light weight for both lines, the first in white and the
+   second in blue beneath it. */
+.service-hero-title {
+  margin-top: 1.4rem; font-family: "Playfair Display", Georgia, serif; font-size: clamp(2.3rem, 3.4vw, 3.4rem); font-weight: 400; line-height: 1.08;
+  letter-spacing: -.02em; text-shadow: 0 1px 2px rgba(1, 11, 31, .45);
+}
+.service-hero-title > span { display: block; color: var(--paint-accent); }
+/* What the service covers: one point to a line, each after a small blue check. */
+.service-hero-points { display: grid; gap: clamp(.8rem, 2.1vh, 1.15rem); margin-top: clamp(1.6rem, 4.5vh, 2.6rem); }
+.service-hero-points li {
+  display: flex; align-items: flex-start; gap: .85rem; color: rgba(222, 234, 246, .92); font-size: clamp(.95rem, .9rem + .2vw, 1.06rem); line-height: 1.45;
+  text-shadow: 0 1px 2px rgba(1, 11, 31, .7);
+}
+.service-hero-points svg { flex: none; width: 1.05rem; height: 1.05rem; margin-top: .15rem; color: var(--paint-cyan); filter: drop-shadow(0 1px 2px rgba(1, 11, 31, .6)); }
+/* The way on: a quiet underlined line in capitals, not a button, so the picture stays the subject. */
+.service-hero-explore {
+  position: relative; display: inline-flex; align-items: center; gap: .75rem; min-height: 44px; margin-top: clamp(1.6rem, 4.5vh, 2.6rem); padding-top: .35rem;
+  border-bottom: 1px solid rgba(125, 211, 252, .55); color: #fff; font-family: "Space Grotesk", sans-serif; font-size: .78rem; font-weight: 600; letter-spacing: .2em;
+  text-transform: uppercase; text-shadow: 0 1px 2px rgba(1, 11, 31, .6); transition: color .3s ease;
+}
+.service-hero-explore::after {
+  position: absolute; right: 0; bottom: -1px; left: 0; height: 1px; background: var(--paint-cyan); transform: scaleX(0); transform-origin: 0 50%;
+  transition: transform .5s cubic-bezier(.22, 1, .36, 1); content: "";
+}
+.service-hero-explore > svg { width: 1rem; height: 1rem; transition: transform .4s cubic-bezier(.22, 1, .36, 1); }
+.service-hero-explore:hover, .service-hero-explore:focus-visible { color: var(--paint-cyan); }
+.service-hero-explore:hover::after, .service-hero-explore:focus-visible::after { transform: none; }
+.service-hero-explore:hover > svg { transform: translate3d(4px, 0, 0); }
+.service-hero-explore:active { opacity: .8; }
+.service-hero-explore:focus-visible { outline: 2px solid var(--paint-cyan); outline-offset: 4px; border-radius: 2px; }
+
+/* Coming in: the scene settles, the line draws out, then the words rise one line after another; a fade and a short rise, so the type
+   stays crisp. */
+@media (prefers-reduced-motion: no-preference) {
+  .service-hero-image { animation: service-hero-settle 2.4s cubic-bezier(.22, 1, .36, 1) both; }
+  .service-hero-copy > *, .service-hero-points li { animation: service-hero-rise .8s cubic-bezier(.22, 1, .36, 1) both; }
+  .service-hero-points { animation: none; }
+  .service-hero-label { animation-delay: .1s; }
+  .service-hero-label::before { animation: service-hero-draw .9s cubic-bezier(.22, 1, .36, 1) .15s both; }
+  .service-hero-title { animation-delay: .22s; }
+  .service-hero-points li:nth-child(1) { animation-delay: .38s; }
+  .service-hero-points li:nth-child(2) { animation-delay: .45s; }
+  .service-hero-points li:nth-child(3) { animation-delay: .52s; }
+  .service-hero-points li:nth-child(4) { animation-delay: .59s; }
+  .service-hero-points li:nth-child(5) { animation-delay: .66s; }
+  .service-hero-points li:nth-child(n + 6) { animation-delay: .73s; }
+  .service-hero-explore { animation-delay: .82s; }
+}
+@keyframes service-hero-settle { from { transform: scale(1.06); } }
+@keyframes service-hero-rise { from { opacity: 0; transform: translate3d(0, 14px, 0); } }
+@keyframes service-hero-draw { from { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .service-hero-breadcrumb a, .service-hero-explore, .service-hero-explore::after, .service-hero-explore > svg { transition: none; }
+}
+
+/* Portrait screens (phones, tablets upright): the scene fills the screen and the words stand at its foot, on a navy that rises from the
+   bottom, as in the tower film. */
+@media (max-aspect-ratio: 19/20) {
+  .service-hero-shade {
+    background:
+      linear-gradient(180deg, color-mix(in srgb, var(--paint-navy) 62%, transparent) 0%, transparent 8rem),
+      linear-gradient(0deg, var(--service-hero-ground) 0%, color-mix(in srgb, var(--paint-navy) 90%, transparent) 30%, color-mix(in srgb, var(--paint-navy) 55%, transparent) 50%, transparent 68%);
+  }
+  .service-hero-layout { padding-block: 5.75rem 3rem; }
+  .service-hero .service-hero-copy { margin-bottom: 0; padding-top: 4rem; }
+  .service-hero-title { margin-top: 1rem; font-size: clamp(2rem, 7.6vw, 3rem); }
+  .service-hero-points { gap: .6rem; margin-top: 1.25rem; }
+  .service-hero-points li { gap: .7rem; font-size: .9375rem; line-height: 1.4; }
+  .service-hero-explore { margin-top: 1.1rem; }
+}
+/* Short landscape screens, such as a phone on its side: a compact column, the points closer together. */
+@media (max-height: 520px) and (min-aspect-ratio: 19/20) {
+  .service-hero-layout { padding-block: 4.75rem 2rem; }
+  .service-hero .service-hero-copy { padding-top: .75rem; }
+  .service-hero-title { margin-top: .75rem; font-size: clamp(1.6rem, 4vw, 2.2rem); }
+  .service-hero-points { gap: .35rem; margin-top: 1rem; }
+  .service-hero-points li { font-size: .875rem; }
+  .service-hero-explore { margin-top: .75rem; }
+}

@@ -1,4 +1,6 @@
 import { images } from '../../constants/images'
+import type { ServiceHeroContent } from '../../types/content.types'
+import { filmStill } from '../../utils/filmStill'
 import type { IconType } from 'react-icons'
 import {
   HiOutlineCheckBadge, HiOutlineClock,
@@ -42,7 +44,52 @@ export const overviewOverrides: Partial<Record<string, { image: string; alt: str
   'robotics-iot': { image: images.serviceRoboticsCommandHub, alt: 'EMS AI robotics assistant surrounded by dashboards, a live factory feed and robotic arm schematics', position: 'center 22%' },
 }
 
-/** Per-service hero adjustments; other services use their shared title and image. `centered` sets the text in the middle, for artwork whose subject is centred. */
-export const heroOverrides: Partial<Record<string, { title?: string; image?: string; compactTitle?: boolean; fullImage?: boolean; refined?: boolean; centered?: boolean }>> = {
-  'robotics-iot': { title: 'Robotics', image: images.serviceRoboticsHero, compactTitle: true, fullImage: true, refined: true, centered: true },
+/**
+ * Each service's opening, in the layout of its text in the Home page's tower film and, where the film has the service, over the same scene.
+ * Services with a page of their own (BMS, IoT, Digital Twin) open there.
+ */
+export const serviceHeroes: Partial<Record<string, ServiceHeroContent>> = {
+  scada: {
+    label: 'Supervisory Control & Data Acquisition',
+    title: 'Critical Infrastructure.',
+    accent: 'Connected.',
+    points: [
+      'Real-time supervisory control & alarms', 'Pumping stations & wastewater networks', 'PLC controllers & industrial networks',
+      'Electricity rooms & irrigation control', 'Centralized multi-station operations',
+    ],
+    crumb: 'SCADA',
+    image: filmStill(
+      [images.serviceHeroScadaSd, images.serviceHeroScadaHd, images.serviceHeroScadaQhd],
+      'A pump room with blue water and red fire pumps, their control panels linked by glowing lines', '61% 50%',
+    ),
+  },
+  'artificial-intelligence': {
+    label: 'Artificial Intelligence',
+    title: 'Predictive Intelligence.',
+    accent: 'Before It Happens.',
+    points: [
+      'Predictive maintenance & fault detection', 'Energy consumption analysis', 'Operational anomaly detection', 'Cost & performance optimization',
+      'Analytics across BMS & SCADA data',
+    ],
+    crumb: 'AI',
+    image: filmStill(
+      [images.serviceHeroAiSd, images.serviceHeroAiHd, images.serviceHeroAiQhd],
+      'An AI control room: a wall of screens with a 3D model of the tower, thermal views and live readings over an operator desk', '56% 50%',
+    ),
+  },
+  // The film has no robotics scene: the page keeps its own picture, the assistant at the centre of its panels.
+  'robotics-iot': {
+    label: 'Robotics & IoT',
+    title: 'Intelligent Robotics.',
+    accent: 'Automated Operations.',
+    points: [
+      'Interactive virtual assistant', 'Voice & text interaction', 'Automated cleaning & building inspection', 'Internal transport of items',
+      'Integration with BMS, SCADA & IoT',
+    ],
+    crumb: 'Robotics',
+    image: {
+      src: images.serviceRoboticsHero, width: 1916, height: 821, focus: '50% 40%', place: 'right',
+      alt: 'The EMS AI assistant, a robot at the centre of holographic panels for dashboards, live feeds, detections and incidents',
+    },
+  },
 }

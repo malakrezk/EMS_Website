@@ -38,7 +38,7 @@ export default function Navbar() {
   const { breakpoints } = useAppTheme()
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
-  const [overBmsHero, setOverBmsHero] = useState(false)
+  const [overServiceHero, setOverServiceHero] = useState(false)
   const [overHomeHero, setOverHomeHero] = useState(false)
   const [overHomeSolutions, setOverHomeSolutions] = useState(false)
   const location = useLocation()
@@ -74,10 +74,12 @@ export default function Navbar() {
   useEffect(() => {
     const onScroll = () => {
       setScrolled(window.scrollY > 24)
-      const isBms = location.pathname === '/services/building-management'
-      const hero = isBms ? document.querySelector('.bms-hero') : null
-      setOverBmsHero(isBms && (!hero || hero.getBoundingClientRect().bottom > 82))
-      // Over the Home hero's film (pinned for the whole film while scrolling) the bar stays clear, as over the BMS hero.
+      // A service page opens on its scene (ServiceHero), and the bar stays clear over it until the hero has loaded and while it is in view.
+      // The Digital Twin page opens on its 3D story instead.
+      const isServicePage = /^\/services\/[^/]+$/.test(location.pathname) && location.pathname !== '/services/digital-twin'
+      const serviceHero = isServicePage ? document.querySelector('.service-hero') : null
+      setOverServiceHero(isServicePage && (!serviceHero || serviceHero.getBoundingClientRect().bottom > 82))
+      // Over the Home hero's film (pinned for the whole film while scrolling) the bar stays clear, as over a service page's scene.
       const isHome = location.pathname === '/'
       const homeHero = isHome ? document.getElementById('home-hero') : null
       setOverHomeHero(isHome && (!homeHero || homeHero.getBoundingClientRect().bottom > 82))
@@ -114,7 +116,7 @@ export default function Navbar() {
       'fixed inset-x-0 top-0 z-50 bg-origin-border transition-all duration-500',
       open
         ? 'border-b border-white/10 bg-paint-card/95 shadow-[0_10px_28px_rgba(3,13,28,0.25)] backdrop-blur-xl'
-        : overBmsHero || overHomeHero
+        : overServiceHero || overHomeHero
           ? 'border-b border-transparent bg-transparent'
         : scrolled
           ? 'border-b border-white/[.06] bg-paint-navy/75 backdrop-blur-md'

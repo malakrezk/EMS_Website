@@ -6,6 +6,7 @@ import { HiOutlineArrowRight, HiOutlineArrowUturnLeft, HiOutlineArrowUturnRight 
 import { TbAccessPoint, TbAirConditioning, TbAlertTriangle, TbBolt, TbBulb, TbDeviceDesktopAnalytics, TbDroplet, TbEngine, TbLeaf, TbLock, TbShieldCheck, TbSnowflake, TbUsers, TbWindow } from 'react-icons/tb'
 import { Link } from 'react-router-dom'
 import AppButton from '../../../components/common/AppButton'
+import { ServiceHeroCopy } from '../../../components/ui/ServiceHero'
 import { images } from '../../../constants/images'
 import { forecastMoments, twinCallouts, twinChapters, type TwinIcon } from '../DigitalTwin.data'
 import { createTwinScene, TWIN_CHAPTER_COUNT, type TwinScene } from './twinScene'
@@ -259,17 +260,14 @@ export default function TwinStory() {
 
         <div className="twin-panels">
           {twinChapters.map((chapter, index) => (
-            <article key={chapter.id} ref={element => { panelRefs.current[index] = element }} className={`twin-panel is-${chapter.id}`} aria-labelledby={index === 0 ? 'twin-title' : `twin-${chapter.id}`}>
-              {index === 0
-                ? <h1 id="twin-title" className="twin-display">{chapter.title}</h1>
-                : <h2 id={`twin-${chapter.id}`} className="twin-heading">{chapter.title}</h2>}
-              <p className={index === 0 ? 'twin-intro' : 'twin-text'}>{chapter.text}</p>
-              {chapter.id === 'intro' && (
-                <div className="twin-actions">
-                  <AppButton to="/contact">Plan your digital twin<HiOutlineArrowRight aria-hidden="true" /></AppButton>
-                  <button type="button" className="twin-link" onClick={() => goTo(chapterOf('bms'))}>See the systems</button>
-                </div>
-              )}
+            <article key={chapter.id} ref={element => { panelRefs.current[index] = element }} className={`twin-panel is-${chapter.id}`} aria-labelledby={chapter.id === 'intro' ? 'twin-title' : `twin-${chapter.id}`}>
+              {/* The page opens as every service page does: the service's name, the title, what it covers and the way on, here into the story. */}
+              {chapter.id === 'intro'
+                ? <ServiceHeroCopy text={chapter.hero} titleId="twin-title" next="twin-copy" onExplore={() => goTo(chapterOf('copy'))} />
+                : <>
+                  <h2 id={`twin-${chapter.id}`} className="twin-heading">{chapter.title}</h2>
+                  <p className="twin-text">{chapter.text}</p>
+                </>}
               {chapter.id === 'monitor' && <p className="twin-note">The building and its readings are illustrative.</p>}
               {chapter.id === 'predict' && (
                 <div className="twin-forecast">
