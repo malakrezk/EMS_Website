@@ -657,41 +657,48 @@
   text-shadow: 0 1px 2px rgba(1, 11, 31, .7);
 }
 .home-page-shell .home-film-points svg { flex: none; width: 1rem; height: 1rem; margin-top: .1rem; color: var(--film-signal); filter: drop-shadow(0 1px 2px rgba(1, 11, 31, .6)); }
-/* The way to the service: a pill of the index's frosted glass, the label in the film's own type and the arrow in a disc at its end, in a
-   blend of the site's blue and the Siemens logo's petrol. On hover, focus or press that blend sweeps across the pill from left to right,
-   its leading edge rounded like the pill, and covers the disc; the label and arrow turn navy to read on it. Let go, it fades where it
-   stands, then goes back off the left edge unseen, so it only ever moves from left to right. */
+/* The way to the service, set like the Projects hero's "Explore Our Projects" (projects-cinematic-cta): a soft pill of frosted glass with
+   a fine cyan edge, the label in the page's own type, and the arrow in a small tinted circle at its end. Over the film the glass keeps a
+   navy ground under its cyan tint, so it reads over a bright scene too. On hover, focus or press a glass tint of the site's blue and the
+   Siemens logo's petrol sweeps across it from left to right behind a soft leading edge, as the edge brightens and a cyan glow comes up
+   under it; the label stays white. Let go, the tint fades where it stands, so it only ever moves from left to right.
+   The link itself never changes on hover: in the film the text's fade and rise (below) set its transitions, so the hover is drawn by its
+   pseudo-elements and arrow, which keep their own. The frosted blur stays on the link: on a child it would blur nothing, the link being
+   ready to fade. */
 .home-page-shell .home-film-explore {
-  --explore-blend: linear-gradient(90deg, var(--paint-primary), var(--paint-siemens-petrol));
-  position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: .9rem; min-height: 46px; margin-top: var(--film-gap-action);
-  padding: 5px 5px 5px 1.35rem; overflow: hidden; border: 1px solid rgba(148, 197, 255, .3); border-radius: 999px; background: rgba(1, 11, 31, .5);
-  -webkit-backdrop-filter: blur(12px) saturate(1.25); backdrop-filter: blur(12px) saturate(1.25);
-  box-shadow: 0 12px 28px -14px rgba(1, 11, 31, .8), inset 0 1px 0 rgba(255, 255, 255, .07);
-  color: var(--film-ink); font-family: "Space Grotesk", sans-serif; font-size: .74rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase;
-  transition: color .45s ease, border-color .45s ease, box-shadow .45s ease;
+  position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: .75rem; min-height: 3.25rem; margin-top: var(--film-gap-action);
+  padding: .65rem .7rem .65rem 1.5rem; border: 1px solid rgba(56, 189, 248, .42); border-radius: 999px;
+  background: linear-gradient(rgba(56, 189, 248, .08), rgba(56, 189, 248, .08)), rgba(1, 11, 31, .42);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3);
+  box-shadow: 0 10px 30px -14px rgba(1, 11, 31, .7), inset 0 1px 0 rgba(255, 255, 255, .08);
+  color: #f5f9ff; font-size: .9375rem; font-weight: 600; letter-spacing: .005em; text-shadow: 0 1px 2px rgba(1, 11, 31, .5);
 }
-/* The disc, behind the arrow. */
+/* The brighter edge and the glow, over the pill's own edge. */
 .home-page-shell .home-film-explore::before {
-  position: absolute; top: 5px; right: 5px; z-index: -1; width: 34px; height: 34px; border-radius: 999px; background: var(--explore-blend); content: "";
+  position: absolute; inset: -1px; z-index: -1; border: 1px solid rgba(56, 189, 248, .78); border-radius: inherit;
+  box-shadow: 0 10px 30px -12px rgba(56, 189, 248, .45), inset 0 1px 0 rgba(255, 255, 255, .1); opacity: 0; transition: opacity .35s ease; content: "";
 }
-/* The sweep: the pill's own shape, waiting off its left edge; drawn after the disc, so it passes over it. */
+/* The sweep: a tint the pill's shape, shown through a mask whose soft edge runs from the left. At rest the mask's clear part covers the
+   pill; on hover its solid part does. */
 .home-page-shell .home-film-explore::after {
-  position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--explore-blend); opacity: 0; transform: translate3d(-101%, 0, 0);
-  transition: opacity .35s ease, transform 0s linear .35s; content: "";
+  position: absolute; inset: 0; z-index: -1; border-radius: inherit; opacity: 0;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--paint-primary) 26%, transparent), color-mix(in srgb, var(--paint-siemens-petrol) 38%, transparent));
+  -webkit-mask: linear-gradient(90deg, #000 40%, transparent 60%) 100% 0 / 250% 100% no-repeat;
+  mask: linear-gradient(90deg, #000 40%, transparent 60%) 100% 0 / 250% 100% no-repeat;
+  transition: opacity .35s ease, -webkit-mask-position 0s linear .35s, mask-position 0s linear .35s; content: "";
 }
 .home-page-shell .home-film-explore > svg {
-  flex: none; width: 34px; height: 34px; padding: 9px; color: #fff; transition: transform .35s cubic-bezier(.22, 1, .36, 1), color .45s ease;
+  flex: none; width: 1.75rem; height: 1.75rem; padding: .35rem; border-radius: 50%; background: rgba(56, 189, 248, .14); color: var(--paint-projects-hero-cyan);
+  transition: transform .35s ease, background-color .35s ease;
 }
-.home-page-shell .home-film-explore:is(:hover, :focus-visible, :active) {
-  border-color: transparent; color: var(--paint-navy);
-  box-shadow: 0 12px 30px -10px color-mix(in srgb, color-mix(in srgb, var(--paint-primary), var(--paint-siemens-petrol)) 60%, transparent);
-}
+.home-page-shell .home-film-explore:is(:hover, :focus-visible, :active)::before { opacity: 1; }
 .home-page-shell .home-film-explore:is(:hover, :focus-visible, :active)::after {
-  opacity: 1; transform: none; transition: opacity .1s ease, transform .65s cubic-bezier(.22, 1, .36, 1);
+  opacity: 1; -webkit-mask-position: 0 0; mask-position: 0 0;
+  transition: opacity .1s ease, -webkit-mask-position .7s cubic-bezier(.22, 1, .36, 1), mask-position .7s cubic-bezier(.22, 1, .36, 1);
 }
-.home-page-shell .home-film-explore:is(:hover, :focus-visible, :active) > svg { color: var(--paint-navy); }
-.home-page-shell .home-film-explore:hover > svg { transform: translate3d(3px, 0, 0); }
-.home-page-shell .home-film-explore:focus-visible { outline: 2px solid var(--film-signal); outline-offset: 4px; }
+.home-page-shell .home-film-explore:is(:hover, :focus-visible, :active) > svg { background: rgba(56, 189, 248, .26); }
+.home-page-shell .home-film-explore:hover > svg { transform: translate3d(2px, 0, 0); }
+.home-page-shell .home-film-explore:focus-visible { outline: 2px solid var(--paint-projects-hero-cyan); outline-offset: 4px; }
 
 /* ---------- The opening view's introduction (CinematicTowerHero, TowerIntro) ----------
    At the left of the tower, 5% of the screen in from its left edge and about halfway down it (centred between the navigation and the
@@ -854,7 +861,7 @@
   .home-page-shell .home-film-index,
   .home-page-shell .home-film-index-body,
   .home-page-shell .home-film-index button,
-  .home-page-shell .home-film-explore,
+  .home-page-shell .home-film-explore::before,
   .home-page-shell .home-film-explore::after,
   .home-page-shell .home-film-explore:is(:hover, :focus-visible, :active)::after,
   .home-page-shell .home-film-explore > svg { transition: none; }
