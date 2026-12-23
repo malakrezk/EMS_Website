@@ -175,6 +175,8 @@ export const images = {
   "dataCenter1": "/data-center-1.webp",
   "dataCenterShowroom": "/data-center-showroom.webp",
   "dataCenterControlRoom": "/data-center-control-room.webp",
+  "dataCenterNetworkSwitch": "/data-center-network-switch.webp",
+  "dataCenterServerRoom": "/data-center-server-room.webp",
   "parkLaneControlRoom": "/park-lane-control-room.webp",
   "suezMedicalGenerators": "/suez-medical-generators-dashboard.webp",
   "iotInvestorsDashboard": "/iot-investors-dashboard.jpg",
