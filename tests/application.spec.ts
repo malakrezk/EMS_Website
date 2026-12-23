@@ -254,6 +254,17 @@ test('sector switching remains functional', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Explore Compounds', exact: true }).first()).toBeVisible()
 })
 
+test('the Solutions sector cards lead to the Contact page, not to a sector page', async ({ page }) => {
+  await page.goto('/solutions')
+  const cards = page.locator('a.solutions-sector-card')
+  await expect(cards).toHaveCount(6)
+  expect(await cards.evaluateAll(links => links.map(link => link.getAttribute('href')))).toEqual(Array(6).fill('/contact'))
+  await expect(cards.first().locator('.solutions-sector-cta')).toHaveText('Discuss your project')
+  await cards.first().click()
+  await expect(page).toHaveURL(/\/contact$/)
+  await expect(page.getByRole('combobox', { name: 'Service Needed' })).toBeVisible()
+})
+
 test('cart quantity changes and removal update shared navigation state', async ({ page }) => {
   await addProduct(page)
   await page.getByRole('button', { name: 'Increase CPU 1510' }).click()
