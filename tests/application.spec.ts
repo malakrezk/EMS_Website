@@ -1,6 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
 import { industries } from '../src/data/industries'
-import { projects } from '../src/data/projects'
 import { services } from '../src/data/services'
 
 const routes = ['/', '/about', '/services', '/services/scada', '/industries/hospitals', '/solutions', '/case-studies', '/case-studies/data-center-operations', '/partners', '/mobile-app', '/contact', '/store', '/cart', '/missing-page']
@@ -22,13 +21,29 @@ for (const width of [1440, 768, 390]) {
 
 test('legacy and invalid detail routes retain their redirects', async ({ page }) => {
   for (const [from, to] of [
-    ['/projects', '/case-studies'], ['/projects/data-center-operations', '/case-studies/data-center-operations'],
+    ['/case-studies', '/projects'], ['/case-studies/data-center-operations', '/projects'], ['/projects/data-center-operations', '/projects'],
     ['/digital-twin', '/solutions#digital-twin'], ['/services/unknown', '/services'], ['/industries/unknown', '/'],
-    ['/case-studies/unknown', '/case-studies'],
+    ['/case-studies/unknown', '/projects'],
   ]) {
     await page.goto(from)
     await expect(page).toHaveURL(new RegExp(to.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$'))
   }
+})
+
+test('home project buttons lead to the Contact page, the mobile application card to its own page', async ({ page }) => {
+  await page.goto('/')
+  const section = page.locator('#home-case-studies')
+  await section.scrollIntoViewIfNeeded()
+  const discuss = section.getByRole('link', { name: 'Discuss your project', exact: true })
+  // The cards come in as the section nears the screen.
+  await expect(discuss.first()).toBeAttached({ timeout: 15000 })
+  for (const link of await discuss.all()) await expect(link).toHaveAttribute('href', '/contact')
+  await expect(section.getByRole('link', { name: 'Discuss your mobile application' })).toHaveAttribute('href', '/mobile-app')
+  // No project detail pages are left to link to, anywhere on the page.
+  await expect(page.locator('a[href^="/projects/"]')).toHaveCount(0)
+  await discuss.first().click()
+  await expect(page).toHaveURL(/\/contact$/)
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
 })
 
 test('mobile navigation opens and closes after choosing a page', async ({ page }) => {
@@ -129,7 +144,6 @@ test('all data-backed detail routes resolve', async ({ page }) => {
   const paths = [
     ...services.map(item => `/services/${item.id}`),
     ...industries.map(item => `/industries/${item.id}`),
-    ...projects.map(item => `/case-studies/${item.id}`),
   ]
   for (const route of paths) {
     await page.goto(route, { waitUntil: 'domcontentloaded' })

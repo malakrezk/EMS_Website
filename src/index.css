@@ -328,28 +328,28 @@ select:focus-visible {
 }
 
 /* Shared semantic hierarchy for standalone pages. The Home hero is intentionally excluded. */
-:where(.services-page, .project-detail-page, .service-detail-page, .industry-detail-page) > section:first-child h1 {
+:where(.services-page, .service-detail-page, .industry-detail-page) > section:first-child h1 {
   font-size: var(--text-hero);
   line-height: 1;
 }
 
-:where(.services-page, .project-detail-page, .service-detail-page, .industry-detail-page) > section:first-child h1 + p {
+:where(.services-page, .service-detail-page, .industry-detail-page) > section:first-child h1 + p {
   font-size: var(--text-lead);
   line-height: 1.62;
 }
 
-:where(.about-page-shell, .services-page, .solutions-page, .project-detail-page, .service-detail-page, .industry-detail-page) section h2:not(.type-card-title) {
+:where(.about-page-shell, .services-page, .solutions-page, .service-detail-page, .industry-detail-page) section h2:not(.type-card-title) {
   font-size: var(--text-section);
   line-height: 1.06;
 }
 
-:where(.about-page-shell, .services-page, .solutions-page, .project-detail-page, .service-detail-page, .industry-detail-page) article h3 {
+:where(.about-page-shell, .services-page, .solutions-page, .service-detail-page, .industry-detail-page) article h3 {
   font-size: var(--text-card-title);
   line-height: 1.16;
 }
 
-:where(.about-page-shell, .services-page, .solutions-page, .project-detail-page, .service-detail-page, .industry-detail-page) section h2:not(.type-card-title) + p,
-:where(.about-page-shell, .services-page, .solutions-page, .project-detail-page, .service-detail-page, .industry-detail-page) article h3 + p {
+:where(.about-page-shell, .services-page, .solutions-page, .service-detail-page, .industry-detail-page) section h2:not(.type-card-title) + p,
+:where(.about-page-shell, .services-page, .solutions-page, .service-detail-page, .industry-detail-page) article h3 + p {
   font-size: var(--text-body);
   line-height: 1.7;
 }
@@ -374,8 +374,7 @@ select:focus-visible {
   .section-padding { padding-block: clamp(3rem, 8vw, 3.5rem); }
   .eyebrow { letter-spacing: .15em; }
   .service-detail-page > section:first-child,
-  .industry-detail-page > section:first-child,
-  .project-detail-page > section:first-child {
+  .industry-detail-page > section:first-child {
     min-height: 520px;
   }
   .service-detail-page section:nth-of-type(3) article { min-height: 320px; }
@@ -392,8 +391,7 @@ select:focus-visible {
 
 @screen short-landscape {
   .service-detail-page > section:first-child,
-  .industry-detail-page > section:first-child,
-  .project-detail-page > section:first-child { min-height: 620px; }
+  .industry-detail-page > section:first-child { min-height: 620px; }
 }
 
 @screen short-desktop {
@@ -401,7 +399,6 @@ select:focus-visible {
   .service-detail-page > section:first-child { min-height: 680px; padding-bottom: 4rem; }
   .service-detail-page section:nth-of-type(3) article { min-height: 310px; }
   .industry-detail-page > section:first-child { min-height: 600px; padding-bottom: 4rem; }
-  .project-detail-page > section:first-child { min-height: 540px; }
 }
 
 .inner-page-route {

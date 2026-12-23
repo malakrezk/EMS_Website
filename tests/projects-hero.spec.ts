@@ -7,9 +7,9 @@ test('Projects hero matches the reference composition with full-colour project c
   await expect(page.locator('.projects-cinematic-beam, .projects-cinematic-scan')).toHaveCount(0)
   const cards = page.locator('.projects-cinematic-slide:not([aria-hidden])')
   const expected: [string, string][] = [
-    ['View Project: ZIA Building Complex', '/projects/zia-building-complex'],
-    ['View Project: Industrial SCADA System', '/projects/industrial-scada-system'],
-    ['View Project: Data Center', '/projects/data-center-operations'],
+    ['Discuss your project: ZIA Building Complex', '/contact'],
+    ['Discuss your project: Industrial SCADA System', '/contact'],
+    ['Discuss your project: Data Center', '/contact'],
     ['Explore Hospitals: Suez Medical Complex', '/industries/hospitals'],
     ['Explore Compounds: Park Lane', '/industries/residential'],
     ['Explore Towers: CN-05 Tower', '/industries/commercial-buildings'],
