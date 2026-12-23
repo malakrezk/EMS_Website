@@ -328,28 +328,28 @@ select:focus-visible {
 }
 
 /* Shared semantic hierarchy for standalone pages. The Home hero is intentionally excluded. */
-:where(.services-page, .service-detail-page, .industry-detail-page) > section:first-child h1 {
+:where(.service-detail-page, .industry-detail-page) > section:first-child h1 {
   font-size: var(--text-hero);
   line-height: 1;
 }
 
-:where(.services-page, .service-detail-page, .industry-detail-page) > section:first-child h1 + p {
+:where(.service-detail-page, .industry-detail-page) > section:first-child h1 + p {
   font-size: var(--text-lead);
   line-height: 1.62;
 }
 
-:where(.about-page-shell, .services-page, .solutions-page, .service-detail-page, .industry-detail-page) section h2:not(.type-card-title) {
+:where(.about-page-shell, .solutions-page, .service-detail-page, .industry-detail-page) section h2:not(.type-card-title) {
   font-size: var(--text-section);
   line-height: 1.06;
 }
 
-:where(.about-page-shell, .services-page, .solutions-page, .service-detail-page, .industry-detail-page) article h3 {
+:where(.about-page-shell, .solutions-page, .service-detail-page, .industry-detail-page) article h3 {
   font-size: var(--text-card-title);
   line-height: 1.16;
 }
 
-:where(.about-page-shell, .services-page, .solutions-page, .service-detail-page, .industry-detail-page) section h2:not(.type-card-title) + p,
-:where(.about-page-shell, .services-page, .solutions-page, .service-detail-page, .industry-detail-page) article h3 + p {
+:where(.about-page-shell, .solutions-page, .service-detail-page, .industry-detail-page) section h2:not(.type-card-title) + p,
+:where(.about-page-shell, .solutions-page, .service-detail-page, .industry-detail-page) article h3 + p {
   font-size: var(--text-body);
   line-height: 1.7;
 }

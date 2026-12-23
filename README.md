@@ -114,7 +114,7 @@ ems-website/
 
 The folder is deployable as its own Vercel project. Set the Vercel root directory to this folder; `vercel.json` builds with `npm run build` and publishes `dist`.
 
-Client-side routes use a fallback rewrite to `index.html`, including `/about`, `/services`, `/solutions`, `/projects`, `/partners`, and `/contact`.
+Client-side routes use a fallback rewrite to `index.html`, including `/about`, `/solutions`, `/projects`, `/partners`, and `/contact`.
 
 ## External content
 

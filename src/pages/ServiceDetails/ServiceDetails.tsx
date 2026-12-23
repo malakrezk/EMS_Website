@@ -19,7 +19,7 @@ export default function ServiceDetails() {
   const { serviceId } = useParams()
   const service = services.find((item) => item.id === serviceId)
   const hero = service && serviceHeroes[service.id]
-  if (!service || !hero) return <Navigate to="/services" replace />
+  if (!service || !hero) return <Navigate to="/solutions" replace />
   const relatedProject = projects.find(project => project.id === projectByService[service.id]) || projects[0]
   const relatedServices = services.filter(item => item.id !== service.id).slice(0, 3)
   const architecture = [service.capabilities[0], 'Controllers & gateways', service.label, 'ZETA platform', 'Operations dashboard']

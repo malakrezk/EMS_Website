@@ -332,16 +332,16 @@ export default function InfrastructureStory() {
                 ? <h2 id="home-story-title" className="home-story-title">{chapter.title}</h2>
                 : <h3 id={`home-story-${chapter.id}`} className="home-story-heading">{chapter.title}</h3>}
               <p className="home-story-text">{chapter.text}</p>
-              {/* The way on to EMS's services opens and closes the story; only one chapter's text shows at a time. */}
+              {/* The way on to EMS's solutions opens and closes the story; only one chapter's text shows at a time. */}
               {chapter.id === 'intro' && (
                 <div className="home-story-actions">
-                  <AppButton to="/services" className="home-story-action">View Services<HiOutlineArrowRight aria-hidden="true" /></AppButton>
+                  <AppButton to="/solutions" className="home-story-action">View Solutions<HiOutlineArrowRight aria-hidden="true" /></AppButton>
                   <a href="#home-services" className="home-story-skip">Skip to our solutions</a>
                 </div>
               )}
               {chapter.id === 'twin' && (
                 <div className="home-story-actions">
-                  <AppButton to="/services" className="home-story-action">View Services<HiOutlineArrowRight aria-hidden="true" /></AppButton>
+                  <AppButton to="/solutions" className="home-story-action">View Solutions<HiOutlineArrowRight aria-hidden="true" /></AppButton>
                   <Link to="/services/digital-twin" className="home-story-skip">Explore Digital Twin</Link>
                 </div>
               )}

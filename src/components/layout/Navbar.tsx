@@ -2,13 +2,11 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { HiOutlineBars3, HiOutlineGlobeAlt, HiOutlineShoppingCart, HiOutlineXMark } from 'react-icons/hi2'
 import { Link, NavLink, useLocation } from 'react-router-dom'
-import { navigation } from '../../config/navigationConfig'
+import { navigation as links } from '../../config/navigationConfig'
 import { images } from '../../constants/images'
 import { useCart } from '../../context/CartContext'
 import { useAppTheme } from '../../hooks/useAppTheme'
 import { cn } from '../../utils/cn'
-
-const links = navigation.filter(link => link.to !== '/services')
 
 const regions = [
   { name: 'Egypt', flag: images.egypt },

@@ -14,7 +14,6 @@ const NotFound = lazy(() => import('./pages/NotFound'))
 const Partners = lazy(() => import('./pages/Partners'))
 const Projects = lazy(() => import('./pages/Projects'))
 const ServiceDetails = lazy(() => import('./pages/ServiceDetails'))
-const Services = lazy(() => import('./pages/Services'))
 const Solutions = lazy(() => import('./pages/Solutions'))
 const Store = lazy(() => import('./pages/Store'))
 
@@ -28,7 +27,8 @@ export default function App() {
   return <Routes><Route element={<Layout />}>
     <Route path="/" element={<Home />} />
     <Route path="/about" element={<About />} />
-    <Route path="/services" element={<Services />} />
+    {/* The services' own list has been taken down: its address leads to the Solutions page. Each service keeps its page below. */}
+    <Route path="/services" element={<Navigate to="/solutions" replace />} />
     <Route path="/services/building-management" element={<BMS />} />
     <Route path="/services/building-management-systems" element={<Navigate to="/services/building-management" replace />} />
     <Route path="/services/iot" element={<IoT />} />

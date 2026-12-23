@@ -2,7 +2,6 @@ import type { NavigationItem } from '../types/content.types'
 export const navigation: NavigationItem[] = [
   { to: '/', label: 'Home' },
   { to: '/solutions', label: 'Solutions' },
-  { to: '/services', label: 'Services' },
   { to: '/projects', label: 'Sectors' },
   { to: '/store', label: 'Products' },
   { to: '/about', label: 'About' },
