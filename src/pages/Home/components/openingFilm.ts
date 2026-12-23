@@ -35,8 +35,8 @@ function pickVariant(): OpeningFilmVariant {
 export interface OpeningFilmHandlers {
   /** Whether it is meant to be playing: the visitor's choice, and the browser's leave to play by itself. */
   playing: (playing: boolean) => void
-  /** Whether its sound is on. Told also when the browser will not let it play with sound yet, and it goes on muted. */
-  sound: (on: boolean, blocked: boolean) => void
+  /** Whether its sound is on: off too when the browser will not let it play with sound yet, and it goes on muted. */
+  sound: (on: boolean) => void
   /**
    * Enough of it is in hand to play on without the whole connection (or it cannot be had): other things may be fetched now. With the
    * connection's speed, in bytes a second, that the film leaves over, if it has found it.
@@ -100,7 +100,7 @@ export class OpeningFilm {
   setSound(on: boolean) {
     this.blockedSound = false
     this.sound = on
-    this.handlers.sound(on, false)
+    this.handlers.sound(on)
     // Safari lets a player be heard once the visitor has asked for it, player by player: the other one is asked for in the same click.
     if (on) this.players.forEach((video, index) => { if (index !== this.on && video.muted) { video.muted = false; video.muted = true } })
     this.voice()
@@ -181,13 +181,16 @@ export class OpeningFilm {
     from.muted = true
   }
 
-  /** The browser will not have it heard before the visitor has touched the page: it goes on muted, and the button offers the sound. */
+  /**
+   * The browser will not have it heard before the visitor has touched the page: it goes on muted, the sound button showing it so, and the
+   * sound comes on at the visitor's first click or key (retrySound).
+   */
   private hush(video: HTMLVideoElement) {
     window.clearTimeout(this.fading)
     video.muted = true
     this.blockedSound = true
     this.sound = false
-    this.handlers.sound(false, true)
+    this.handlers.sound(false)
     this.play(video)
   }
 

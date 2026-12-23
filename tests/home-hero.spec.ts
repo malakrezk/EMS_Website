@@ -582,8 +582,10 @@ test.describe('the opening film, above the tower', () => {
     const opening = page.locator('#home-opening')
     await expect(opening.locator('video.is-on')).toHaveCount(1, { timeout: 15000 })
     expect(await opening.locator('video.is-on').evaluate(video => (video as HTMLVideoElement).muted && !(video as HTMLVideoElement).paused)).toBe(true)
+    // Only the speaker button says so: no prompt over the controls.
     await expect(opening.getByRole('button', { name: 'Unmute the film' })).toBeVisible()
-    await opening.getByText('Turn sound on').click()
+    await expect(opening.getByText('Turn sound on')).toHaveCount(0)
+    await opening.getByRole('button', { name: 'Unmute the film' }).click()
     await expect(opening.locator('video.is-on')).toHaveJSProperty('muted', false)
     await expect(opening.getByRole('button', { name: 'Pause the film' })).toBeVisible()
   })
@@ -602,7 +604,7 @@ test.describe('the opening film, above the tower', () => {
       window.scrollTo({ top: to === 'tower' ? document.getElementById('home-hero')!.getBoundingClientRect().top + scrollY : to, behavior: 'instant' })
     }, top)
     await expect(playing).toHaveCount(1, { timeout: 15000 })
-    await expect(opening.getByText('Turn sound on')).toBeVisible()
+    await expect(opening.getByRole('button', { name: 'Unmute the film' })).toBeVisible()
     // Down at the tower film without a click or a key (which would let the browser play sound): the opening film is out of sight and stops.
     await scrollTop('tower')
     await expect.poll(paused).toBe(true)
@@ -614,7 +616,6 @@ test.describe('the opening film, above the tower', () => {
     await expect.poll(sound).toBe(1)
     expect(await paused()).toBe(false)
     await expect(opening.getByRole('button', { name: 'Mute the film', exact: true })).toBeVisible()
-    await expect(opening.getByText('Turn sound on')).toHaveCount(0)
   })
 
   test('stands still with reduced motion until it is played', async ({ page }) => {

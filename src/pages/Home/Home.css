@@ -885,13 +885,6 @@
 .home-page-shell .home-opening-controls button:hover { border-color: rgba(125, 211, 252, .7); background: rgba(1, 11, 31, .62); color: var(--film-ink); transform: translateY(-2px); }
 .home-page-shell .home-opening-controls button:active { transform: none; }
 .home-page-shell .home-opening-controls button.is-on { border-color: rgba(34, 211, 238, .55); color: var(--film-signal); }
-.home-page-shell .home-opening-controls.is-blocked { animation: none; }
-.home-page-shell .home-opening-controls.is-blocked button:last-child { position: relative; }
-.home-page-shell .home-sound-prompt {
-  position: absolute; bottom: calc(100% + .5rem); right: 0; white-space: nowrap;
-  padding: .45rem .8rem; border-radius: 999px; color: var(--film-ground); background: var(--film-signal);
-  font-size: .875rem; font-weight: 600;
-}
 .home-page-shell .home-opening-controls svg { width: 18px; height: 18px; }
 .home-page-shell :is(.home-opening-cue, .home-opening-controls button):focus-visible { outline: 2px solid var(--film-signal); outline-offset: 3px; }
 /* Very wide screens: the text's column stands further in, and the navy with it. */

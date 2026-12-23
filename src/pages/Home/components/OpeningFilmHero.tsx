@@ -39,14 +39,13 @@ export default function OpeningFilmHero({ onAhead, onExplore }: OpeningFilmHeroP
   useEffect(() => { onAheadRef.current = onAhead }, [onAhead])
   const [playing, setPlaying] = useState(true)
   const [sound, setSound] = useState(soundEnabled)
-  const [blocked, setBlocked] = useState(false)
   const [poster] = useState(() => openingPoster(window.matchMedia('(max-width: 767px)').matches))
 
   useEffect(() => {
     const section = sectionRef.current
     const players = [firstRef.current, secondRef.current].filter((video): video is HTMLVideoElement => video !== null)
     if (!section || players.length < 2) return undefined
-    const film = new OpeningFilm(players, { playing: setPlaying, sound: (on, refused) => { setSound(on); setBlocked(refused) }, ahead: speed => onAheadRef.current(speed) })
+    const film = new OpeningFilm(players, { playing: setPlaying, sound: setSound, ahead: speed => onAheadRef.current(speed) })
     filmRef.current = film
     film.setSound(soundEnabled)
     const retrySound = (event: Event) => {
@@ -107,12 +106,11 @@ export default function OpeningFilmHero({ onAhead, onExplore }: OpeningFilmHeroP
         <span>Scroll to Explore</span>
         <span className="home-scroll-line relative h-10 w-px overflow-hidden bg-white/15" aria-hidden="true" />
       </button>
-      <div className={blocked ? 'home-opening-controls is-blocked' : 'home-opening-controls'}>
+      <div className="home-opening-controls">
         <button type="button" onClick={() => filmRef.current?.want(!playing)} aria-label={playing ? 'Pause the film' : 'Play the film'}>
           {playing ? <HiOutlinePause aria-hidden="true" /> : <HiOutlinePlay aria-hidden="true" />}
         </button>
         <button type="button" className={sound ? 'is-on' : undefined} onClick={toggleSound} aria-label={sound ? 'Mute the film' : 'Unmute the film'}>
-          {blocked && <span className="home-sound-prompt">Turn sound on</span>}
           {sound ? <HiOutlineSpeakerWave aria-hidden="true" /> : <HiOutlineSpeakerXMark aria-hidden="true" />}
         </button>
       </div>
