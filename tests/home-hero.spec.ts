@@ -171,11 +171,12 @@ test('Home hero flies in to the tower by itself, then waits for the visitor', as
   await expect(text).toBeVisible()
   await expect(intro.getByText('Select a solution below to explore.')).toBeVisible()
   await expect(intro.locator('.home-film-intro-hint svg')).toHaveAttribute('aria-hidden', 'true')
-  // Under the line, the sectors the section serves, one under another, each after its icon: words only, none of them a link.
+  // Under the line, the sectors the section serves, one under another, each after its icon in a badge: words only, none of them a link.
   const sectors = intro.getByRole('list', { name: 'Sectors' })
   await expect(sectors.getByRole('listitem')).toHaveText(['Towers', 'Compounds', 'Hospitals', 'Factories', 'Water', 'Data Center'])
   await expect(sectors.getByRole('link')).toHaveCount(0)
-  await expect(sectors.locator('li > svg[aria-hidden="true"]')).toHaveCount(6)
+  await expect(sectors.locator('li > .home-film-intro-sector-badge[aria-hidden="true"] > svg')).toHaveCount(6)
+  await expect.poll(() => sectors.getByRole('listitem').evaluateAll(items => items.map(item => getComputedStyle(item).opacity).join())).toBe('1,1,1,1,1,1')
   const sectorBoxes = await sectors.getByRole('listitem').evaluateAll(items => items.map(item => item.getBoundingClientRect()).map(({ left, top, bottom }) => ({ left, top, bottom })))
   for (const [at, box] of sectorBoxes.entries()) {
     if (!at) continue

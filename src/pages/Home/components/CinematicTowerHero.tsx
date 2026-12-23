@@ -1,6 +1,6 @@
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { HiMiniCheck, HiOutlineArrowRight, HiOutlineCursorArrowRays } from 'react-icons/hi2'
 import { Link } from 'react-router-dom'
 import { towerChapters, towerIntro, towerMaster, type TowerChapter, type TowerChapterCopy } from '../Home.data'
@@ -72,9 +72,13 @@ function ServiceText({ chapter, copy }: { chapter: TowerChapter; copy: TowerChap
   )
 }
 
+/** A sector's place in its list, for Home.css to bring the sectors in one after another. */
+type SectorStyle = CSSProperties & { '--order': number }
+
 /**
  * The opening view's introduction: a small label, the headline in the serif of the services' headings, a line on the section, the sectors
- * it serves (one under another, each after its icon, as words only) and how to go through it, one block to a line as it comes in.
+ * it serves (one under another, each after its icon in a lit badge, as words only) and how to go through it, one block to a line as it
+ * comes in; the sectors one after another, in their order.
  */
 function TowerIntro() {
   return (
@@ -83,7 +87,10 @@ function TowerIntro() {
       <h2 className="home-film-heading home-film-intro-heading">{towerIntro.title}{' '}<span className="home-film-heading-accent">{towerIntro.accent}</span></h2>
       <p className="home-film-text">{towerIntro.text}</p>
       <ul className="home-film-intro-sectors" aria-label={towerIntro.sectorsLabel}>
-        {towerIntro.sectors.map(({ id, name, icon: Icon }) => <li key={id}><Icon aria-hidden="true" />{name}</li>)}
+        {towerIntro.sectors.map(({ id, name, icon: Icon }, order) => {
+          const style: SectorStyle = { '--order': order }
+          return <li key={id} style={style}><span className="home-film-intro-sector-badge" aria-hidden="true"><Icon /></span>{name}</li>
+        })}
       </ul>
       <p className="home-film-intro-hint"><HiOutlineCursorArrowRays aria-hidden="true" />{towerIntro.hint}</p>
     </>
