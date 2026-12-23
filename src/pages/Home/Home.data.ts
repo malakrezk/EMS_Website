@@ -299,7 +299,7 @@ export const storyCallouts: StoryCallout[] = [
  */
 /** A service's text, which comes in beside its scene as the camera lands there. */
 export interface TowerChapterCopy {
-  /** The heading's first line, set upright, and its second, set in italic under it, as in a magazine title. */
+  /** The heading's first line, in white, and its second, in the same type in blue under it, as in a magazine title. */
   title: string
   accent: string
   /** What EMS covers in the service, as its own page and the platform describe it: five short points, each with a check. */
@@ -332,7 +332,7 @@ export interface TowerChapter {
 
 /**
  * The words over the opening view, at the left of the tower: what the section is, and how to go through it. The label is set in capitals
- * by Home.css; the headline as a service's, its second line in italic.
+ * by Home.css; the headline as a service's, its second line in blue.
  */
 export const towerIntro = {
   label: 'Our Solutions',
