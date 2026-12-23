@@ -672,17 +672,22 @@
 
 /* ---------- The opening view's introduction (CinematicTowerHero, TowerIntro) ----------
    In the sky at the left of the tower: centred between the navigation and the skyline, about halfway down the picture (a taller block
-   starts under the navigation and runs on down). The same type as a service's text, a size smaller, straight on the film with the navy
-   pool behind it (data-text="intro"), and no panel. */
+   starts under the navigation and runs on down). Set like the Home hero's text above it (#home-opening): its eyebrow, a title in two lines
+   and wide spaces between the lines, the spaces closing up on shorter screens so it all stays in the sky. Straight on the film with the
+   navy pool behind it (data-text="intro"), and no panel. */
 .home-page-shell .home-film-intro-frame {
   position: absolute; inset: 0 0 50%; z-index: 4; display: flex; flex-direction: column; padding-top: 5.5rem; pointer-events: none;
 }
-.home-page-shell .home-film-intro { width: min(25rem, 31%); margin-block: auto; }
-.home-page-shell .home-film-intro .home-film-label { color: var(--film-signal); }
-.home-page-shell .home-film-intro-heading { margin-top: 1.2rem; font-size: clamp(1.6rem, 2.15vw, 2.4rem); }
-.home-page-shell .home-film-intro .home-film-text { max-width: 22rem; margin-top: 1.35rem; }
+.home-page-shell .home-film-intro { width: min(28rem, 32%); margin-block: auto; }
+.home-page-shell .home-film-intro .home-film-label { color: var(--film-signal); font-size: clamp(11px, .78vw, 12px); font-weight: 500; letter-spacing: .17em; }
+.home-page-shell .home-film-intro-heading {
+  margin-top: clamp(1.5rem, 5.5vh, 3.75rem); font-size: clamp(1.6rem, min(2.6vw, 4.6vh), 2.5rem); font-weight: 500; line-height: 1.05;
+}
+.home-page-shell .home-film-intro-heading > span { display: block; }
+.home-page-shell .home-film-intro-heading > span + span { margin-top: .22em; }
+.home-page-shell .home-film-intro .home-film-text { max-width: 24rem; margin-top: clamp(1.25rem, 4vh, 2.75rem); text-wrap: balance; }
 .home-page-shell .home-film-intro-hint {
-  display: flex; align-items: center; gap: .55rem; margin-top: 1.9rem; color: rgba(206, 221, 238, .9); font-size: .84rem; line-height: 1.4;
+  display: flex; align-items: center; gap: .55rem; margin-top: clamp(1.5rem, 5vh, 3.5rem); color: rgba(206, 221, 238, .9); font-size: .84rem; line-height: 1.4;
   text-shadow: 0 1px 2px rgba(1, 11, 31, .7);
 }
 .home-page-shell .home-film-intro-hint > svg { flex: none; width: 1.1rem; height: 1.1rem; color: var(--film-signal); }
@@ -787,9 +792,9 @@
   /* The introduction stands at the foot as well, the tower whole above it; the line running down over the index gives way to it. */
   .home-page-shell .home-film-intro-frame { inset: 0; padding-top: 6rem; padding-bottom: calc(var(--index-foot) + 5rem); }
   .home-page-shell .home-film-intro { width: min(30rem, 100%); margin-block: auto 0; }
-  .home-page-shell .home-film-intro-heading { margin-top: .9rem; font-size: clamp(1.45rem, 5.6vw, 2rem); }
-  .home-page-shell .home-film-intro .home-film-text { max-width: 26rem; margin-top: .95rem; }
-  .home-page-shell .home-film-intro-hint { margin-top: 1.3rem; }
+  .home-page-shell .home-film-intro-heading { margin-top: 1.1rem; font-size: clamp(1.45rem, 5.6vw, 2rem); }
+  .home-page-shell .home-film-intro .home-film-text { max-width: 26rem; margin-top: 1.1rem; }
+  .home-page-shell .home-film-intro-hint { margin-top: 1.6rem; }
   .home-page-shell .home-film-stage.has-text[data-text="intro"] .home-film-cue { opacity: 0; visibility: hidden; transition: opacity .3s ease, visibility 0s linear .3s; }
   /* Shorter than a service's text, the introduction needs the navy only as high as itself: the tower above keeps its light. */
   .home-page-shell .home-film-stage[data-text="intro"] .home-film-shade {
@@ -807,9 +812,9 @@
   .home-page-shell .home-film-explore { margin-top: .3rem; }
   .home-page-shell .home-film-intro-frame { inset: 0; padding-top: 4.5rem; padding-bottom: calc(var(--index-foot) + 4.5rem); }
   .home-page-shell .home-film-intro { width: min(22rem, 33%); }
-  .home-page-shell .home-film-intro-heading { margin-top: .65rem; font-size: clamp(1.3rem, 3.2vw, 1.8rem); }
-  .home-page-shell .home-film-intro .home-film-text { margin-top: .7rem; font-size: .85rem; line-height: 1.5; }
-  .home-page-shell .home-film-intro-hint { margin-top: .9rem; font-size: .8rem; }
+  .home-page-shell .home-film-intro-heading { margin-top: .85rem; font-size: clamp(1.3rem, 3.2vw, 1.8rem); }
+  .home-page-shell .home-film-intro .home-film-text { margin-top: .85rem; font-size: .85rem; line-height: 1.5; }
+  .home-page-shell .home-film-intro-hint { margin-top: 1.1rem; font-size: .8rem; }
 }
 
 /* ---------- Reduced motion: nothing plays; the tower stands in the section and the chapters follow as a list, each with a still of its scene ---------- */
