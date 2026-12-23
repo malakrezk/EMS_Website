@@ -128,7 +128,7 @@ export default function AboutSection() {
               {partnersIntro.title}
             </h2>
             <span aria-hidden="true" className="mx-auto mt-5 block h-0.5 w-12 rounded-full bg-paint-cyan/60" />
-            <p className="home-section-copy section-copy mx-auto mt-5 max-w-2xl leading-7 text-slate-400">{partnersIntro.text}</p>
+            <p className="home-section-copy section-copy home-partners-copy mx-auto mt-5 text-slate-400">{partnersIntro.text}</p>
           </div>
 
           <PartnersGallery />
