@@ -6,7 +6,6 @@ import PageBackground from '../../components/common/PageBackground'
 import AboutSection from './components/AboutSection'
 import AssistantSection from './components/AssistantSection'
 import ClosingSection from './components/ClosingSection'
-import ExperienceSection from './components/ExperienceSection'
 import FeaturesSection from './components/FeaturesSection'
 import HeroSection from './components/HeroSection'
 import StorySection from './components/StorySection'
@@ -66,7 +65,6 @@ export default function MobileApp() {
       <PageBackground />
       <HeroSection />
       <AboutSection />
-      <ExperienceSection />
       <StorySection onNavigate={scrollTo} />
       <FeaturesSection />
       <AssistantSection />

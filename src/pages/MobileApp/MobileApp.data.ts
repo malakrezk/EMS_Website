@@ -20,7 +20,6 @@ const screen = (src: string, alt: string): AppImage => ({ src, alt, width: 390, 
 export const appScreens = {
   home: screen(images.parkLaneScreenHome, 'PARK LANE home screen greeting Ahmed, with Unit A-302, tonight’s weather and shortcuts to every service'),
   myUnit: screen(images.parkLaneScreenMyUnit, 'My Unit screen for Unit A-302 with the unit overview and financial status'),
-  smartHome: screen(images.parkLaneScreenSmartHome, 'Smart Home screen for Unit A-302 with room tabs and lighting, AC, curtains and TV controls'),
   visitors: screen(images.parkLaneScreenVisitors, 'Visitor Access screen with a QR guest pass and the list of upcoming visitors'),
   maintenance: screen(images.parkLaneScreenMaintenance, 'Maintenance screen with service categories and an active request in progress'),
   community: screen(images.parkLaneScreenCommunity, 'Community screen with announcements and upcoming events'),
@@ -32,9 +31,7 @@ export const appScreens = {
 export const appDetails = {
   weather: { src: images.parkLaneDetailWeather, alt: 'Weather chip: 24 C, clear night', width: 188, height: 94 },
   tiles: { src: images.parkLaneDetailTiles, alt: 'Home screen shortcuts: My Unit, Smart Home, BMS, Visitor Access, Parking, Maintenance, Community and Amenities Booking', width: 550, height: 368 },
-  controls: { src: images.parkLaneDetailControls, alt: 'Smart Home controls: lighting at 70%, AC set to 24°C, curtains open, pause and close, and TV apps', width: 620, height: 416 },
   energy: { src: images.parkLaneDetailEnergy, alt: 'Energy usage: 12.4 kWh today, 12% less than yesterday; lighting 4.1, AC 5.6, TV and media 1.8, other 0.9 kWh', width: 626, height: 304 },
-  automation: { src: images.parkLaneDetailAutomation, alt: 'Device automation: Arrive Home turns on lights, opens curtains and sets the AC to 24°C; Leave Home turns off lights, closes curtains and activates security', width: 626, height: 236 },
   guestPass: { src: images.parkLaneDetailGuestPass, alt: 'QR guest pass for Omar Khaled, 2 guests, 05 Oct 2026 at 02:30 PM, scheduled', width: 620, height: 190 },
   parking: { src: images.parkLaneDetailParking, alt: 'Live parking: 12 of 18 bays available, 7 of 12 guest bays and 3 of 4 chargers free, 18% occupied, with buttons to navigate to the car and reserve guest parking or EV charging', width: 620, height: 302 },
   amenities: { src: images.parkLaneDetailAmenities, alt: 'Amenities: Swimming Pool 06:00–22:00 for up to 20, Gym 05:00–23:00 for up to 15 and Multipurpose Hall 09:00–22:00 for up to 50, each with Book Now', width: 620, height: 512 },
@@ -57,7 +54,7 @@ export const hero = {
   label: 'PARK LANE smart community app',
   titleLines: ['Smarter Living.', 'Intelligently Connected.'],
   text: 'One intelligent platform bringing community services, connected living, and everyday convenience together.',
-  primary: { label: 'Explore the experience', href: '#app-experience' },
+  primary: { label: 'Explore the experience', href: '#app-story' },
   secondary: { label: 'Discuss your app', to: '/contact' },
   note: 'Resident app for Park Lane Compoundhood, New Capital',
   screen: appScreens.home,
@@ -100,15 +97,6 @@ export const about = {
     { id: 'climate', label: 'Climate Control', icon: LuSnowflake, side: 'left', reach: 2.5 },
     { id: 'access', label: 'Smart Access', icon: LuLockKeyhole, side: 'left', reach: 2.5 },
   ] satisfies AppSpot[],
-}
-
-export const experience = {
-  label: 'The experience',
-  title: 'Your home, in your hand.',
-  text: 'Residents run every room from one screen and let automations handle the routine.',
-  phone: { title: 'Smart Home', text: 'Lighting, climate, curtains and media for each room, with a scene for every moment.', image: appScreens.smartHome },
-  controls: { title: 'Every control within reach', text: 'Set brightness and colour, dial the AC, open the curtains or start a film.', image: appDetails.controls },
-  automation: { title: 'Routines that run themselves', text: 'Arrive Home turns on the lights, opens the curtains and sets the AC to 24°C.', image: appDetails.automation },
 }
 
 export interface StoryChapter {
