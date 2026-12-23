@@ -234,7 +234,7 @@ test('Home hero introduction goes before the camera sets off for a service, and 
   await expect(navMarked(page)).toHaveText('Home')
 })
 
-test('Home hero BMS button always takes the flight from the opening view, by the cutaway, to the roof', async ({ page }) => {
+test('Home hero BMS button always takes the flight from the opening view, by the cutaway without stopping there long, to the roof', async ({ page }) => {
   test.setTimeout(120000)
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.setViewportSize({ width: 1440, height: 900 })
@@ -250,7 +250,14 @@ test('Home hero BMS button always takes the flight from the opening view, by the
     const stage = document.querySelector('#home-hero .home-film-stage') as HTMLElement
     const intro = document.querySelector('#home-hero .home-film-intro') as HTMLElement
     const bms = document.querySelector('#home-hero .home-film-index button') as HTMLElement
-    const log = { states: [] as string[], flewFromOpening: false, introSeen: false, unlit: false }
+    const log = { states: [] as string[], flewFromOpening: false, introSeen: false, unlit: false, flight: [] as number[] }
+    // Where the flight's video is, frame by frame of the page.
+    const watch = () => {
+      const video = stage.querySelector('video.is-on') as HTMLVideoElement | null
+      if (video && stage.dataset.state === 'transitioning' && stage.dataset.chapter === '0') log.flight.push(video.currentTime)
+      if (stage.dataset.state !== 'settled' || stage.dataset.chapter !== '1') requestAnimationFrame(watch)
+    }
+    requestAnimationFrame(watch)
     new MutationObserver(() => {
       const state = `${stage.dataset.state}:${stage.dataset.chapter}`
       if (log.states[log.states.length - 1] !== state) log.states.push(state)
@@ -263,12 +270,34 @@ test('Home hero BMS button always takes the flight from the opening view, by the
   await index.getByRole('button', { name: /^BMS/ }).click()
   await settledOn(1)
   await shows(1)
-  const log = await page.evaluate(() => (window as unknown as { bmsLog: { states: string[]; flewFromOpening: boolean; introSeen: boolean; unlit: boolean } }).bmsLog)
+  const log = await page.evaluate(() => (window as unknown as { bmsLog: { states: string[]; flewFromOpening: boolean; introSeen: boolean; unlit: boolean; flight: number[] } }).bmsLog)
   // (The button lights on the click itself, before the camera leaves AI.)
   expect(log.states.filter(state => state !== 'settled:5')).toEqual(['transitioning:5', 'settled:0', 'transitioning:0', 'settled:1'])
   expect(log.flewFromOpening).toBe(true)
   expect(log.introSeen).toBe(false)
   expect(log.unlit).toBe(false)
+  // Its video stands still on the cutaway from 3.4s to 5.45s: the camera rests there a beat, then goes straight on to the roof.
+  expect(log.flight.some(time => time > 3.35 && time < 3.75)).toBe(true)
+  expect(log.flight.filter(time => time > 4.3 && time < 5.2)).toEqual([])
+  expect(log.flight.some(time => time > 5.45 && time < 9.5)).toBe(true)
+  // The way back has no stop on it and is played whole, with no jump.
+  await page.waitForTimeout(600)
+  await page.evaluate(() => {
+    const stage = document.querySelector('#home-hero .home-film-stage') as HTMLElement
+    const back: number[] = []
+    const watch = () => {
+      const video = stage.querySelector('video.is-on') as HTMLVideoElement | null
+      if (video && stage.dataset.state === 'transitioning' && stage.dataset.chapter === '1') back.push(video.currentTime)
+      if (stage.dataset.state !== 'settled' || stage.dataset.chapter !== '0') requestAnimationFrame(watch)
+    }
+    requestAnimationFrame(watch)
+    Object.assign(window, { bmsBack: back })
+  })
+  await page.keyboard.press('ArrowUp')
+  await settledOn(0)
+  const back = await page.evaluate(() => (window as unknown as { bmsBack: number[] }).bmsBack.filter(time => time > 0))
+  expect(Math.max(...back.slice(1).map((time, at) => time - back[at]))).toBeLessThan(.5)
+  expect(Math.max(...back)).toBeGreaterThan(3.5)
 })
 
 test('service buttons open on one click starting with SCADA', async ({ page }) => {
