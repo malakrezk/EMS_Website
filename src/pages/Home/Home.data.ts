@@ -332,8 +332,8 @@ export interface TowerChapter {
 }
 
 /**
- * The words over the opening view, at the left of the tower: what the section is, the sectors it serves (each a link to its industry
- * page, from the Solutions page's own list), and how to go through it. The label is set in capitals by Home.css; the headline as a
+ * The words over the opening view, at the left of the tower: what the section is, the sectors it serves (named with their icons, from
+ * the Solutions page's own list, and not links), and how to go through it. The label is set in capitals by Home.css; the headline as a
  * service's, its second line in blue.
  */
 export const towerIntro = {
@@ -342,7 +342,7 @@ export const towerIntro = {
   accent: 'At Every Level.',
   text: 'Integrated technologies for smarter buildings, connected infrastructure and intelligent operations.',
   sectorsLabel: 'Sectors',
-  sectors: sectors.map(({ id, name, route }) => ({ id, name, to: route })),
+  sectors: sectors.map(({ id, name, icon }) => ({ id, name, icon })),
   hint: 'Select a solution below to explore.',
 }
 
