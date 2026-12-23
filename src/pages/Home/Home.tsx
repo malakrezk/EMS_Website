@@ -3,7 +3,8 @@ import { useReducedMotion } from 'framer-motion'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
-import { useCallback, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import './Home.css'
 import AboutSection from './components/AboutSection'
 import CaseStudiesSection from './components/CaseStudiesSection'
@@ -11,6 +12,9 @@ import CinematicTowerHero from './components/CinematicTowerHero'
 import OpeningFilmHero from './components/OpeningFilmHero'
 
 gsap.registerPlugin(ScrollTrigger)
+
+/** Gentle at both ends: for a way back the visitor asked for, rather than a glide they set off themselves. */
+const easeInOut = (progress: number) => progress < .5 ? 4 * progress ** 3 : 1 - (2 - 2 * progress) ** 3 / 2
 
 export default function Home() {
   const rootRef = useRef<HTMLDivElement>(null)
@@ -54,6 +58,23 @@ export default function Home() {
     if (tower) scrollTo(Math.round(tower.getBoundingClientRect().top + window.scrollY), 1.6)
   }, [scrollTo])
   const onAhead = useCallback((speed = 0) => setPrepareTower(current => current ?? speed), [])
+
+  // Home chosen again while on the home page (the navigation's link or the logo), from the tower film or anywhere further down: the page
+  // glides back up to the opening film, easing in and out, for longer the further it has to go. Reduced motion goes straight there.
+  const { key, hash } = useLocation()
+  const arrivedBy = useRef(key)
+  useEffect(() => {
+    if (key === arrivedBy.current) return undefined
+    arrivedBy.current = key
+    if (hash || window.scrollY < 1) return undefined
+    // A frame later, once the menu (on a phone) has let the page go.
+    const frame = requestAnimationFrame(() => {
+      const lenis = smoothScroll.current
+      if (lenis) lenis.scrollTo(0, { duration: Math.min(2.4, 1 + .3 * window.scrollY / window.innerHeight), easing: easeInOut, force: true })
+      else window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [key, hash])
 
   useLayoutEffect(() => {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches

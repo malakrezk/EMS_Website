@@ -468,6 +468,43 @@ test.describe('on a phone', () => {
     await expect.poll(() => stageTop(page), { timeout: 5000 }).toBeGreaterThan(150)
     await settledOn(0)
   })
+
+  test('Home, chosen from the menu on the tower film, closes the menu and goes back up to the opening film', async ({ page }) => {
+    test.setTimeout(90000)
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await page.goto('/')
+    const { settledOn } = filmChecks(page)
+    await toTower(page)
+    await settledOn(0)
+    await page.getByRole('button', { name: 'Open menu' }).click()
+    await page.locator('header.fixed').getByRole('link', { name: 'Home', exact: true }).click()
+    await expect(page.getByRole('button', { name: 'Open menu' })).toHaveAttribute('aria-expanded', 'false')
+    await expect.poll(() => page.evaluate(() => Math.round(scrollY)), { timeout: 5000 }).toBe(0)
+  })
+})
+
+test('Home, chosen again on the home page, glides back up from the tower film to the opening film, which the film starts from again', async ({ page }) => {
+  test.setTimeout(120000)
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/')
+  await toTower(page)
+  const { index, settledOn, shows } = filmChecks(page)
+  await settledOn(0)
+  await index.getByRole('button', { name: /^AI/ }).click()
+  await settledOn(5)
+  await expect(navMarked(page)).toHaveText('Solutions')
+  const from = await page.evaluate(() => Math.round(scrollY))
+  await page.locator('header.fixed nav').getByRole('link', { name: 'Home', exact: true }).click()
+  // A glide, not a jump: on its way up, it is first seen well short of the top.
+  await expect.poll(() => page.evaluate(() => Math.round(scrollY)), { timeout: 3000, intervals: [16] }).toBeLessThan(from - 2)
+  expect(await page.evaluate(() => Math.round(scrollY))).toBeGreaterThan(from / 3)
+  await expect.poll(() => page.evaluate(() => Math.round(scrollY)), { timeout: 5000 }).toBe(0)
+  await expect(navMarked(page)).toHaveText('Home')
+  // Out of sight, the film has gone back to its opening view, and the way down starts there again, with the introduction.
+  await settledOn(0)
+  await toTower(page)
+  await shows(0)
 })
 
 // The site returns to the top on every load (useScrollToTop), so a reload always flies in to the tower again.

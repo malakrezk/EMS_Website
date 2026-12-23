@@ -298,6 +298,16 @@ export class TowerFilm {
     else void this.cut(chapter, CUT_SECONDS)
   }
 
+  /**
+   * Back to the opening view while out of sight: the visitor has gone up past the film to the page above it (by a link such as Home, the
+   * keyboard or the scrollbar), so the way down again starts there, as the first time. The stills cross-fade. Done only at rest.
+   */
+  rewind() {
+    if (this.disposed || this.move || this.state !== 'settled' || this.chapter === 0) return
+    this.queued = null
+    void this.cut(0, CUT_SECONDS)
+  }
+
   /** The chapter picked from the list that the film goes on to as soon as it lands, if any. */
   get next() {
     return this.queued?.chapter ?? null

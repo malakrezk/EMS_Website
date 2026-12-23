@@ -322,6 +322,7 @@ export default function CinematicTowerHero({ scrollTo, stopAt, prepare = null }:
           showText(textFor(chapter), 0)
           markIndex(chapter, 0)
           if (chapter === 0 || chapter === LAST_CHAPTER) rest()
+          rewindAbove()
           if (framed !== chapter) frameOn(chapter, 0)
           else if (chapter === 0 && !stoodBack) frameOn(0, OPEN_SECONDS)
           if (announceRef.current) announceRef.current.textContent = chapter >= 1 && chapter <= SERVICES ? `${towerChapters[chapter].label}, ${chapter} of ${SERVICES}` : towerChapters[chapter].label
@@ -378,6 +379,8 @@ export default function CinematicTowerHero({ scrollTo, stopAt, prepare = null }:
       const { first, last } = edges()
       glide(direction > 0 ? last + stage.offsetHeight : Math.max(0, first - stage.offsetHeight), RELEASE_SECONDS)
     }
+    /** Gone up past the film, out of sight above it, while it rests on another view: it goes back to its opening view (TowerFilm.rewind). */
+    const rewindAbove = () => { if (window.scrollY <= edges().first - stage.offsetHeight + AT_EDGE) film.rewind() }
     /** A scroll this way goes on past the film: after its last view, or back before its first. */
     const passes = (direction: 1 | -1) => (direction > 0 ? film.state === 'settled' && film.chapter === LAST_CHAPTER : film.atStart)
     const input = new AbortController()
@@ -430,6 +433,7 @@ export default function CinematicTowerHero({ scrollTo, stopAt, prepare = null }:
       const { first, last } = bounds
       const wasIn = onFilm(from, bounds)
       const isIn = onFilm(y, bounds)
+      if (y < from) rewindAbove()
       if (releasing) { if (!isIn) releasing = false; return }
       window.clearTimeout(idleTimer)
       // Once it has stopped, the page is put at the film's edge, ready to leave it.
