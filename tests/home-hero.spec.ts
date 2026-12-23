@@ -75,7 +75,8 @@ const filmChecks = (page: Page) => {
       if (!service) return
       await expect(index.getByRole('button', { name: services[chapter - 1] })).toHaveAttribute('aria-current', 'step')
       await expect(panel.getByRole('heading', { level: 2, name: serviceTitles[chapter - 1] })).toBeVisible()
-      await expect(panel.locator('.home-film-label')).toHaveText(`${String(chapter).padStart(2, '0')}${services[chapter - 1]}`)
+      // The service's name after a short line, with no number.
+      await expect(panel.locator('.home-film-label')).toHaveText(services[chapter - 1])
       // What it covers: five points, each after a check that is not read out.
       await expect(panel.locator('.home-film-points li')).toHaveCount(5)
       await expect(panel.locator('.home-film-points li > svg[aria-hidden="true"]')).toHaveCount(5)
