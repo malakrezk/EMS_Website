@@ -23,10 +23,12 @@ for (const width of [1440, 768, 390]) {
     await page.goto('/mobile-app')
     await expect(page).toHaveTitle(/PARK LANE Smart Community App/)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Smarter Living. Intelligently Connected.')
-    for (const name of ['One App for the Whole Community', 'Your home, in your hand.','One app for everyday community life.', 'Everything residents use, up close.', 'Just ask Parklane.', 'Intelligent Communities Start Here.']) {
+    for (const name of ['One App for the Whole Community', 'One app for everyday community life.', 'Everything residents use, up close.', 'Just ask Parklane.', 'Intelligent Communities Start Here.']) {
       await expect(page.getByRole('heading', { level: 2, name })).toBeAttached()
     }
-    await expect(page.getByRole('link', { name: 'Explore the experience' })).toHaveAttribute('href', '#app-experience')
+    await expect(page.getByRole('link', { name: 'Explore the experience' })).toHaveAttribute('href', '#app-story')
+    await expect(page.locator('#app-story')).toHaveCount(1)
+    await expect(page.locator('#app-experience, .app-bento')).toHaveCount(0)
     await expect(page.locator('.app-closing').getByRole('link', { name: 'Contact EMS' })).toHaveAttribute('href', '/contact')
     // Scroll through like a reader, so every lazy-loaded screenshot comes into range. Each stop is held briefly: the browser only starts
     // a lazy image once it has drawn a frame with that image near the screen.
