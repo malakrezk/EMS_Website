@@ -159,7 +159,7 @@ test('Home hero flies in to the tower by itself, then waits for the visitor', as
   // introduction stands at the left of the tower, in the sky above the skyline, and the navigation marks Solutions while it is here.
   await expect(hero.locator('.home-film-panel.is-shown')).toHaveCount(0)
   await expect(hero.getByRole('heading', { level: 1 })).toHaveCount(0)
-  await expect(hero.getByRole('link', { name: /Explore Solutions|View Projects/ })).toHaveCount(0)
+  await expect(hero.getByRole('link', { name: /Explore Solutions|View Sectors/ })).toHaveCount(0)
   const intro = hero.locator('.home-film-intro')
   // A small label in capitals, the headline in the services' serif, its first line whole, well over the line on the section; and the way on.
   const label = intro.locator('.home-film-intro-label')
@@ -515,7 +515,7 @@ const showsHeroText = async (page: Page) => {
   await expect(opening.getByText('Engineering Management Systems · Since 2016')).toBeVisible()
   await expect(opening.getByText('BMS · SCADA · IoT · AI · Digital Twin · Robotics')).toBeVisible()
   await expect(opening.getByRole('link', { name: 'Explore Solutions' })).toHaveAttribute('href', '/solutions')
-  await expect(opening.getByRole('link', { name: 'View Projects' })).toHaveAttribute('href', '/projects')
+  await expect(opening.getByRole('link', { name: 'View Sectors' })).toHaveAttribute('href', '/projects')
   await expect(opening.getByText('Technology Partners')).toBeVisible()
   await expect(page.getByText('Certified Partners')).toHaveCount(0)
   for (const partner of ['Siemens', 'Oracle']) await expect(opening.getByRole('img', { name: partner })).toBeVisible()
@@ -632,7 +632,7 @@ test.describe('the opening film, above the tower', () => {
     expect(await at()).toBeGreaterThanOrEqual(left)
 
     // The choice holds as the visitor goes around the site and comes back.
-    await opening.getByRole('link', { name: 'View Projects' }).click()
+    await opening.getByRole('link', { name: 'View Sectors' }).click()
     await expect(page).toHaveURL(/\/projects/)
     await page.goBack()
     await expect(playing).toHaveCount(1, { timeout: 15000 })

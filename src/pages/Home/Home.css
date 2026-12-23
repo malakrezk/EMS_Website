@@ -397,7 +397,7 @@
   /* The founder's name and the podcast's title head the two columns under the founder heading, at card-title size. */
   .home-page-shell :is(.home-founder-name,.home-podcast-title) { font-size:var(--home-type-card);line-height:1.25; }
   .home-page-shell :is(.home-founder-bio,.home-podcast-text) { color:var(--home-text-body);font-size:var(--home-type-body);line-height:1.75; }
-  /* "Powered By" takes the label style of "Projects" and "About EMS" (face, weight, spacing and colour), a little smaller. */
+  /* "Powered By" takes the label style of "Sectors" and "About EMS" (face, weight, spacing and colour), a little smaller. */
   .home-page-shell .home-partners-heading { color:var(--paint-blue-45);font-family:"Space Grotesk",sans-serif;font-size:calc(var(--home-type-main) * .85);font-weight:600;line-height:1.05;letter-spacing:.06em; }
   @screen md {
     .home-page-shell .home-about-principles { grid-template-columns:repeat(2,minmax(0,1fr));gap:4rem; }
