@@ -624,7 +624,8 @@
 /* Around the opening picture, where it stands back from the screen's edges on wide screens, so that it runs on to the edge of the screen
    with no seam and no shading. Over the bare strips at the sides (--side), and a little way in over the picture's own edges: the same
    picture, enlarged and blurred (a small file made by the build, so nothing is blurred here). Over the strip at the top (--top): the sky of the picture's upper edge, so the navigation stands on
-   plain sky. Still layers, drawn once; the script fades them in as the fly-in lands and out as the camera leaves the opening view. */
+   plain sky. Still layers, drawn once; the script shows them with the opening view, its fly-in included, and fades them out as the camera
+   leaves it. */
 .home-page-shell .home-film-surround { position: absolute; inset: 0; z-index: 2; overflow: hidden; opacity: 0; pointer-events: none; }
 .home-page-shell .home-film-surround > span {
   position: absolute; inset: 0; overflow: hidden;
