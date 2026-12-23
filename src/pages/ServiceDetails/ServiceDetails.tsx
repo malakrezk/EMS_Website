@@ -9,7 +9,7 @@ import OverviewSection from './components/OverviewSection'
 import ProcessSection from './components/ProcessSection'
 import RelatedWorkSection from './components/RelatedWorkSection'
 import TrustSection from './components/TrustSection'
-import { hiddenServiceSections, projectByService, serviceHeroes, type ServiceSectionId } from './ServiceDetails.data'
+import { hiddenServiceSections, projectByService, relatedWorkOverrides, serviceHeroes, type ServiceSectionId } from './ServiceDetails.data'
 
 import { Navigate, useParams } from 'react-router-dom'
 import { projects } from '../../data/projects'
@@ -40,11 +40,11 @@ export default function ServiceDetails() {
 
       <ProcessSection />
 
-      <GallerySection service={service} />
+      {shows('gallery') && <GallerySection service={service} />}
 
       {shows('trust') && <TrustSection />}
 
-      <RelatedWorkSection relatedProject={relatedProject} relatedServices={relatedServices} moreServices={shows('more-services')} />
+      <RelatedWorkSection relatedProject={relatedProject} relatedServices={relatedServices} moreServices={shows('more-services')} picture={relatedWorkOverrides[service.id]} />
 
       <ContactSection service={service} />
     </div>
