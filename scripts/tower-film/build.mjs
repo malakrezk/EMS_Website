@@ -51,16 +51,17 @@ const film = [
 
 /**
  * The cut. Each chapter rests on one frame of the 24 fps film (`rest`), and `seconds` is how long the camera takes to fly into it from
- * the chapter before, in either direction. The chapter ids match towerChapters in src/pages/Home/Home.data.ts.
+ * the chapter before, in either direction (or only back, where `ahead` gives the way on). The chapter ids match towerChapters in
+ * src/pages/Home/Home.data.ts.
  */
 const chapters = [
   { id: 'intro', rest: 0 },
-  // Through the opened facade to the cutaway of the whole building, which is held (`via`: the frame, the seconds to reach it, the
-  // seconds it holds, the seconds on from it), then up to the rooftop plant, near the clips' own pace (they run 5 s each): faster, the
-  // frames of the climb run into one another. Going back there is no stop: `seconds` is the way back.
+  // Through the opened facade, past the cutaway of the whole building without stopping there, and up to the rooftop plant. `ahead` is
+  // the way on, in seconds, where it differs from the way back (`seconds`): five, for the climb's top speed to be what it was when the
+  // camera stood still on the cutaway on its way.
   // glide: the frames between the footage's own are made by motion interpolation (see glide below), four to each, so this long move, the
   // one that showed the 24 fps footage stepping, plays as continuous motion.
-  { id: 'bms', rest: 236, seconds: 4.2, via: { frame: 119, reach: 3.4, hold: 2, on: 4.6 }, glide: 4 },
+  { id: 'bms', rest: 236, seconds: 4.2, ahead: 5, glide: 4 },
   { id: 'scada', rest: 353, seconds: 2.9 },
   { id: 'data-center', rest: 470, seconds: 2.9 },
   { id: 'iot', rest: 587, seconds: 2.9 },
@@ -86,8 +87,6 @@ const keyframes = [
   { at: 587, file: 'N5_iot_floor_curved.png' },
   { at: 1085, file: 'F07_digital_twin.png' },
 ]
-/** The camera's speed into and out of a held view (`via`): it slows right down onto it and gathers pace again from rest. */
-const holdCourse = { reach: { start: .35, end: .04 }, on: { start: .04, end: .1 } }
 /**
  * The camera's speed through a transition, as a share of its average: it leaves at `start`, gathers pace smoothly to about 1.7 times
  * the average mid-way and settles at `end`, so it neither lurches off nor brakes hard. The speed is that of the picture itself (how much
@@ -352,11 +351,6 @@ const spread = (values, factor) => factor === 1 ? values : values.flatMap((value
 /** When each frame of a run is shown, in seconds: the run takes `seconds`, the picture moving along the course. With in-between frames
  * (`factor` to each of the footage's), theirs too. */
 const timesOf = (changes, seconds, { start, end }, factor = 1) => spread(positionsOf(changes), factor).map(position => courseTime(position, start, end) * seconds)
-/** The same for a run that stops on one of its frames: it reaches frame `stop` (an index into the run), holds, and goes on. */
-const timesVia = (changes, stop, { reach, hold, on }, factor = 1) => [
-  ...timesOf(changes.slice(0, stop), reach, holdCourse.reach, factor),
-  ...timesOf(changes.slice(stop), on, holdCourse.on, factor).slice(1).map(time => reach + hold + time),
-]
 
 /**
  * In-between frames for a run, so that it has `factor` frames to each of the footage's: made by FFmpeg's motion interpolation (each
@@ -441,8 +435,8 @@ for (let index = 0; index < chapters.length - 1; index++) {
   const [from, to] = [restOf(chapters[index]), restOf(chapters[index + 1])]
   const indices = Array.from({ length: to - from + 1 }, (_, step) => from + step)
   const changes = filmChanges.slice(from, to)
-  const { seconds: secondsBack, via, glide: factor = 1 } = chapters[index + 1]
-  const ahead = via ? timesVia(changes, via.frame - from, via, factor) : timesOf(changes, secondsBack, course, factor)
+  const { seconds: secondsBack, ahead: secondsAhead = secondsBack, glide: factor = 1 } = chapters[index + 1]
+  const ahead = timesOf(changes, secondsAhead, course, factor)
   const back = timesOf([...changes].reverse(), secondsBack, course, factor)
   const seconds = Number(ahead[ahead.length - 1].toFixed(3))
   const run = indices.map(frame => filmFrames[frame])
@@ -478,7 +472,7 @@ if (wanted('stills')) {
   }
 }
 
-const version = createHash('sha1').update(masterKey).update(JSON.stringify({ chapters, keyframes, holdCourse, course, openingCourse, OPENING_CRF, videoVariants, stillVariants, OUTPUT_FPS })).digest('hex').slice(0, 10)
+const version = createHash('sha1').update(masterKey).update(JSON.stringify({ chapters, keyframes, course, openingCourse, OPENING_CRF, videoVariants, stillVariants, OUTPUT_FPS })).digest('hex').slice(0, 10)
 const manifest = {
   version,
   base: '/animations/tower-film',
