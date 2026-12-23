@@ -302,9 +302,10 @@ export interface TowerChapterCopy {
   /** The heading's first line, set upright, and its second, set in italic under it, as in a magazine title. */
   title: string
   accent: string
+  /** A line under the heading, in three short phrases. */
   text: string
-  /** Three things EMS does in the service, as its own page and the services showcase describe them: a short name and a word on it. */
-  capabilities: [name: string, detail: string][]
+  /** What EMS covers in the service, as its own page and the platform describe it: five short points, each with a check. */
+  points: string[]
   /** Where the service's link leads, and the words on it. */
   to: string
   cta: string
@@ -348,8 +349,11 @@ export const towerChapters: TowerChapter[] = [
     id: 'bms', label: 'Building Management Systems', rail: 'BMS', layout: { focus: [.68, .45] },
     copy: {
       title: 'Intelligent Buildings.', accent: 'Smarter Performance.',
-      text: 'Unified building management for HVAC, power, lighting, security and life-safety systems, on one monitoring and control platform.',
-      capabilities: [['Integrate', 'One central platform'], ['Optimize', 'HVAC, lighting & power'], ['Modernize', 'Analytics & Digital Twin']],
+      text: 'Centralized control. Seamless integration. Smarter operations.',
+      points: [
+        'Centralized monitoring & control', 'HVAC, lighting & power automation', 'Security & life-safety integration', 'Real-time energy optimization',
+        'Advanced analytics & Digital Twin integration',
+      ],
       to: '/services/building-management', cta: exploreSolution, scene: [2.4, 12.4], align: 'center',
     },
   },
@@ -358,8 +362,11 @@ export const towerChapters: TowerChapter[] = [
     id: 'scada', label: 'SCADA', rail: 'SCADA', layout: { focus: [.61, .5] },
     copy: {
       title: 'Critical Infrastructure.', accent: 'Connected.',
-      text: 'Real-time supervisory control, alarms and operational visibility across pumping stations and distributed infrastructure.',
-      capabilities: [['Water', 'Pumping & wastewater'], ['PLC', 'Controllers & networks'], ['Central', 'Multi-station control']],
+      text: 'Real-time supervision. Reliable control. Connected infrastructure.',
+      points: [
+        'Real-time supervisory control & alarms', 'Pumping stations & wastewater networks', 'PLC controllers & industrial networks',
+        'Electricity rooms & irrigation control', 'Centralized multi-station operations',
+      ],
       to: '/services/scada', cta: exploreSolution, scene: [12.9, 16.9], align: 'center',
     },
   },
@@ -368,8 +375,11 @@ export const towerChapters: TowerChapter[] = [
     id: 'data-center', label: 'Data Center', rail: 'Data Center', layout: { focus: [.58, .5] },
     copy: {
       title: 'Digital Infrastructure.', accent: 'Always On.',
-      text: 'Always-on infrastructure engineered around uptime, resilience and precise control, from DCIM integration to fire suppression.',
-      capabilities: [['DCIM', 'BMS integration'], ['Power', 'Quality monitoring'], ['Cooling', 'Precise control']],
+      text: 'Maximum uptime. Precise control. Resilient operations.',
+      points: [
+        'DCIM & BMS integration', 'Power quality monitoring', 'Precision cooling control', 'Fire suppression integration',
+        'Always-on resilience engineering',
+      ],
       to: '/industries/data-centers', cta: exploreSolution, scene: [17.9, 21.1], align: 'center',
     },
   },
@@ -378,8 +388,11 @@ export const towerChapters: TowerChapter[] = [
     id: 'iot', label: 'Internet of Things', rail: 'IoT', layout: { focus: [.57, .5] },
     copy: {
       title: 'Every Device.', accent: 'Connected.',
-      text: 'Connected sensors and devices that turn facility data into clear, actionable insight, integrated with BMS and SCADA.',
-      capabilities: [['Connect', 'Assets & sensors'], ['Monitor', 'Remote status & alerts'], ['Insight', 'Dashboards & trends']],
+      text: 'Connected devices. Live data. Actionable insight.',
+      points: [
+        'Connected assets & sensors', 'Device management & data collection', 'Remote status monitoring & alerts', 'Live dashboards & trends',
+        'Integration with BMS & SCADA',
+      ],
       to: '/services/iot', cta: exploreSolution, scene: [22.4, 26.3], align: 'center',
     },
   },
@@ -390,8 +403,11 @@ export const towerChapters: TowerChapter[] = [
     id: 'ai', label: 'Artificial Intelligence', rail: 'AI', layout: { focus: [.56, .5] },
     copy: {
       title: 'Predictive Intelligence.', accent: 'Before It Happens.',
-      text: 'AI-powered analytics for smarter decisions, predictive maintenance and efficient operations across BMS and SCADA data.',
-      capabilities: [['Predict', 'Maintenance & faults'], ['Energy', 'Consumption patterns'], ['Detect', 'Operational anomalies']],
+      text: 'Predictive insight. Smarter decisions. Efficient operations.',
+      points: [
+        'Predictive maintenance & fault detection', 'Energy consumption analysis', 'Operational anomaly detection',
+        'Cost & performance optimization', 'Analytics across BMS & SCADA data',
+      ],
       to: '/services/artificial-intelligence', cta: exploreSolution, scene: [31.1, 38], align: 'bottom',
     },
   },
@@ -400,8 +416,11 @@ export const towerChapters: TowerChapter[] = [
     id: 'twin', label: 'Digital Twin', rail: 'Digital Twin', layout: { focus: [.5, .37] },
     copy: {
       title: 'One Unified', accent: 'Digital Ecosystem.',
-      text: 'A connected digital representation of physical systems for simulation, monitoring and remote insight.',
-      capabilities: [['Assets', 'One coordinated view'], ['Status', 'Live performance'], ['Plan', 'Maintenance & energy']],
+      text: 'Live visibility. Smarter planning. One connected view.',
+      points: [
+        'Live 3D view of every asset', 'Real-time performance monitoring', 'Operational simulation', 'Remote system insight',
+        'Maintenance & energy planning',
+      ],
       to: '/services/digital-twin', cta: exploreSolution, scene: [39, 47.2], align: 'center',
     },
   },
