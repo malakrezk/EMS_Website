@@ -331,6 +331,14 @@ export interface TowerChapter {
   }
 }
 
+/** The words over the opening view, at the left of the tower: what the section is, and how to go through it. The label is set in capitals by Home.css. */
+export const towerIntro = {
+  label: 'Our Solutions',
+  title: 'Explore Our Intelligent Solutions.',
+  text: 'Discover how our technologies bring buildings and infrastructure to life.',
+  hint: 'Select a solution below to explore.',
+}
+
 const exploreSolution = 'Explore Solution'
 
 export const towerChapters: TowerChapter[] = [

@@ -40,6 +40,7 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const [overBmsHero, setOverBmsHero] = useState(false)
   const [overHomeHero, setOverHomeHero] = useState(false)
+  const [overHomeSolutions, setOverHomeSolutions] = useState(false)
   const location = useLocation()
   const { itemCount } = useCart()
   const toggleRef = useRef<HTMLButtonElement>(null)
@@ -80,6 +81,9 @@ export default function Navbar() {
       const isHome = location.pathname === '/'
       const homeHero = isHome ? document.getElementById('home-hero') : null
       setOverHomeHero(isHome && (!homeHero || homeHero.getBoundingClientRect().bottom > 82))
+      // The film presents the solutions: while it has the middle of the screen, the links mark Solutions rather than Home.
+      const film = homeHero?.getBoundingClientRect()
+      setOverHomeSolutions(!!film && film.top <= window.innerHeight / 2 && film.bottom >= window.innerHeight / 2)
     }
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
@@ -132,7 +136,9 @@ export default function Navbar() {
 
         <div className="hidden items-center justify-center gap-4 lg:flex xl:gap-7">
           {links.map((link) => {
-            const isActive = link.to === '/' ? location.pathname === '/' : location.pathname.startsWith(link.to)
+            const isActive = overHomeSolutions
+              ? link.to === '/solutions'
+              : link.to === '/' ? location.pathname === '/' : location.pathname.startsWith(link.to)
             return (
               <NavLink
                 key={link.to}
@@ -197,7 +203,7 @@ export default function Navbar() {
                     end={link.to === '/'}
                     className={({ isActive }) => cn(
                       'block rounded-md px-4 py-3 text-base font-medium transition-colors',
-                      isActive ? 'bg-white/10 text-white' : 'text-white/80 hover:bg-white/5 hover:text-white'
+                      (overHomeSolutions ? link.to === '/solutions' : isActive) ? 'bg-white/10 text-white' : 'text-white/80 hover:bg-white/5 hover:text-white'
                     )}
                   >
                     {link.label}

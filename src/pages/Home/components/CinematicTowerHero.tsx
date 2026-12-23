@@ -1,9 +1,9 @@
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { HiOutlineArrowRight } from 'react-icons/hi2'
+import { HiOutlineArrowRight, HiOutlineCursorArrowRays } from 'react-icons/hi2'
 import { Link } from 'react-router-dom'
-import { towerChapters, towerMaster, type TowerChapter, type TowerChapterCopy } from '../Home.data'
+import { towerChapters, towerIntro, towerMaster, type TowerChapter, type TowerChapterCopy } from '../Home.data'
 import { filmPosterUrl, filmStillUrl, filmSurroundUrl, LAST_CHAPTER, pickFilmQuality, TowerFilm, towerFilm, type FilmMove } from './towerFilm'
 import { listenForTowerGestures } from './towerGestures'
 
@@ -25,6 +25,8 @@ const LINE_IN = .7
 /** How long a chapter's text takes to fade and drift away as the camera leaves it, in ms (Home.css times it; the script then lets it drop
  * back, out of sight, ready to come in again). */
 const TEXT_OUT = 650
+/** Leaving the opening view for a service, the camera waits this long, in ms, for the introduction to fade (Home.css) before it sets off. */
+const INTRO_OUT = 400
 /** The film has the gestures while it fills the screen, to within this many px. */
 const AT_EDGE = 2
 /** How much of the screen the film must fill, scrolled to from the section above, before its flight in sets off. */
@@ -72,6 +74,18 @@ function ServiceText({ chapter, copy, number }: { chapter: TowerChapter; copy: T
   )
 }
 
+/** The opening view's introduction: a label, the heading, a line on the section and how to go through it, one block to a line as it comes in. */
+function TowerIntro() {
+  return (
+    <>
+      <p className="home-film-label">{towerIntro.label}</p>
+      <h2 className="home-film-heading home-film-intro-heading">{towerIntro.title}</h2>
+      <p className="home-film-text">{towerIntro.text}</p>
+      <p className="home-film-intro-hint"><HiOutlineCursorArrowRays aria-hidden="true" />{towerIntro.hint}</p>
+    </>
+  )
+}
+
 type Mode = 'film' | 'still'
 const reducedMotionQuery = '(prefers-reduced-motion: reduce)'
 
@@ -87,7 +101,8 @@ interface CinematicTowerHeroProps {
 
 /**
  * The second section of the Home page: a film around and through the EMS tower, one chapter per service. Each service's text stands
- * beside its scene, and a row of buttons along the foot of the film, one per service, lights the one on screen.
+ * beside its scene, and a row of buttons along the foot of the film, one per service, lights the one on screen. Over the opening view a
+ * short introduction stands at the left of the tower (TowerIntro), and goes before the camera sets off for a service.
  *
  * As it comes into view under the opening film (OpeningFilmHero) it begins with the flight in to the tower, which plays by itself and slows
  * as the camera arrives. From there one gesture (a turn of the wheel, a trackpad swipe however long its glide, a swipe on a touch screen,
@@ -111,6 +126,8 @@ export default function CinematicTowerHero({ scrollTo, stopAt, prepare = null }:
   const barRef = useRef<HTMLSpanElement>(null)
   const announceRef = useRef<HTMLParagraphElement>(null)
   const filmRef = useRef<TowerFilm | null>(null)
+  /** A service chosen on the index (set up with the film, which it sets off). */
+  const selectRef = useRef<(chapter: number) => void>(() => undefined)
   const pageRef = useRef({ scrollTo, stopAt })
   useEffect(() => { pageRef.current = { scrollTo, stopAt } }, [scrollTo, stopAt])
   const [mode, setMode] = useState<Mode>(() => (window.matchMedia(reducedMotionQuery).matches ? 'still' : 'film'))
@@ -186,8 +203,8 @@ export default function CinematicTowerHero({ scrollTo, stopAt, prepare = null }:
 
     // ---------- Text ----------
     // One service's text shows at a time (is-shown; Home.css brings its lines in one after another, a beat apart, and takes them away
-    // together). The beat is fitted to the time left before the camera settles, so the last line lands with it. The opening and closing
-    // views have none.
+    // together). The beat is fitted to the time left before the camera settles, so the last line lands with it. The opening view's text is
+    // the introduction (below); the closing view has none.
     let shown = -2
     const leaving = new Map<HTMLElement, number>()
     const showText = (chapter: number, remaining: number) => {
@@ -216,8 +233,10 @@ export default function CinematicTowerHero({ scrollTo, stopAt, prepare = null }:
     }
 
     // ---------- The index ----------
-    const markIndex = (chapter: number, seconds: number) => {
-      const service = Math.min(SERVICES, Math.max(0, chapter))
+    /** The service picked from the index that the camera goes on to as soon as it lands, if any (TowerFilm.goTo). */
+    const picked = () => filmRef.current?.next ?? null
+    /** Lights a chapter's button: the one on screen, or the one just chosen. */
+    const lightIndex = (chapter: number) => {
       indexRefs.current.forEach((button, index) => {
         if (!button) return
         const on = index + 1 === chapter
@@ -225,11 +244,51 @@ export default function CinematicTowerHero({ scrollTo, stopAt, prepare = null }:
         if (on) button.setAttribute('aria-current', 'step')
         else button.removeAttribute('aria-current')
       })
+    }
+    const markIndex = (chapter: number, seconds: number) => {
+      const service = Math.min(SERVICES, Math.max(0, chapter))
+      // The service picked stays lit on the way there, through a view passed on the way (BMS goes by the opening view).
+      lightIndex(picked() ?? chapter)
       const bar = barRef.current
       if (bar) {
         bar.style.transition = seconds ? `transform ${seconds}s ${CAMERA_EASE}` : 'none'
         bar.style.setProperty('--progress', (service / SERVICES).toFixed(4))
       }
+    }
+
+    // ---------- The introduction ----------
+    // Over the opening view, a few words on the section stand at the left of the tower: the opening view's text (panelRefs[0]), shown and
+    // taken away as a service's is. It comes in as the camera lands on the view, and goes before the camera sets off from it for a service,
+    // however that is asked for: the camera waits INTRO_OUT for it, the button of the service chosen lit at once.
+    /** The move waiting for the introduction to go, and its timer. */
+    let departing: (() => void) | null = null
+    let departure = 0
+    /**
+     * The text to show for a chapter: the opening view's introduction stays away while the camera is about to leave the view, or only
+     * passes it on the way to a service picked (chosen mid-flight, or BMS from further on).
+     */
+    const textFor = (chapter: number) => (chapter === 0 && (departing || picked() !== null) ? -1 : chapter)
+    /** Sets the camera off for chapter `to` by `go`: at once, or once the introduction has gone. A later choice made meanwhile goes instead. */
+    const leaveIntro = (to: number, go: () => void) => {
+      if (!departing && shown !== 0) { go(); return }
+      lightIndex(to)
+      const waiting = !!departing
+      departing = go
+      if (waiting) return
+      showText(-1, 0)
+      departure = window.setTimeout(() => {
+        const move = departing
+        departing = null
+        move?.()
+      }, INTRO_OUT)
+    }
+    /** The page is leaving the film instead (back up to the section above): the move waiting on the introduction is called off. */
+    const stay = () => {
+      if (!departing) return
+      window.clearTimeout(departure)
+      departing = null
+      markIndex(0, 0)
+      showText(textFor(0), 0)
     }
 
     // ---------- The film ----------
@@ -256,7 +315,7 @@ export default function CinematicTowerHero({ scrollTo, stopAt, prepare = null }:
           // is used up: only a new gesture, made on this view, moves on.
           gestures?.spend(heading)
           stage.classList.add('is-arrived')
-          showText(chapter, 0)
+          showText(textFor(chapter), 0)
           markIndex(chapter, 0)
           if (chapter === 0 || chapter === LAST_CHAPTER) rest()
           if (framed !== chapter) frameOn(chapter, 0)
@@ -265,14 +324,16 @@ export default function CinematicTowerHero({ scrollTo, stopAt, prepare = null }:
         }
       },
       frame: (filmTime, remaining, move) => {
-        // The picture stands back as the flight in lands.
+        // The picture stands back as the flight in lands, and the introduction comes in with it.
         if (move.kind === 'opening') {
           if (!stoodBack && remaining <= OPEN_SECONDS) frameOn(0, Math.max(.4, remaining))
+          if (remaining <= TEXT_LEAD) showText(textFor(0), remaining)
           return
         }
-        // A service's text comes in as its scene can be recognised; across several chapters, halfway through the cross-fade.
-        if (move.kind === 'cut') { if (remaining <= move.seconds / 2 + .01) showText(move.to, remaining); return }
-        if (remaining <= TEXT_LEAD && inScene(move.to, filmTime)) showText(move.to, remaining)
+        // A service's text comes in as its scene can be recognised; across several chapters, halfway through the cross-fade. The
+        // introduction comes back as the camera lands on the opening view.
+        if (move.kind === 'cut') { if (remaining <= move.seconds / 2 + .01) showText(textFor(move.to), remaining); return }
+        if (remaining <= TEXT_LEAD && (move.to === 0 || inScene(move.to, filmTime))) showText(textFor(move.to), remaining)
       },
     })
     filmRef.current = film
@@ -319,9 +380,21 @@ export default function CinematicTowerHero({ scrollTo, stopAt, prepare = null }:
     gestures = listenForTowerGestures({
       owns: inside,
       passes,
-      step: direction => film.step(direction),
-      release,
+      // On from the opening view, the introduction goes first.
+      step: direction => {
+        if (direction > 0 && film.state === 'settled' && film.chapter === 0) leaveIntro(1, () => film.step(1))
+        else film.step(direction)
+      },
+      release: direction => {
+        stay()
+        release(direction)
+      },
     }, input.signal)
+    // The button chosen lights at once; the camera goes there now, or from wherever it lands if it is on its way (TowerFilm.goTo).
+    selectRef.current = chapter => {
+      lightIndex(chapter)
+      leaveIntro(chapter, () => film.goTo(chapter))
+    }
 
     // Scrolled to from either side, the page comes to rest on the film and goes no further. Only a wheel or a finger is held so: the
     // keyboard, the scrollbar and links (Skip the film) go where they are sent.
@@ -408,9 +481,11 @@ export default function CinematicTowerHero({ scrollTo, stopAt, prepare = null }:
     return () => {
       alive = false
       filmRef.current = null
+      selectRef.current = () => undefined
       film.dispose()
       window.clearTimeout(releaseTimer)
       window.clearTimeout(idleTimer)
+      window.clearTimeout(departure)
       beginning.disconnect()
       input.abort()
       resizer.disconnect()
@@ -448,6 +523,13 @@ export default function CinematicTowerHero({ scrollTo, stopAt, prepare = null }:
           {mode === 'film' && <div ref={surroundRef} className="home-film-surround" aria-hidden="true"><span style={{ backgroundImage: `url("${filmSurroundUrl()}")` }} /><i /></div>}
           {mode === 'film' && <div className="home-film-veil" aria-hidden="true" />}
 
+          {/* The opening view's introduction, at the left of the tower: the film shows it as the opening view's text; with reduced motion it stands. */}
+          <div className="home-film-intro-frame container-ems">
+            <div ref={element => { panelRefs.current[0] = element }} className="home-film-intro">
+              <TowerIntro />
+            </div>
+          </div>
+
           {mode === 'film' && (
             <>
               {/* Every service's text stands in the same column, one shown at a time as the camera lands on its scene. */}
@@ -464,7 +546,7 @@ export default function CinematicTowerHero({ scrollTo, stopAt, prepare = null }:
                   <ol>
                     {services.map(({ id, label, rail = label }, position) => (
                       <li key={id}>
-                        <button type="button" ref={element => { indexRefs.current[position] = element }} onClick={() => filmRef.current?.goTo(position + 1)} aria-label={rail === label ? undefined : `${rail}, ${label}`}>{rail}</button>
+                        <button type="button" ref={element => { indexRefs.current[position] = element }} onClick={() => selectRef.current(position + 1)} aria-label={rail === label ? undefined : `${rail}, ${label}`}>{rail}</button>
                       </li>
                     ))}
                   </ol>

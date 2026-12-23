@@ -587,6 +587,7 @@
 .home-page-shell .home-film-stage[data-text="iot"] .home-film-shade { --shade: .68; --shade-wide: 47%; }
 .home-page-shell .home-film-stage[data-text="ai"] .home-film-shade { --shade: .7; --shade-wide: 47%; --shade-at: 68%; }
 .home-page-shell .home-film-stage[data-text="twin"] .home-film-shade { --shade: .5; }
+.home-page-shell .home-film-stage[data-text="intro"] .home-film-shade { --shade: .42; --shade-wide: 40%; --shade-at: 30%; }
 .home-page-shell .home-film-stage.has-text .home-film-shade { opacity: 1; transition-duration: .9s; }
 /* The handover to the page: as the hero scrolls away after the film (--leave runs 0 to 1, set by the script) the picture sinks into the
    navy and the text and index clear, so the next section arrives without a hard edge. */
@@ -609,6 +610,7 @@
 .home-page-shell .home-film-veil { position: absolute; inset: 0; z-index: 6; background: var(--film-ground); opacity: calc(var(--leave, 0) * 1.15); pointer-events: none; }
 .home-page-shell .home-film-stage::after { position: absolute; inset: auto 0 0; z-index: 6; height: 45%; background: linear-gradient(0deg, var(--film-ground) 4%, rgba(1, 11, 31, 0)); opacity: calc(var(--leave, 0) * 5); pointer-events: none; content: ""; }
 .home-page-shell .home-film-stage .home-film-panels,
+.home-page-shell .home-film-stage .home-film-intro-frame,
 .home-page-shell .home-film-stage .home-film-index { opacity: calc(1 - var(--leave, 0) * 3.2); }
 
 /* ---------- A service's text: every service stands in the same column, one shown at a time ---------- */
@@ -668,6 +670,23 @@
 .home-page-shell .home-film-explore:active { opacity: .8; }
 .home-page-shell .home-film-explore:focus-visible { outline: 2px solid var(--film-signal); outline-offset: 4px; border-radius: 2px; }
 
+/* ---------- The opening view's introduction (CinematicTowerHero, TowerIntro) ----------
+   In the sky at the left of the tower: centred between the navigation and the skyline, about halfway down the picture (a taller block
+   starts under the navigation and runs on down). The same type as a service's text, a size smaller, straight on the film with the navy
+   pool behind it (data-text="intro"), and no panel. */
+.home-page-shell .home-film-intro-frame {
+  position: absolute; inset: 0 0 50%; z-index: 4; display: flex; flex-direction: column; padding-top: 5.5rem; pointer-events: none;
+}
+.home-page-shell .home-film-intro { width: min(25rem, 31%); margin-block: auto; }
+.home-page-shell .home-film-intro .home-film-label { color: var(--film-signal); }
+.home-page-shell .home-film-intro-heading { margin-top: 1.2rem; font-size: clamp(1.6rem, 2.15vw, 2.4rem); }
+.home-page-shell .home-film-intro .home-film-text { max-width: 22rem; margin-top: 1.35rem; }
+.home-page-shell .home-film-intro-hint {
+  display: flex; align-items: center; gap: .55rem; margin-top: 1.9rem; color: rgba(206, 221, 238, .9); font-size: .84rem; line-height: 1.4;
+  text-shadow: 0 1px 2px rgba(1, 11, 31, .7);
+}
+.home-page-shell .home-film-intro-hint > svg { flex: none; width: 1.1rem; height: 1.1rem; color: var(--film-signal); }
+
 /* ---------- How the text comes and goes with the camera ----------
    The script marks the service to show with is-shown once its scene can be recognised, and sets --beat so the last line lands as the
    camera settles. The lines come in one after another: a fade and a short rise, nothing else, so the type stays crisp. Leaving, they
@@ -677,20 +696,22 @@
    pointer. */
 .home-page-shell .home-film.is-film .home-film-panel { pointer-events: none; }
 .home-page-shell .home-film.is-film .home-film-panel.is-shown { pointer-events: auto; }
-.home-page-shell .home-film.is-film .home-film-panel > * {
+.home-page-shell .home-film.is-film :is(.home-film-panel, .home-film-intro) > * {
   opacity: 0; transform: translate3d(0, 14px, 0); transition: opacity .3s ease, transform 0s linear .35s; will-change: opacity, transform;
 }
-.home-page-shell .home-film.is-film .home-film-panel.is-shown > * {
+.home-page-shell .home-film.is-film :is(.home-film-panel, .home-film-intro).is-shown > * {
   opacity: 1; transform: none; transition: opacity .7s cubic-bezier(.22, 1, .36, 1), transform .9s cubic-bezier(.22, 1, .36, 1);
 }
-.home-page-shell .home-film.is-film .home-film-panel.is-shown > :nth-child(2) { transition-delay: var(--beat, .12s); }
-.home-page-shell .home-film.is-film .home-film-panel.is-shown > :nth-child(3) { transition-delay: calc(var(--beat, .12s) * 2); }
-.home-page-shell .home-film.is-film .home-film-panel.is-shown > :nth-child(4) { transition-delay: calc(var(--beat, .12s) * 3); }
-.home-page-shell .home-film.is-film .home-film-panel.is-shown > :nth-child(5) { transition-delay: calc(var(--beat, .12s) * 4); }
-/* Leaving, the text fades and drifts up, all of it together, as the camera sets off (the script then lets it drop back, out of sight). */
-.home-page-shell .home-film.is-film .home-film-panel.is-leaving > * {
+.home-page-shell .home-film.is-film :is(.home-film-panel, .home-film-intro).is-shown > :nth-child(2) { transition-delay: var(--beat, .12s); }
+.home-page-shell .home-film.is-film :is(.home-film-panel, .home-film-intro).is-shown > :nth-child(3) { transition-delay: calc(var(--beat, .12s) * 2); }
+.home-page-shell .home-film.is-film :is(.home-film-panel, .home-film-intro).is-shown > :nth-child(4) { transition-delay: calc(var(--beat, .12s) * 3); }
+.home-page-shell .home-film.is-film :is(.home-film-panel, .home-film-intro).is-shown > :nth-child(5) { transition-delay: calc(var(--beat, .12s) * 4); }
+/* Leaving, the text fades and drifts up, all of it together, as the camera sets off (the script then lets it drop back, out of sight). The
+   introduction fades a little quicker: the camera waits for it (INTRO_OUT). */
+.home-page-shell .home-film.is-film :is(.home-film-panel, .home-film-intro).is-leaving > * {
   transform: translate3d(0, -12px, 0); transition: opacity .5s ease, transform .65s cubic-bezier(.4, 0, .6, 1);
 }
+.home-page-shell .home-film.is-film .home-film-intro.is-leaving > * { transition-duration: .38s, .6s; }
 /* Wide screens: the services' text starts on one line from chapter to chapter (centred, a longer description would start higher). */
 @media (min-width: 1024px) and (min-height: 600px) and (min-aspect-ratio: 19/20) {
   .home-page-shell .home-film.is-film .home-film-panel.is-center {
@@ -763,6 +784,17 @@
   .home-page-shell .home-film-capabilities li + li { border-left: 1px solid var(--film-hair); }
   .home-page-shell .home-film-capabilities li > span { width: auto; font-size: .66rem; }
   .home-page-shell .home-film-explore { margin-top: .5rem; }
+  /* The introduction stands at the foot as well, the tower whole above it; the line running down over the index gives way to it. */
+  .home-page-shell .home-film-intro-frame { inset: 0; padding-top: 6rem; padding-bottom: calc(var(--index-foot) + 5rem); }
+  .home-page-shell .home-film-intro { width: min(30rem, 100%); margin-block: auto 0; }
+  .home-page-shell .home-film-intro-heading { margin-top: .9rem; font-size: clamp(1.45rem, 5.6vw, 2rem); }
+  .home-page-shell .home-film-intro .home-film-text { max-width: 26rem; margin-top: .95rem; }
+  .home-page-shell .home-film-intro-hint { margin-top: 1.3rem; }
+  .home-page-shell .home-film-stage.has-text[data-text="intro"] .home-film-cue { opacity: 0; visibility: hidden; transition: opacity .3s ease, visibility 0s linear .3s; }
+  /* Shorter than a service's text, the introduction needs the navy only as high as itself: the tower above keeps its light. */
+  .home-page-shell .home-film-stage[data-text="intro"] .home-film-shade {
+    background: linear-gradient(0deg, rgba(1, 11, 31, .9) 0%, rgba(1, 11, 31, .78) 18%, rgba(1, 11, 31, .45) 30%, rgba(1, 11, 31, 0) 42%);
+  }
 }
 /* Short landscape screens, such as a phone on its side: a compact column without the capabilities. */
 @media (max-height: 520px) and (min-aspect-ratio: 19/20) {
@@ -773,6 +805,11 @@
   .home-page-shell .home-film-cue { display: none; }
   .home-page-shell .home-film-text { margin-top: .5rem; font-size: .9rem; }
   .home-page-shell .home-film-explore { margin-top: .3rem; }
+  .home-page-shell .home-film-intro-frame { inset: 0; padding-top: 4.5rem; padding-bottom: calc(var(--index-foot) + 4.5rem); }
+  .home-page-shell .home-film-intro { width: min(22rem, 33%); }
+  .home-page-shell .home-film-intro-heading { margin-top: .65rem; font-size: clamp(1.3rem, 3.2vw, 1.8rem); }
+  .home-page-shell .home-film-intro .home-film-text { margin-top: .7rem; font-size: .85rem; line-height: 1.5; }
+  .home-page-shell .home-film-intro-hint { margin-top: .9rem; font-size: .8rem; }
 }
 
 /* ---------- Reduced motion: nothing plays; the tower stands in the section and the chapters follow as a list, each with a still of its scene ---------- */
