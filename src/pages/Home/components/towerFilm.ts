@@ -67,10 +67,17 @@ const HASTEN_AFTER = 1.5
 /** The cross-fade between two stills, for a jump across several chapters, in seconds. */
 const CUT_SECONDS = .7
 /**
- * BMS, the first service. Its flight from the opening view stops on the cutaway of the whole building for two seconds before the camera
- * climbs to the rooftop plant, so its button always goes that way: from the opening view, or back there first from anywhere else.
+ * BMS, the first service. Its flight from the opening view passes by the cutaway of the whole building before the camera climbs to the
+ * rooftop plant, so its button always goes that way: from the opening view, or back there first from anywhere else.
  */
 const BMS = 1
+/**
+ * How long a flight rests on a view on its way, in seconds. The BMS flight's video stands still on the cutaway for two seconds; it is
+ * played there for only this long, a beat, and goes on from where the camera sets off again.
+ */
+const STOP_SECONDS = .3
+/** Below this part of the film's own pace, forwards or back, the camera counts as standing still. */
+const STILL_PACE = .04
 /** How long a video takes to give way to the sharper still of its last frame, in ms. */
 const SETTLE_FADE = 260
 /** How much faster the opening plays when a gesture asks to move on while it is still flying in. */
@@ -121,6 +128,24 @@ const filmTimeAt = (map: readonly number[], elapsed: number) => {
   const index = Math.min(map.length - 1, Math.floor(at))
   const next = Math.min(map.length - 1, index + 1)
   return map[index] + (map[next] - map[index]) * Math.min(1, at - index)
+}
+/** A stretch of a flight's video passed over, from `at` to `to`, in seconds of the video. */
+interface FilmSkip { at: number; to: number }
+/**
+ * Where a flight stands still on its way (the BMS flight, on the cutaway), from its map: the longest stretch on which the film all but
+ * stops. All of it but its first STOP_SECONDS is passed over; null if the camera never stands still for longer.
+ */
+const stopOf = (map: readonly number[]): FilmSkip | null => {
+  let longest = { from: 0, to: 0 }
+  let from = 0
+  for (let index = 1; index <= map.length; index++) {
+    if (index < map.length && Math.abs(map[index] - map[index - 1]) < manifest.mapStep * STILL_PACE) continue
+    if (index - 1 - from > longest.to - longest.from) longest = { from, to: index - 1 }
+    from = index
+  }
+  const at = longest.from * manifest.mapStep + STOP_SECONDS
+  const to = longest.to * manifest.mapStep
+  return to > at ? { at, to } : null
 }
 /** Whether videos report each frame they present (all current browsers; older ones are followed frame by frame of the page instead). */
 const frameCallbacks = 'requestVideoFrameCallback' in HTMLVideoElement.prototype
@@ -388,8 +413,11 @@ export class TowerFilm {
   private async fly(to: number, maxWait = FALLBACK_WAIT) {
     const from = this.chapter
     const transition = manifest.transitions[Math.min(from, to)]
-    // The way on can stop at a view on its way (the BMS cutaway) and so take longer than the way back.
-    const move: FilmMove = { kind: 'flight', from, to, seconds: to > from ? transition.seconds : transition.secondsBack }
+    const map = to > from ? transition.forward : transition.back
+    // The way on can stop at a view on its way (the BMS cutaway), briefly: what its video holds of the stop beyond a beat is passed over.
+    const skip = stopOf(map)
+    const seconds = (to > from ? transition.seconds : transition.secondsBack) - (skip ? skip.to - skip.at : 0)
+    const move: FilmMove = { kind: 'flight', from, to, seconds }
     this.move = move
     const key = `${from}-${to}`
     if (!this.clips.get(key)?.objectUrl) {
@@ -408,10 +436,10 @@ export class TowerFilm {
       if (this.move !== move) return
       void this.fetchAhead(to, to + Math.sign(to - from), move.seconds + READING_MARGIN)
     })
-    void this.play(slot, move, to > from ? transition.forward : transition.back)
+    void this.play(slot, move, map, skip)
   }
 
-  private async play(slot: VideoSlot, move: FilmMove, map: readonly number[] | null) {
+  private async play(slot: VideoSlot, move: FilmMove, map: readonly number[] | null, skip: FilmSkip | null = null) {
     const { video } = slot
     slot.busy = true
     this.playing = slot
@@ -421,7 +449,7 @@ export class TowerFilm {
     this.videos.forEach(other => { if (other !== slot) this.retire(other) })
     video.classList.remove('is-fading')
     video.classList.add('is-on')
-    this.follow(slot, move, map)
+    this.follow(slot, move, map, skip)
     let ended = false
     const end = () => {
       if (ended || this.move !== move) return
@@ -445,13 +473,24 @@ export class TowerFilm {
     }
   }
 
-  /** Reports each frame the move puts on screen, with the film time it shows, for the text to follow. */
-  private follow(slot: VideoSlot, move: FilmMove, map: readonly number[] | null) {
+  /**
+   * Reports each frame the move puts on screen, with the film time it shows, for the text to follow; and passes over the stretch to skip
+   * (the video, fetched whole, goes on from the frame after it at once, the view on screen the same).
+   */
+  private follow(slot: VideoSlot, move: FilmMove, map: readonly number[] | null, skip: FilmSkip | null) {
     const { video } = slot
+    let skipped = 0
     const report = (mediaTime: number) => {
       if (this.move !== move) return false
+      let time = mediaTime
+      if (skip && !skipped && time >= skip.at) {
+        skipped = skip.to - skip.at
+        if (time < skip.to) video.currentTime = skip.to
+      }
+      if (skip && skipped) time = Math.max(time, skip.to)
       const rate = video.playbackRate || 1
-      this.handlers.frame(map ? filmTimeAt(map, mediaTime) : 0, Math.max(0, move.seconds - mediaTime) / rate, move)
+      // The move's seconds leave out the stretch skipped, which the video still counts until it is passed.
+      this.handlers.frame(map ? filmTimeAt(map, time) : 0, Math.max(0, move.seconds + skipped - time) / rate, move)
       return !video.ended
     }
     if (frameCallbacks) {
