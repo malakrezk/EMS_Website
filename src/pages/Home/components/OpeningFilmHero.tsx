@@ -52,6 +52,12 @@ export default function OpeningFilmHero({ onAhead, onExplore }: OpeningFilmHeroP
       if (event.target instanceof Element && event.target.closest('.home-opening-controls button')) return
       film.retrySound()
     }
+    const activateSound = (event: PointerEvent) => {
+      // Mouse activation starts on press, touch and pen activation on release.
+      if ((event.pointerType === 'mouse') === (event.type === 'pointerdown')) retrySound(event)
+    }
+    window.addEventListener('pointerdown', activateSound, true)
+    window.addEventListener('pointerup', activateSound, true)
     window.addEventListener('click', retrySound)
     window.addEventListener('keydown', retrySound)
     film.want(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
@@ -72,6 +78,8 @@ export default function OpeningFilmHero({ onAhead, onExplore }: OpeningFilmHeroP
     const onScroll = () => onAheadRef.current()
     window.addEventListener('scroll', onScroll, { passive: true, once: true })
     return () => {
+      window.removeEventListener('pointerdown', activateSound, true)
+      window.removeEventListener('pointerup', activateSound, true)
       window.removeEventListener('click', retrySound)
       window.removeEventListener('keydown', retrySound)
       window.removeEventListener('scroll', onScroll)

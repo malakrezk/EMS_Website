@@ -200,9 +200,12 @@ export default function Navbar() {
             <div className="flex max-h-[calc(100svh-82px)] flex-col gap-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6">
               {links.map((link, index) => (
                 <motion.div key={link.to} initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: index * 0.04 }}>
+                  {/* Closed on the click itself, so the page is let go at once: a link to the page already open (Home, on the home page)
+                      moves it, back up to the top. */}
                   <NavLink
                     to={link.to}
                     end={link.to === '/'}
+                    onClick={() => setOpen(false)}
                     className={({ isActive }) => cn(
                       'block rounded-md px-4 py-3 text-base font-medium transition-colors',
                       (overHomeSolutions ? link.to === '/solutions' : isActive) ? 'bg-white/10 text-white' : 'text-white/80 hover:bg-white/5 hover:text-white'

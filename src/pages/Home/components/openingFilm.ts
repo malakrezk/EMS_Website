@@ -68,10 +68,9 @@ export class OpeningFilm {
   constructor(private readonly players: readonly HTMLVideoElement[], private readonly handlers: OpeningFilmHandlers) {
     const { signal } = this.listeners
     players.forEach((video, index) => {
-      // Muted and inline, so it may play by itself, on phones too.
-      video.muted = true
-      video.defaultMuted = true
-      video.setAttribute('muted', '')
+      // Only the standby player starts muted. sync() applies the visitor's choice before play().
+      video.defaultMuted = index !== this.on
+      video.muted = video.defaultMuted
       video.disableRemotePlayback = true
       video.addEventListener('playing', () => this.show(index), { signal })
       video.addEventListener('timeupdate', () => this.follow(index), { signal })
@@ -91,6 +90,7 @@ export class OpeningFilm {
 
   /** The visitor wants it to play, or not. */
   want(wanted: boolean) {
+    if (wanted && !this.wanted) this.retrySound()
     this.wanted = wanted
     this.handlers.playing(wanted)
     this.sync()
@@ -139,7 +139,12 @@ export class OpeningFilm {
       return
     }
     const key = `${this.variant}-${this.part + 1}`
-    if (!this.holds[this.on]) { this.asked = performance.now(); this.load(this.on, key) }
+    if (!this.holds[this.on]) {
+      video.muted = !this.sound || !this.near
+      video.volume = 1
+      this.unmutedAt = this.asked = performance.now()
+      this.load(this.on, key)
+    }
     if (video.readyState < 3) this.watch(video.classList.contains('is-on') ? PATIENCE.later : PATIENCE.start)
     this.voice()
     this.play(video)
