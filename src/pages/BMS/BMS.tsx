@@ -1,12 +1,13 @@
 import { useEffect } from 'react'
 import PageBackground from '../../components/common/PageBackground'
-import BMSHero from './components/BMSHero'
+import ServiceHero from '../../components/ui/ServiceHero'
 import BMSOverview from './components/BMSOverview'
 import BMSServices from './components/BMSServices'
 import BMSIndustries from './components/BMSIndustries'
 import BMSTechnologyDiagram from './components/BMSTechnologyDiagram'
 import BMSWhyEMS from './components/BMSWhyEMS'
 import BMSConsultationCTA from './components/BMSConsultationCTA'
+import { bmsHero } from './BMS.data'
 import './BMS.css'
 
 export default function BMS() {
@@ -34,7 +35,7 @@ export default function BMS() {
 
   return <div className="bms-page engineering-page-background text-white">
     <PageBackground />
-    <BMSHero />
+    <ServiceHero content={bmsHero} titleId="bms-title" next="bms-overview" />
     <BMSOverview />
     <BMSServices />
     <BMSIndustries />

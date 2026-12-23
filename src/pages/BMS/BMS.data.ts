@@ -2,17 +2,29 @@ import {
   HiOutlineBuildingOffice2, HiOutlineAdjustmentsHorizontal, HiOutlineBolt,
   HiOutlineLightBulb, HiOutlineCpuChip, HiOutlineCubeTransparent,
   HiOutlineSignal, HiOutlineChartBarSquare, HiOutlineSparkles,
-  HiOutlineShieldCheck, HiOutlineBuildingStorefront, HiOutlineHeart,
+  HiOutlineBuildingStorefront, HiOutlineHeart,
   HiOutlineHomeModern, HiOutlineServerStack,
 } from 'react-icons/hi2'
 import { images } from '../../constants/images'
+import type { ServiceHeroContent } from '../../types/content.types'
+import { filmStill } from '../../utils/filmStill'
 
-export const bmsSystems = [
-  { name: 'HVAC', icon: HiOutlineAdjustmentsHorizontal, label: 'Comfort & climate' },
-  { name: 'Energy', icon: HiOutlineBolt, label: 'Power & metering' },
-  { name: 'Lighting', icon: HiOutlineLightBulb, label: 'Coordinated control' },
-  { name: 'Security', icon: HiOutlineShieldCheck, label: 'Connected oversight' },
-]
+/** The page's opening, in the layout of the BMS text in the Home page's tower film, over the same scene: the tower's rooftop plant. */
+export const bmsHero: ServiceHeroContent = {
+  label: 'Building Management Systems',
+  title: 'Intelligent Buildings.',
+  accent: 'Smarter Performance.',
+  points: [
+    'Centralized monitoring & control', 'HVAC, lighting & power automation', 'Security & life-safety integration', 'Real-time energy optimization',
+    'Advanced analytics & Digital Twin integration',
+  ],
+  crumb: 'BMS',
+  image: filmStill(
+    [images.serviceHeroBmsSd, images.serviceHeroBmsHd, images.serviceHeroBmsQhd],
+    // Where the screen is narrower than the scene, it keeps the tower's dark glass and lit balconies behind the words, the plant beside them.
+    'The rooftop plant of a smart tower at dusk: air handling units, chillers and control panels linked by glowing lines', '30% 45%',
+  ),
+}
 
 /**
  * Each capability is shown with the real EMS screen that best illustrates it.
