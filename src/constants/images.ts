@@ -99,6 +99,8 @@ export const images = {
   "investorsWater": "/investors-water.mp4",
   "industryWaterDashboard": "/industry-water-dashboard.webp",
   "parkLaneCompounds": "/park-lane-compounds.mp4",
+  "parkLaneCompoundsReel": "/park-lane-compounds-reel.mp4",
+  "parkLaneCompoundsPoster": "/park-lane-compounds-poster.webp",
   "industryMallsDashboard": "/industry-malls-dashboard.webp",
   "cn05Buildings": "/cn-05-buildings.mp4",
   "industryTowersDashboard": "/industry-towers-dashboard.webp",
