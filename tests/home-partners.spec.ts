@@ -12,7 +12,7 @@ for (const width of [1440, 1366, 1024, 768, 390, 375]) {
     const cards = section.locator('.home-partner-logo-card:not([aria-hidden="true"])')
     await expect(cards).toHaveCount(2)
     await expect(section.locator('.home-partner-logo-card[aria-hidden="true"]').first()).toBeHidden()
-    await expect(section.getByRole('button', { name: 'Pause partner logos' })).toBeHidden()
+    await expect(section.getByRole('button')).toHaveCount(0)
     for (const name of ['Siemens', 'Oracle']) {
       const logo = section.getByAltText(`${name} logo`)
       await expect(logo).toHaveAttribute('src', `/${name.toLowerCase()}.png`)
@@ -37,10 +37,13 @@ for (const width of [1440, 1366, 1024, 768, 390, 375]) {
     await expect(section).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
     await expect(section).toHaveCSS('background-image', 'none')
     await expect(section.getByRole('heading', { name: 'Powered By' })).toBeVisible()
-    // A line on the partners under the heading, centred over the logos.
+    // A line on the partners under the heading, centred over the logos, at the site's lead size (a step up from the section copy).
     const line = section.getByText('Advanced technologies behind our intelligent engineering solutions.')
     await expect(line).toBeVisible()
     await expect(line).toHaveCSS('text-align', 'center')
+    const lead = await page.evaluate(() => { const probe = document.createElement('p'); probe.style.fontSize = 'var(--text-lead)'; document.body.append(probe); const size = getComputedStyle(probe).fontSize; probe.remove(); return size })
+    await expect(line).toHaveCSS('font-size', lead)
+    expect(parseFloat(lead)).toBeGreaterThanOrEqual(16)
     await expect(section.locator('.home-partners-grid')).toHaveCount(0)
     await expect(page.locator('.home-page-shell > .projects-bg > .projects-bg-floor')).toBeHidden()
     expect(await section.locator('.home-partners-gallery').evaluate(element => parseFloat(getComputedStyle(element).marginTop))).toBe(40)
@@ -55,7 +58,7 @@ for (const width of [1440, 1366, 1024, 768, 390, 375]) {
 }
 
 for (const width of [1440, 390]) {
-  test(`home partners turn on a ring that stops under the pointer and by its button at ${width}px`, async ({ page }) => {
+  test(`home partners turn on a ring that stops under the pointer at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     await page.emulateMedia({ reducedMotion: 'no-preference' })
     await page.goto('/')
@@ -71,24 +74,18 @@ for (const width of [1440, 390]) {
     const angle = () => ring.evaluate(element => getComputedStyle(element).transform)
     const before = await angle()
     await expect.poll(angle).not.toBe(before)
-    // Under the pointer it stops, and its button stops and starts it for the keyboard and touch.
+    // Under the pointer it stops, and it turns on again when the pointer leaves; there is no button under the logos.
     await section.locator('.home-partners-stage').hover()
     await expect(ring).toHaveCSS('animation-play-state', 'paused')
     await page.mouse.move(0, 0)
     await expect(ring).toHaveCSS('animation-play-state', 'running')
-    await section.getByRole('button', { name: 'Pause partner logos' }).click()
-    await page.mouse.move(0, 0)
-    await expect(ring).toHaveCSS('animation-play-state', 'paused')
-    await section.getByRole('button', { name: 'Play partner logos' }).click()
-    await page.mouse.move(0, 0)
-    await expect(ring).toHaveCSS('animation-play-state', 'running')
+    await expect(section.getByRole('button')).toHaveCount(0)
     // The ring stays within the page.
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
-    // With reduced motion it stands still, without the button.
+    // With reduced motion it stands still.
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await expect(ring).toHaveCSS('animation-name', 'none')
     await expect(ring).toHaveCSS('transform', 'none')
-    await expect(section.getByRole('button', { name: /partner logos/ })).toBeHidden()
     await expect(page.getByRole('heading', { name: 'Powered By', exact: true })).toBeVisible()
   })
 }
