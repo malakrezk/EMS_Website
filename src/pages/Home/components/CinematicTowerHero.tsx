@@ -161,7 +161,7 @@ export default function CinematicTowerHero({ scrollTo, stopAt, prepare = null }:
     // The film covers the stage, cropped around the scene's subject: its top and bottom on very wide screens, its sides on upright ones.
     const box = { width: 0, height: 0, mediaWidth: 0, mediaHeight: 0, open: { scale: 1, left: 0, top: 0 } }
     let framed = 0
-    /** Whether the picture stands back, as in the opening view at rest (the fly-in fills the screen until it lands). */
+    /** Whether the picture stands back, as in the opening view (the fly-in included). */
     let stoodBack = false
     const measure = () => {
       const { width, height } = stage.getBoundingClientRect()
@@ -317,7 +317,7 @@ export default function CinematicTowerHero({ scrollTo, stopAt, prepare = null }:
             showText(-1, 0)
             stage.classList.add('is-exploring')
           }
-          // The fly-in fills the screen; the picture stands back only as it lands (see the frames below).
+          // The fly-in plays in the opening view's own frame (set below), so only the moves between views reframe the picture.
           if (move.kind !== 'opening') frameOn(move.to, move.seconds)
           markIndex(move.to, move.kind === 'opening' ? 0 : move.seconds)
         }
@@ -336,9 +336,8 @@ export default function CinematicTowerHero({ scrollTo, stopAt, prepare = null }:
         }
       },
       frame: (filmTime, remaining, move) => {
-        // The picture stands back as the flight in lands, and the introduction comes in with it.
+        // The introduction comes in as the flight in lands.
         if (move.kind === 'opening') {
-          if (!stoodBack && remaining <= OPEN_SECONDS) frameOn(0, Math.max(.4, remaining))
           if (remaining <= TEXT_LEAD) showText(textFor(0), remaining)
           return
         }
@@ -350,7 +349,9 @@ export default function CinematicTowerHero({ scrollTo, stopAt, prepare = null }:
     })
     filmRef.current = film
     showText(-1, 0)
-    frameOn(0, 0, false)
+    // The flight in plays where the opening view rests, standing back on a wide screen from its first frame. Filling the screen and standing
+    // back only as it landed, the picture shrank and slid while the camera still flew in, and seemed to pull back against it with a jolt.
+    frameOn(0, 0)
     markIndex(0, 0)
 
     // ---------- The page around the film ----------
