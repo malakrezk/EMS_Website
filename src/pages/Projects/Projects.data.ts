@@ -19,7 +19,7 @@ export const projectCardImages: Partial<Record<string, string>> = {
 	'data-center-operations': images.dataCenterControlRoom,
 	'zia-building-complex': images.ziaSmartBuildingPoster,
 	'water-treatment-plant-automation': images.sectorWaterInvestors,
-	'industrial-scada-system': images.serviceScadaControlRoom,
+	'industrial-scada-system': images.parkLaneControlRoom,
 }
 
 export interface GalleryItem {
