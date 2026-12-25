@@ -10,7 +10,7 @@ import Container from '../../../components/layout/Container'
 import { useNearView } from '../../../hooks/useNearView'
 import type { VideoClip } from '../../../types/content.types'
 import '../Home.css'
-import { ease, homeCaseStudies, homeMobileApplicationService } from '../Home.data'
+import { ease, homeCaseStudies, homeCaseStudyCta, homeMobileApplicationService } from '../Home.data'
 import SectionTitle from '../components/SectionTitle'
 
 const caseStudyCardClassName = 'home-case-card group relative flex min-h-[500px] flex-col overflow-hidden rounded-2xl border border-[rgba(74,169,220,0.28)] bg-[radial-gradient(circle_at_0%_0%,rgba(74,169,220,.16),transparent_40%),linear-gradient(135deg,var(--paint-blue-36)_0%,var(--paint-blue-31)_50%,var(--paint-blue-18)_100%)] shadow-[0_20px_40px_rgba(0,0,0,.35)] transition-all duration-500 ease-out md:hover:-translate-y-2 md:hover:border-[rgba(74,169,220,0.5)] md:hover:bg-[radial-gradient(circle_at_0%_0%,rgba(74,169,220,.24),transparent_42%),linear-gradient(135deg,var(--paint-blue-36)_0%,var(--paint-blue-31)_50%,var(--paint-blue-18)_100%)] md:hover:shadow-[0_26px_54px_rgba(0,0,0,.4),0_0_30px_rgba(74,169,220,.22)]'
@@ -114,7 +114,7 @@ export default function CaseStudiesSection({ reducedMotion }: CaseStudiesSection
               <div className="mt-4 space-y-1.5 border-t border-white/10 pt-4">
                 {project.highlights.map(highlight => <p key={highlight} className="home-case-highlight">{highlight}</p>)}
               </div>
-              <Link to={`/projects/${project.id}`} className="mt-auto inline-flex w-fit items-center gap-2 pt-5 home-case-link text-paint-muted transition hover:gap-3 hover:text-paint-accent focus-visible:text-paint-accent">Read the full story <HiOutlineArrowUpRight className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" /></Link>
+              <Link to={homeCaseStudyCta.to} className="mt-auto inline-flex w-fit items-center gap-2 pt-5 home-case-link text-paint-muted transition hover:gap-3 hover:text-paint-accent focus-visible:text-paint-accent">{homeCaseStudyCta.label} <HiOutlineArrowUpRight className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" /></Link>
             </div>
           </motion.article>)}
           <motion.article initial={reducedMotion ? false : { opacity: 0, y: 34, scale: .96 }} whileInView={{ opacity: 1, y: 0, scale: 1 }} viewport={{ once: true, margin: '-80px' }} transition={{ duration: .75, ease }} className={caseStudyCardClassName}>

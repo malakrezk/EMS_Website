@@ -3,7 +3,6 @@ import HeroSection from './components/HeroSection'
 import OverviewSection from './components/OverviewSection'
 import ProjectsSection from './components/ProjectsSection'
 import ServicesSection from './components/ServicesSection'
-import TechnologySection from './components/TechnologySection'
 
 import { Navigate, useParams } from 'react-router-dom'
 import { industries } from '../../data/industries'
@@ -19,8 +18,6 @@ export default function IndustryDetails() {
     <OverviewSection industry={industry} />
 
     <ServicesSection industry={industry} />
-
-    <TechnologySection />
 
     <ProjectsSection industry={industry} />
 

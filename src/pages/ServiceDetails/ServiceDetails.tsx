@@ -8,9 +8,8 @@ import IndustriesSection from './components/IndustriesSection'
 import OverviewSection from './components/OverviewSection'
 import ProcessSection from './components/ProcessSection'
 import RelatedWorkSection from './components/RelatedWorkSection'
-import TechnologySection from './components/TechnologySection'
 import TrustSection from './components/TrustSection'
-import { projectByService, serviceHeroes } from './ServiceDetails.data'
+import { hiddenServiceSections, projectByService, relatedWorkOverrides, serviceHeroes, type ServiceSectionId } from './ServiceDetails.data'
 
 import { Navigate, useParams } from 'react-router-dom'
 import { projects } from '../../data/projects'
@@ -20,10 +19,11 @@ export default function ServiceDetails() {
   const { serviceId } = useParams()
   const service = services.find((item) => item.id === serviceId)
   const hero = service && serviceHeroes[service.id]
-  if (!service || !hero) return <Navigate to="/services" replace />
+  if (!service || !hero) return <Navigate to="/solutions" replace />
   const relatedProject = projects.find(project => project.id === projectByService[service.id]) || projects[0]
   const relatedServices = services.filter(item => item.id !== service.id).slice(0, 3)
   const architecture = [service.capabilities[0], 'Controllers & gateways', service.label, 'ZETA platform', 'Operations dashboard']
+  const shows = (section: ServiceSectionId) => !hiddenServiceSections[service.id]?.includes(section)
 
   return (
     <div className="service-detail-page engineering-page-background overflow-hidden text-white">
@@ -34,19 +34,17 @@ export default function ServiceDetails() {
 
       <CapabilitiesSection service={service} />
 
-      <ArchitectureSection architecture={architecture} />
+      {shows('architecture') && <ArchitectureSection architecture={architecture} />}
 
-      <TechnologySection />
-
-      <IndustriesSection />
+      {shows('industries') && <IndustriesSection />}
 
       <ProcessSection />
 
-      <GallerySection service={service} />
+      {shows('gallery') && <GallerySection service={service} />}
 
-      <TrustSection />
+      {shows('trust') && <TrustSection />}
 
-      <RelatedWorkSection relatedProject={relatedProject} relatedServices={relatedServices} />
+      <RelatedWorkSection relatedProject={relatedProject} relatedServices={relatedServices} moreServices={shows('more-services')} picture={relatedWorkOverrides[service.id]} />
 
       <ContactSection service={service} />
     </div>

@@ -7,8 +7,6 @@ import {
   HiOutlineShieldCheck, HiOutlineUserGroup
 } from 'react-icons/hi2'
 
-export const technologies = ['BMS', 'SCADA', 'IoT', 'Artificial Intelligence', 'Digital Twin', 'Modbus', 'OPC UA', 'BACnet']
-
 export const process = ['Consultation', 'System Design', 'Engineering', 'Installation', 'Commissioning', 'Lifecycle Support']
 
 export const industries = ['Oil & Gas', 'Commercial Buildings', 'Hospitals', 'Factories', 'Airports', 'Utilities', 'Water Treatment', 'Data Centers']
@@ -37,11 +35,26 @@ export const projectByService: Record<string, string> = {
   'robotics-iot': 'industrial-scada-system',
 }
 
+/** Sections of the shared service page a service goes without. */
+export type ServiceSectionId = 'architecture' | 'industries' | 'gallery' | 'trust' | 'more-services'
+export const hiddenServiceSections: Partial<Record<string, ServiceSectionId[]>> = {
+  scada: ['architecture', 'industries', 'gallery', 'trust', 'more-services'],
+}
+
 export const overviewStats: [string, string][] = [['Unified', 'Visibility'], ['Live', 'System data'], ['Connected', 'Operations']]
 
-/** Per-service overview pictures; other services show the shared engineering photo. `position` sets where a tall picture is cropped. */
-export const overviewOverrides: Partial<Record<string, { image: string; alt: string; position?: string }>> = {
+/** A picture a service shows in place of the shared one. `position` sets where it is cropped. */
+export interface ServicePicture { image: string; alt: string; position?: string }
+
+/** Per-service overview pictures; other services show the shared engineering photo. */
+export const overviewOverrides: Partial<Record<string, ServicePicture>> = {
+  scada: { image: images.serviceScadaStationDashboard, alt: 'EMS SCADA dashboard for the Choueifat sewage lifting station: its valves, sump levels and pumps around a 3D model of the site' },
   'robotics-iot': { image: images.serviceRoboticsCommandHub, alt: 'EMS AI robotics assistant surrounded by dashboards, a live factory feed and robotic arm schematics', position: 'center 22%' },
+}
+
+/** Per-service pictures for the related project under See it in action; other services show the project's own photo. */
+export const relatedWorkOverrides: Partial<Record<string, ServicePicture>> = {
+  scada: { image: images.serviceScadaGeneratorDashboard, alt: 'EMS SCADA dashboard for the Choueifat station generator room: electrical parameters, fleet status and fuel tanks around a 3D model of the generator' },
 }
 
 /**

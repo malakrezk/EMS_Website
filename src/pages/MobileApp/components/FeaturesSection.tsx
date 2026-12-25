@@ -1,4 +1,5 @@
 import { motion, useReducedMotion } from 'framer-motion'
+import type { CSSProperties } from 'react'
 import Container from '../../../components/layout/Container'
 import PhoneMockup from '../../../components/ui/PhoneMockup'
 import { ease, features } from '../MobileApp.data'
@@ -21,18 +22,18 @@ export default function FeaturesSection() {
           <h2 id="app-features-title">{features.title}</h2>
         </motion.div>
 
-        {/* Each feature is told by its own screen; the sides alternate down the page. */}
+        {/* Each feature is told by its own screen in a panel of one shared height; the sides alternate down the page. */}
         <div className="app-feature-list">
           {features.items.map((feature, index) => (
             <article key={feature.id} className={`app-feature ${index % 2 === 1 ? 'is-reversed' : ''}`}>
-              <motion.div className="app-feature-media" {...reveal()}>
+              <motion.div className={`app-feature-media ${feature.phone ? 'has-phone' : ''}`} {...reveal()}>
                 {feature.phone ? (
                   <div className="app-feature-pair">
                     <PhoneMockup src={feature.phone.src} alt={feature.phone.alt} />
                     <AppCloseUp image={feature.image} className="app-feature-overlay" />
                   </div>
                 ) : (
-                  <AppCloseUp image={feature.image} className="app-feature-closeup" />
+                  <AppCloseUp image={feature.image} className="app-feature-closeup" style={{ '--ratio': (feature.image.width / feature.image.height).toFixed(3) } as CSSProperties} />
                 )}
               </motion.div>
               <motion.div className="app-feature-copy" {...reveal(.12)}>

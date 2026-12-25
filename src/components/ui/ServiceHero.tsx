@@ -59,7 +59,7 @@ export default function ServiceHero({ content, ...copy }: ServiceHeroProps) {
       <Container className="service-hero-layout">
         <nav aria-label="Breadcrumb" className="service-hero-breadcrumb">
           <Link to="/">Home</Link><HiOutlineChevronRight aria-hidden="true" />
-          <Link to="/services">Services</Link><HiOutlineChevronRight aria-hidden="true" />
+          <Link to="/solutions">Solutions</Link><HiOutlineChevronRight aria-hidden="true" />
           <span aria-current="page">{content.crumb}</span>
         </nav>
         <ServiceHeroCopy text={content} {...copy} />

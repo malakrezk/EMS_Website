@@ -26,7 +26,7 @@ export default function TwinWhere() {
             </figure>
             <h3 className="twin-subheading">{project.name}</h3>
             <p className="twin-body">{project.description}</p>
-            <Link to={`/projects/${project.id}`} className="twin-link">Read the project<HiOutlineArrowUpRight aria-hidden="true" /></Link>
+            <Link to="/contact" className="twin-link">Discuss your project<HiOutlineArrowUpRight aria-hidden="true" /></Link>
           </Reveal>
         </div>
       </Container>

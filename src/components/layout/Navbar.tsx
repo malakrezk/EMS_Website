@@ -2,13 +2,11 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { HiOutlineBars3, HiOutlineGlobeAlt, HiOutlineShoppingCart, HiOutlineXMark } from 'react-icons/hi2'
 import { Link, NavLink, useLocation } from 'react-router-dom'
-import { navigation } from '../../config/navigationConfig'
+import { navigation as links } from '../../config/navigationConfig'
 import { images } from '../../constants/images'
 import { useCart } from '../../context/CartContext'
 import { useAppTheme } from '../../hooks/useAppTheme'
 import { cn } from '../../utils/cn'
-
-const links = navigation.filter(link => link.to !== '/services')
 
 const regions = [
   { name: 'Egypt', flag: images.egypt },
@@ -17,15 +15,16 @@ const regions = [
 ]
 
 // The header shows one row with dividers; the mobile menu leaves the dividers out, since its row can wrap and a divider would end a line.
+// The header row only appears from xl and the mobile menu only below lg, so the xl: sizes set the header's smaller flags and type alone.
 function NavbarRegions({ className = '', dividers = true }) {
   return (
-    <div role="group" className={cn("max-w-full items-center gap-3 font-['Manrope'] text-[11px] font-semibold text-white/85", className)} aria-label="EMS regional presence">
-      <HiOutlineGlobeAlt aria-hidden="true" className="h-[18px] w-[18px] shrink-0 text-paint-blue-54" />
+    <div role="group" className={cn("max-w-full items-center gap-3 font-['Manrope'] text-[11px] font-semibold text-white/85 xl:text-[10px]", className)} aria-label="EMS regional presence">
+      <HiOutlineGlobeAlt aria-hidden="true" className="h-[18px] w-[18px] shrink-0 text-paint-blue-54 xl:h-4 xl:w-4" />
       {regions.map(({ name, flag }, index) => (
         <Fragment key={name}>
-          {dividers && index > 0 && <span aria-hidden="true" className="h-4 w-px shrink-0 bg-paint-blue-64/25" />}
+          {dividers && index > 0 && <span aria-hidden="true" className="h-4 w-px shrink-0 bg-paint-blue-64/25 xl:h-3.5" />}
           <div className="flex items-center gap-1.5 whitespace-nowrap">
-            <img src={flag} alt={`${name} flag`} width="21" height="14" className="h-3.5 w-[21px] shrink-0 rounded-[2px] object-cover shadow-[0_0_0_1px_rgba(255,255,255,.12)]" />
+            <img src={flag} alt={`${name} flag`} width="21" height="14" className="h-3.5 w-[21px] shrink-0 rounded-[2px] object-cover shadow-[0_0_0_1px_rgba(255,255,255,.12)] xl:h-3 xl:w-[18px]" />
             <span>{name}</span>
           </div>
         </Fragment>
@@ -159,7 +158,8 @@ export default function Navbar() {
           })}
         </div>
 
-        <div className="flex items-center justify-self-end gap-2 xl:gap-4">
+        {/* xl:-mr-4 sets the cart and the regions a little into the right gutter. */}
+        <div className="flex items-center justify-self-end gap-2 xl:-mr-4 xl:gap-4">
           <Link
             to={itemCount > 0 ? '/cart' : '/store'}
             aria-label={itemCount > 0 ? `Open cart with ${itemCount} items` : 'Open products page'}

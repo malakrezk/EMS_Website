@@ -1,6 +1,6 @@
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { HiMiniCheck, HiOutlineArrowRight, HiOutlineCursorArrowRays } from 'react-icons/hi2'
 import { Link } from 'react-router-dom'
 import { towerChapters, towerIntro, towerMaster, type TowerChapter, type TowerChapterCopy } from '../Home.data'
@@ -72,9 +72,13 @@ function ServiceText({ chapter, copy }: { chapter: TowerChapter; copy: TowerChap
   )
 }
 
+/** A sector's place in its list, for Home.css to bring the sectors in one after another. */
+type SectorStyle = CSSProperties & { '--order': number }
+
 /**
  * The opening view's introduction: a small label, the headline in the serif of the services' headings, a line on the section, the sectors
- * it serves (one under another, each after its icon, as words only) and how to go through it, one block to a line as it comes in.
+ * it serves (one under another, each after its icon in a lit badge, as words only) and how to go through it, one block to a line as it
+ * comes in; the sectors one after another, in their order.
  */
 function TowerIntro() {
   return (
@@ -83,7 +87,10 @@ function TowerIntro() {
       <h2 className="home-film-heading home-film-intro-heading">{towerIntro.title}{' '}<span className="home-film-heading-accent">{towerIntro.accent}</span></h2>
       <p className="home-film-text">{towerIntro.text}</p>
       <ul className="home-film-intro-sectors" aria-label={towerIntro.sectorsLabel}>
-        {towerIntro.sectors.map(({ id, name, icon: Icon }) => <li key={id}><Icon aria-hidden="true" />{name}</li>)}
+        {towerIntro.sectors.map(({ id, name, icon: Icon }, order) => {
+          const style: SectorStyle = { '--order': order }
+          return <li key={id} style={style}><span className="home-film-intro-sector-badge" aria-hidden="true"><Icon /></span>{name}</li>
+        })}
       </ul>
       <p className="home-film-intro-hint"><HiOutlineCursorArrowRays aria-hidden="true" />{towerIntro.hint}</p>
     </>
@@ -154,7 +161,7 @@ export default function CinematicTowerHero({ scrollTo, stopAt, prepare = null }:
     // The film covers the stage, cropped around the scene's subject: its top and bottom on very wide screens, its sides on upright ones.
     const box = { width: 0, height: 0, mediaWidth: 0, mediaHeight: 0, open: { scale: 1, left: 0, top: 0 } }
     let framed = 0
-    /** Whether the picture stands back, as in the opening view at rest (the fly-in fills the screen until it lands). */
+    /** Whether the picture stands back, as in the opening view (the fly-in included). */
     let stoodBack = false
     const measure = () => {
       const { width, height } = stage.getBoundingClientRect()
@@ -310,7 +317,7 @@ export default function CinematicTowerHero({ scrollTo, stopAt, prepare = null }:
             showText(-1, 0)
             stage.classList.add('is-exploring')
           }
-          // The fly-in fills the screen; the picture stands back only as it lands (see the frames below).
+          // The fly-in plays in the opening view's own frame (set below), so only the moves between views reframe the picture.
           if (move.kind !== 'opening') frameOn(move.to, move.seconds)
           markIndex(move.to, move.kind === 'opening' ? 0 : move.seconds)
         }
@@ -329,9 +336,8 @@ export default function CinematicTowerHero({ scrollTo, stopAt, prepare = null }:
         }
       },
       frame: (filmTime, remaining, move) => {
-        // The picture stands back as the flight in lands, and the introduction comes in with it.
+        // The introduction comes in as the flight in lands.
         if (move.kind === 'opening') {
-          if (!stoodBack && remaining <= OPEN_SECONDS) frameOn(0, Math.max(.4, remaining))
           if (remaining <= TEXT_LEAD) showText(textFor(0), remaining)
           return
         }
@@ -343,7 +349,9 @@ export default function CinematicTowerHero({ scrollTo, stopAt, prepare = null }:
     })
     filmRef.current = film
     showText(-1, 0)
-    frameOn(0, 0, false)
+    // The flight in plays where the opening view rests, standing back on a wide screen from its first frame. Filling the screen and standing
+    // back only as it landed, the picture shrank and slid while the camera still flew in, and seemed to pull back against it with a jolt.
+    frameOn(0, 0)
     markIndex(0, 0)
 
     // ---------- The page around the film ----------

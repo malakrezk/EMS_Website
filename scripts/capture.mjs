@@ -4,7 +4,7 @@ import fs from 'node:fs/promises'
 const phase = process.argv[2] || 'after'
 const baseURL = process.env.CAPTURE_BASE_URL || 'http://127.0.0.1:5173'
 const browser = await chromium.launch({ channel: 'chrome', headless: true })
-const routes = ['/', '/about', '/services', '/services/scada', '/industries/hospitals', '/solutions', '/projects', '/projects/data-center-operations', '/partners', '/contact', '/store', '/cart', '/missing-page']
+const routes = ['/', '/about', '/services/scada', '/industries/hospitals', '/solutions', '/projects', '/partners', '/contact', '/store', '/cart', '/missing-page']
 const results = []
 await fs.mkdir(`artifacts/${phase}`, { recursive: true })
 for (const width of [1440, 768, 390]) {

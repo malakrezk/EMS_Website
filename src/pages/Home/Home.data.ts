@@ -20,7 +20,7 @@ export const homeCaseStudyOrder: [string, string, string | undefined, string | u
   ['data-center-operations', 'Data Center', undefined, images.geminiGeneratedImage1ujzed1ujzed1ujz, 'Connected Digital Infrastructure', 'Centralized monitoring and intelligent control for resilient data-center operations.', ['24/7 Infrastructure Visibility', 'Integrated Critical Systems']],
   ['water-treatment-plant-automation', 'Water Infrastructure', images.investorsWater, images.industryWaterDashboard, 'Smart Water Management', 'Connected monitoring and intelligent control for safer, more efficient water operations.', ['Real-Time Monitoring', 'Predictive Maintenance']],
   ['smart-hospital', 'Hospital', undefined, undefined, 'Integrated Healthcare Infrastructure', 'Connected facility systems provide clear, real-time oversight across healthcare operations.', ['Integrated Building Management', 'Real-Time Monitoring']],
-  ['wadi-zaha-project', 'Residential Compounds', images.parkLaneCompounds, images.industryMallsDashboard, 'Connected Residential Infrastructure', 'Integrated MEP and automation systems support connected residential communities.', ['Integrated MEP Systems', 'Smart Residential Automation']],
+  ['wadi-zaha-project', 'Residential Compounds', images.parkLaneCompoundsReel, images.parkLaneCompoundsPoster, 'Connected Residential Infrastructure', 'Integrated MEP and automation systems support connected residential communities.', ['Integrated MEP Systems', 'Smart Residential Automation']],
   ['industrial-scada-system', 'Industrial Facilities', images.abdellatefIndustrial, images.industrialAbdellatefPoster, 'Integrated Industrial Automation', 'Integrated PLC and SCADA control supports reliable manufacturing operations.', ['Live Process Visibility', 'Integrated PLC & SCADA']],
 ]
 
@@ -42,6 +42,9 @@ export const homeCaseStudies = homeCaseStudyOrder
   .filter((project): project is NonNullable<typeof project> => project !== null)
 
 export const ease = transitions.reveal
+
+/** The button under each project's video: every project leads to the Contact page, to discuss the visitor's own. */
+export const homeCaseStudyCta = { label: 'Discuss your project', to: '/contact' }
 
 export const homeMobileApplicationService = {
   title: 'Mobile Applications',
@@ -195,6 +198,8 @@ export const homeServiceShowcase: ServiceShowcaseItem[] = [
 ]
 
 export const featuredPartners = partners.filter(partner => ['siemens', 'oracle'].includes(partner.id))
+/** The heading over the partners' logos at the end of the page, and the line under it. */
+export const partnersIntro = { title: 'Powered By', text: 'Advanced technologies behind our intelligent engineering solutions.' }
 
 export const industryGroups: { id: string; title: string; image: string; description: string; to: string; video?: string }[] = [
   {

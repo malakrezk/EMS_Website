@@ -66,7 +66,7 @@ for (const width of [1440, 768]) {
     await scrollStory(page, sceneProgress(1))
     await expect(counter).toHaveText('02 / 06')
     await expect(gallery.getByRole('heading', { name: 'ZIA Building Complex', exact: true })).toBeVisible()
-    await expect(gallery.getByRole('link', { name: 'View Project', exact: true })).toHaveAttribute('href', '/projects/zia-building-complex')
+    await expect(gallery.getByRole('link', { name: 'Discuss your project', exact: true })).toHaveAttribute('href', '/contact')
     await page.screenshot({ path: `artifacts/projects-cinematic/${width}-layered-scene.png` })
     await scrollStory(page, .96)
     await expect(counter).toHaveText('06 / 06')
@@ -84,7 +84,7 @@ for (const width of [1440, 768]) {
   })
 }
 
-test('buttons use the scroll timeline and clean up on detail navigation', async ({ page }) => {
+test('buttons use the scroll timeline and clean up on navigating away', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto('/projects')
@@ -99,8 +99,8 @@ test('buttons use the scroll timeline and clean up on detail navigation', async 
   await expect(gallery.locator('.project-story-counter')).toHaveText('03 / 06')
   await gallery.getByRole('button', { name: 'Previous project', exact: true }).click()
   await expect(gallery.locator('.project-story-counter')).toHaveText('02 / 06')
-  await gallery.getByRole('link', { name: 'View Project', exact: true }).click()
-  await expect(page).toHaveURL(/\/projects\/zia-building-complex$/)
+  await gallery.getByRole('link', { name: 'Discuss your project', exact: true }).click()
+  await expect(page).toHaveURL(/\/contact$/)
   await expect(page.locator('.pin-spacer')).toHaveCount(0)
   await page.goBack()
   await expect(page.locator('#project-gallery').locator('..')).toHaveClass(/pin-spacer/)
@@ -115,7 +115,7 @@ test('media changes remove pinning and preserve readable project content', async
   await expect(gallery.locator('..')).toHaveClass(/pin-spacer/)
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await expect(page.locator('.pin-spacer')).toHaveCount(0)
-  await expect(gallery.getByRole('link', { name: 'View Project', exact: true })).toHaveCount(2)
+  await expect(gallery.getByRole('link', { name: 'Discuss your project', exact: true })).toHaveCount(2)
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await expect(page.locator('.pin-spacer')).toHaveCount(1)
   await page.setViewportSize({ width: 390, height: 844 })

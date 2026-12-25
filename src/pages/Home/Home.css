@@ -122,7 +122,7 @@
   /* A soft pool of light under the nearest card. */
   .home-page-shell .home-partners-stage::before { position:absolute;right:22%;bottom:.2rem;left:22%;height:2.5rem;border-radius:50%;background:radial-gradient(closest-side,rgba(56,189,248,.2),transparent);content:''; }
   .home-page-shell .home-partners-ring { position:absolute;top:1.5rem;left:50%;width:var(--card-w);height:var(--card-h);margin-left:calc(var(--card-w) / -2);transform:translateZ(calc(var(--radius) * -1));transform-style:preserve-3d;animation:homePartnersTurn 36s linear infinite; }
-  .home-page-shell .home-partners-gallery:is(:hover,.is-paused) .home-partners-ring { animation-play-state:paused; }
+  .home-page-shell .home-partners-gallery:hover .home-partners-ring { animation-play-state:paused; }
   .home-page-shell .home-partner-logo-card {
     position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid rgba(50,169,245,.22);border-radius:.875rem;
     background:linear-gradient(160deg,rgba(14,42,78,.94),rgba(7,22,44,.94));box-shadow:inset 0 1px 0 rgba(125,211,252,.14),0 14px 30px -18px rgba(1,11,31,.9);
@@ -133,17 +133,12 @@
   /* Oracle's file is a square with the wordmark across its middle, so it is sized by width and the card trims the empty top and bottom. */
   .home-page-shell .home-partner-logo-oracle { position:absolute;top:50%;left:50%;width:124px;max-width:none;height:auto;transform:translate(-50%,-50%); }
   @media (hover:hover) { .home-page-shell .home-partner-logo-card:hover { border-color:rgba(56,189,248,.6); } }
-  /* The way to stop it for the keyboard and touch: a small round button under the ring, as the Projects carousel has. */
-  .home-page-shell .home-partners-toggle { display:flex;align-items:center;justify-content:center;width:40px;height:40px;margin:.5rem auto 0;border:1px solid rgba(255,255,255,.1);border-radius:50%;background:rgba(255,255,255,.02);color:rgba(175,195,219,.7);transition:background-color .2s ease,border-color .2s ease,color .2s ease; }
-  .home-page-shell .home-partners-toggle:hover { border-color:rgba(56,189,248,.6);background:rgba(56,189,248,.12);color:#fff; }
-  .home-page-shell .home-partners-toggle:focus-visible { outline:2px solid var(--paint-cyan);outline-offset:3px; }
-  .home-page-shell .home-partners-toggle > svg { width:.9rem;height:.9rem; }
   @keyframes homePartnersTurn { from { transform:translateZ(calc(var(--radius) * -1)) rotateY(0deg); } to { transform:translateZ(calc(var(--radius) * -1)) rotateY(-360deg); } }
   @screen phone-down { .home-page-shell .home-partners-gallery { --card-w:10rem;--card-h:5.5rem; } }
   /* Reduced motion: the ring gives way to a still row of one card per partner, one under the other on a phone. */
   @media (prefers-reduced-motion:reduce) {
     .home-page-shell .home-partners-stage { height:auto;overflow:visible;perspective:none;-webkit-mask-image:none;mask-image:none; }
-    .home-page-shell .home-partners-stage::before,.home-page-shell .home-partner-logo-card[aria-hidden='true'],.home-page-shell .home-partners-toggle { display:none; }
+    .home-page-shell .home-partners-stage::before,.home-page-shell .home-partner-logo-card[aria-hidden='true'] { display:none; }
     .home-page-shell .home-partners-ring { position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem;width:auto;max-width:31rem;height:auto;margin:0 auto;transform:none;animation:none; }
     .home-page-shell .home-partner-logo-card { position:relative;inset:auto;height:112px;transform:none; }
   }
@@ -386,15 +381,17 @@
   .home-page-shell .home-about-marker { position:absolute;left:0;top:0;z-index:1;display:grid;place-items:center;width:var(--about-marker);height:var(--about-marker);border:1px solid rgba(56,189,248,.4);border-radius:50%;background:#0a1f3d;color:var(--paint-cyan);box-shadow:0 0 26px rgba(41,155,240,.22);transition:border-color .35s ease,box-shadow .35s ease; }
   .home-page-shell .home-about-marker svg { width:1.25rem;height:1.25rem;transition:transform .45s cubic-bezier(.22,1,.36,1); }
   .home-page-shell .home-about-ping { position:absolute;inset:-1px;border:1px solid var(--paint-cyan);border-radius:50%;pointer-events:none; }
-  .home-page-shell .home-about-card { position:relative;isolation:isolate;display:flex;flex:1;flex-direction:column;min-height:10.5rem;overflow:hidden;padding:clamp(1.5rem,2.2vw,2rem);border:1px solid rgba(255,255,255,.05);border-radius:1rem;background:linear-gradient(160deg,rgba(11,37,72,.5),rgba(7,24,46,.85) 70%);transition:translate .5s cubic-bezier(.22,1,.36,1),border-color .4s ease,box-shadow .4s ease; }
+  .home-page-shell .home-about-card { position:relative;isolation:isolate;display:flex;flex:1;flex-direction:column;min-height:10.5rem;overflow:hidden;padding:clamp(1.5rem,2.2vw,2rem);border:1px solid rgba(186,230,253,.14);border-radius:1rem;background:linear-gradient(150deg,rgba(255,255,255,.09),rgba(255,255,255,.025) 42%,rgba(56,189,248,.05)),rgba(8,30,60,.38);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 24px 48px -28px rgba(1,8,24,.75);transition:translate .5s cubic-bezier(.22,1,.36,1),border-color .4s ease,box-shadow .4s ease; }
   /* A soft light that follows the pointer across the card. */
   .home-page-shell .home-about-card::before { content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(22rem circle at var(--spot-x,30%) var(--spot-y,0%),rgba(35,199,255,.12),transparent 62%);opacity:0;transition:opacity .4s ease; }
+  /* Frosted glass: a lit edge along the top of the card. */
+  .home-page-shell .home-about-card::after { content:"";position:absolute;inset:0 0 auto;z-index:-1;height:1px;background:linear-gradient(90deg,transparent,rgba(186,230,253,.55) 30%,rgba(56,189,248,.35) 70%,transparent);pointer-events:none; }
   .home-page-shell .home-about-card h3 { color:var(--paint-cyan);font-size:var(--home-type-card);font-weight:600;line-height:1.3; }
   .home-page-shell .home-about-card p { max-width:34rem;margin-top:.6rem;color:var(--home-text-body);font-size:var(--home-type-small);line-height:1.65; }
   @media (hover: hover) {
     .home-page-shell .home-about-step:hover .home-about-marker { border-color:var(--paint-cyan);box-shadow:0 0 0 4px rgba(56,189,248,.12),0 0 32px rgba(35,199,255,.38); }
     .home-page-shell .home-about-step:hover .home-about-marker svg { transform:scale(1.12) rotate(-6deg); }
-    .home-page-shell .home-about-step:hover .home-about-card { translate:0 -6px;border-color:rgba(41,155,240,.32);box-shadow:0 22px 48px rgba(0,0,0,.28); }
+    .home-page-shell .home-about-step:hover .home-about-card { translate:0 -6px;border-color:rgba(125,211,252,.34);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 28px 56px -26px rgba(1,8,24,.8),0 0 0 1px rgba(56,189,248,.08); }
     .home-page-shell .home-about-step:hover .home-about-card::before { opacity:1; }
   }
   @screen md {
@@ -419,12 +416,15 @@
   .home-page-shell .home-about-principles p { max-width:34rem;margin-top:.75rem;color:var(--home-text-body);font-size:var(--home-type-body);line-height:1.75; }
   .home-page-shell .home-about-principles a { display:inline-flex;align-items:center;gap:.5rem;min-height:44px;margin-top:.5rem;color:var(--paint-cyan);font-size:var(--home-type-link);font-weight:600;transition:gap .3s ease,color .25s ease; }
   .home-page-shell .home-about-principles a:hover { gap:.75rem;color:#fff; }
-  .home-page-shell .home-founder-heading { max-width:40ch;margin-top:clamp(4rem,8vw,6.5rem);color:#fff;font-family:"Playfair Display",Georgia,serif;font-size:var(--home-type-heading);font-weight:500;line-height:1.3; }
+  /* The founder heading stands centred over the founder and the podcast, a step larger than the section's inner headings (subtitle size). */
+  .home-page-shell .home-founder-heading { max-width:40ch;margin-top:clamp(4rem,8vw,6.5rem);margin-inline:auto;color:#fff;font-family:"Playfair Display",Georgia,serif;font-size:var(--home-type-subtitle);font-weight:500;line-height:1.3;text-align:center;text-wrap:balance; }
   /* The founder's name and the podcast's title head the two columns under the founder heading, at card-title size. */
   .home-page-shell :is(.home-founder-name,.home-podcast-title) { font-size:var(--home-type-card);line-height:1.25; }
   .home-page-shell :is(.home-founder-bio,.home-podcast-text) { color:var(--home-text-body);font-size:var(--home-type-body);line-height:1.75; }
   /* "Powered By" takes the label style of "Sectors" and "About EMS" (face, weight, spacing and colour), a little smaller. */
   .home-page-shell .home-partners-heading { color:var(--paint-blue-45);font-family:"Space Grotesk",sans-serif;font-size:calc(var(--home-type-main) * .85);font-weight:600;line-height:1.05;letter-spacing:.06em; }
+  /* The line under it, a step up from the section copy: the site's lead size, balanced when it wraps. */
+  .home-page-shell #home-partners .home-partners-copy { max-width:48rem;font-size:var(--text-lead);text-wrap:balance; }
   @screen md {
     .home-page-shell .home-about-principles { grid-template-columns:repeat(2,minmax(0,1fr));gap:4rem; }
   }
@@ -433,6 +433,10 @@
     .home-page-shell .home-about-route[data-drawn] .home-about-signal::before { animation:none; }
     .home-page-shell .home-about-card { transition:border-color .4s ease,box-shadow .4s ease; }
     .home-page-shell .home-about-step:hover .home-about-card { translate:none; }
+  }
+  /* Where the system asks for less transparency, the cards keep a solid ground. */
+  @media (prefers-reduced-transparency: reduce) {
+    .home-page-shell .home-about-card { background:#0b2142;-webkit-backdrop-filter:none;backdrop-filter:none; }
   }
 
 /* While a project video is open the navbar is hidden entirely. */
@@ -620,7 +624,8 @@
 /* Around the opening picture, where it stands back from the screen's edges on wide screens, so that it runs on to the edge of the screen
    with no seam and no shading. Over the bare strips at the sides (--side), and a little way in over the picture's own edges: the same
    picture, enlarged and blurred (a small file made by the build, so nothing is blurred here). Over the strip at the top (--top): the sky of the picture's upper edge, so the navigation stands on
-   plain sky. Still layers, drawn once; the script fades them in as the fly-in lands and out as the camera leaves the opening view. */
+   plain sky. Still layers, drawn once; the script shows them with the opening view, its fly-in included, and fades them out as the camera
+   leaves it. */
 .home-page-shell .home-film-surround { position: absolute; inset: 0; z-index: 2; overflow: hidden; opacity: 0; pointer-events: none; }
 .home-page-shell .home-film-surround > span {
   position: absolute; inset: 0; overflow: hidden;
@@ -749,18 +754,27 @@
   max-width: 27rem; margin-top: var(--film-gap-body); color: rgba(226, 236, 246, .8); font-size: clamp(1rem, 1.1vw, 1.0625rem); line-height: 1.7;
   text-wrap: pretty;
 }
-/* The sectors the section serves, under the line: one under another, each after its icon in the film's cyan, softly lit, as a service's
-   points follow their checks. Words only, not links: like the rest of the frame they let the pointer through to the film. The space
-   between them closes up a little on shorter screens. */
-.home-page-shell .home-film-intro-sectors { display: grid; gap: clamp(.5rem, 1.45vh, .85rem); margin-top: clamp(1.25rem, 3.4vh, 1.9rem); }
+/* The sectors the section serves, under the line: one under another, each after its icon in a small lit badge of navy glass with a cyan
+   edge, the badges strung on a fine cyan line, like systems joined up. Words only, not links: like the rest of the frame they let the
+   pointer through to the film. The badges and the space between them close up a little on shorter screens. */
+.home-page-shell .home-film-intro-sectors {
+  --badge: clamp(1.5rem, 3.3vh, 2rem);
+  position: relative; display: grid; gap: clamp(.35rem, 1vh, .6rem); margin-top: clamp(1.25rem, 3.4vh, 1.9rem);
+}
+.home-page-shell .home-film-intro-sectors::before {
+  position: absolute; top: calc(var(--badge) / 2); bottom: calc(var(--badge) / 2); left: calc(var(--badge) / 2 - .5px); width: 1px;
+  background: linear-gradient(180deg, rgba(35, 199, 255, .7), rgba(35, 199, 255, .4) 60%, rgba(35, 199, 255, .15)); content: "";
+}
 .home-page-shell .home-film-intro-sectors li {
-  display: flex; align-items: center; gap: .8rem; color: rgba(236, 244, 252, .94); font-family: "Space Grotesk", sans-serif; font-size: clamp(.9rem, 1vw, 1rem);
-  font-weight: 500; line-height: 1.3; letter-spacing: .02em; text-shadow: 0 1px 2px rgba(1, 11, 31, .7);
+  position: relative; display: flex; align-items: center; gap: .85rem; color: #f1f6fc; font-family: "Space Grotesk", sans-serif;
+  font-size: clamp(.9rem, 1vw, 1rem); font-weight: 500; line-height: 1.3; letter-spacing: .03em; text-shadow: 0 1px 2px rgba(1, 11, 31, .75);
 }
-.home-page-shell .home-film-intro-sectors svg {
-  flex: none; width: 1.15rem; height: 1.15rem; color: var(--film-signal);
-  filter: drop-shadow(0 0 6px rgba(35, 199, 255, .35)) drop-shadow(0 1px 2px rgba(1, 11, 31, .6));
+.home-page-shell .home-film-intro-sector-badge {
+  display: grid; flex: none; place-items: center; width: var(--badge); height: var(--badge); border: 1px solid rgba(35, 199, 255, .42); border-radius: 30%;
+  background: linear-gradient(145deg, rgba(35, 199, 255, .26), rgba(35, 199, 255, .05) 70%), rgba(3, 18, 42, .92); color: var(--film-signal);
+  box-shadow: 0 0 .9rem rgba(35, 199, 255, .2), inset 0 1px 0 rgba(255, 255, 255, .1);
 }
+.home-page-shell .home-film-intro-sector-badge > svg { width: 56%; height: 56%; filter: drop-shadow(0 0 4px rgba(35, 199, 255, .45)); }
 /* As far below the line as a service's way on is below its points (that link carries room of its own above its words). */
 .home-page-shell .home-film-intro-hint {
   display: flex; align-items: center; gap: .55rem; margin-top: calc(var(--film-gap-action) + .8rem); color: rgba(206, 221, 238, .78); font-size: .875rem; line-height: 1.4;
@@ -793,6 +807,15 @@
   transform: translate3d(0, -12px, 0); transition: opacity .5s ease, transform .65s cubic-bezier(.4, 0, .6, 1);
 }
 .home-page-shell .home-film.is-film .home-film-intro.is-leaving > * { transition-duration: .38s, .6s; }
+/* The sectors come in one after another, in their order (--order, set by TowerIntro), from a little to the left, the last of them just
+   before the way on. Leaving, they go with their list. Only with the film: under reduced motion they stand as they are. */
+.home-page-shell .home-film.is-film .home-film-intro-sectors li {
+  opacity: 0; transform: translate3d(-10px, 0, 0); transition: opacity .3s ease, transform 0s linear .35s; will-change: opacity, transform;
+}
+.home-page-shell .home-film.is-film .home-film-intro.is-shown .home-film-intro-sectors li {
+  opacity: 1; transform: none; transition: opacity .6s cubic-bezier(.22, 1, .36, 1), transform .8s cubic-bezier(.22, 1, .36, 1);
+  transition-delay: calc(var(--beat, .12s) * (3 + var(--order, 0) / 6));
+}
 /* Wide screens: the services' text starts on one line from chapter to chapter (centred, a longer description would start higher). */
 @media (min-width: 1024px) and (min-height: 600px) and (min-aspect-ratio: 19/20) {
   .home-page-shell .home-film.is-film .home-film-panel.is-center {
@@ -881,9 +904,8 @@
 /* Phones upright: the sectors a little closer together, and the navy rising higher behind the introduction, which their list makes
    taller, so the label and headline stand on it rather than on the lit tower. */
 @media (max-aspect-ratio: 19/20) and (max-width: 639px) {
-  .home-page-shell .home-film-intro-sectors { gap: .5rem; }
+  .home-page-shell .home-film-intro-sectors { --badge: 1.55rem; gap: .4rem; }
   .home-page-shell .home-film-intro-sectors li { gap: .7rem; font-size: .875rem; }
-  .home-page-shell .home-film-intro-sectors svg { width: 1.05rem; height: 1.05rem; }
   .home-page-shell .home-film-stage[data-text="intro"] .home-film-shade {
     background: linear-gradient(0deg, rgba(1, 11, 31, .92) 0%, rgba(1, 11, 31, .86) 40%, rgba(1, 11, 31, .72) 60%, rgba(1, 11, 31, .5) 72%, rgba(1, 11, 31, .2) 80%, rgba(1, 11, 31, 0) 88%);
   }

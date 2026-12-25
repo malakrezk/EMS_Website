@@ -1,9 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
 import { industries } from '../src/data/industries'
-import { projects } from '../src/data/projects'
 import { services } from '../src/data/services'
 
-const routes = ['/', '/about', '/services', '/services/scada', '/industries/hospitals', '/solutions', '/case-studies', '/case-studies/data-center-operations', '/partners', '/mobile-app', '/contact', '/store', '/cart', '/missing-page']
+const routes = ['/', '/about', '/services/scada', '/industries/hospitals', '/solutions', '/case-studies', '/case-studies/data-center-operations', '/partners', '/mobile-app', '/contact', '/store', '/cart', '/missing-page']
 
 for (const width of [1440, 768, 390]) {
   test(`pages render without runtime errors or horizontal overflow at ${width}px`, async ({ page }) => {
@@ -22,12 +21,47 @@ for (const width of [1440, 768, 390]) {
 
 test('legacy and invalid detail routes retain their redirects', async ({ page }) => {
   for (const [from, to] of [
-    ['/projects', '/case-studies'], ['/projects/data-center-operations', '/case-studies/data-center-operations'],
-    ['/digital-twin', '/solutions#digital-twin'], ['/services/unknown', '/services'], ['/industries/unknown', '/'],
-    ['/case-studies/unknown', '/case-studies'],
+    ['/case-studies', '/projects'], ['/case-studies/data-center-operations', '/projects'], ['/projects/data-center-operations', '/projects'],
+    ['/digital-twin', '/solutions#digital-twin'], ['/services', '/solutions'], ['/services/unknown', '/solutions'], ['/industries/unknown', '/'],
+    ['/case-studies/unknown', '/projects'],
   ]) {
     await page.goto(from)
     await expect(page).toHaveURL(new RegExp(to.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$'))
+  }
+})
+
+test('home project buttons lead to the Contact page, the mobile application card to its own page', async ({ page }) => {
+  await page.goto('/')
+  const section = page.locator('#home-case-studies')
+  await section.scrollIntoViewIfNeeded()
+  const discuss = section.getByRole('link', { name: 'Discuss your project', exact: true })
+  // The cards come in as the section nears the screen.
+  await expect(discuss.first()).toBeAttached({ timeout: 15000 })
+  for (const link of await discuss.all()) await expect(link).toHaveAttribute('href', '/contact')
+  await expect(section.getByRole('link', { name: 'Discuss your mobile application' })).toHaveAttribute('href', '/mobile-app')
+  // No project detail pages are left to link to, anywhere on the page.
+  await expect(page.locator('a[href^="/projects/"]')).toHaveCount(0)
+  await discuss.first().click()
+  await expect(page).toHaveURL(/\/contact$/)
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+})
+
+test('service and sector pages carry no technology ecosystem grid', async ({ page }) => {
+  for (const route of ['/services/scada', '/services/artificial-intelligence', '/industries/hospitals']) {
+    await page.goto(route)
+    await expect(page.locator('h1:visible').first()).toBeVisible()
+    await expect(page.getByText(/Technology ecosystem/i)).toHaveCount(0)
+    await expect(page.getByText(/Platform independent|Open platforms\. Reliable integration/)).toHaveCount(0)
+  }
+})
+
+test('the SCADA page goes without how it works, industries served, engineering in action, why EMS and more services; other service pages keep them', async ({ page }) => {
+  const headings = ['One connected path from field system to operating insight.', 'Built around the realities of your operation', 'Engineering in action', 'Confidence at every stage', 'Continue through the system.']
+  for (const [route, count] of [['/services/scada', 0], ['/services/artificial-intelligence', 1]] as const) {
+    await page.goto(route)
+    await expect(page.locator('h1:visible').first()).toBeVisible()
+    for (const name of headings) await expect(page.getByRole('heading', { name }), `${route}: ${name}`).toHaveCount(count)
+    await expect(page.getByText('See it in action', { exact: true })).toHaveCount(1)
   }
 })
 
@@ -129,7 +163,6 @@ test('all data-backed detail routes resolve', async ({ page }) => {
   const paths = [
     ...services.map(item => `/services/${item.id}`),
     ...industries.map(item => `/industries/${item.id}`),
-    ...projects.map(item => `/case-studies/${item.id}`),
   ]
   for (const route of paths) {
     await page.goto(route, { waitUntil: 'domcontentloaded' })
@@ -208,7 +241,7 @@ test.skip('home smart building story follows the scroll and leads on to the serv
   expect(blocks).toEqual(['home-hero', 'home-story', 'home-services'])
   const story = page.locator('#home-story')
   await expect(story.getByRole('heading', { name: 'Inside Intelligent Infrastructure', level: 2 })).toBeVisible()
-  await expect(story.getByRole('link', { name: 'View Services' }).first()).toHaveAttribute('href', '/services')
+  await expect(story.getByRole('link', { name: 'View Solutions' }).first()).toHaveAttribute('href', '/solutions')
   // The rail takes the visitor along the pinned scroll to a chapter.
   await story.getByRole('navigation', { name: 'Inside intelligent infrastructure' }).getByRole('button', { name: 'Real-Time Data' }).click()
   await expect(story.getByRole('heading', { name: 'Real-Time Data', level: 3 })).toBeVisible()
@@ -219,6 +252,17 @@ test('sector switching remains functional', async ({ page }) => {
   await page.locator('.solutions-sector-rail button').nth(1).click()
   await expect(page.locator('.solutions-sector-rail button').nth(1)).toHaveAttribute('aria-pressed', 'true')
   await expect(page.getByRole('link', { name: 'Explore Compounds', exact: true }).first()).toBeVisible()
+})
+
+test('the Solutions sector cards lead to the Contact page, not to a sector page', async ({ page }) => {
+  await page.goto('/solutions')
+  const cards = page.locator('a.solutions-sector-card')
+  await expect(cards).toHaveCount(6)
+  expect(await cards.evaluateAll(links => links.map(link => link.getAttribute('href')))).toEqual(Array(6).fill('/contact'))
+  await expect(cards.first().locator('.solutions-sector-cta')).toHaveText('Discuss your project')
+  await cards.first().click()
+  await expect(page).toHaveURL(/\/contact$/)
+  await expect(page.getByRole('combobox', { name: 'Service Needed' })).toBeVisible()
 })
 
 test('cart quantity changes and removal update shared navigation state', async ({ page }) => {

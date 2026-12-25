@@ -2,8 +2,8 @@ import { expect, test, type Page } from '@playwright/test'
 
 // Every page with its own layout; template pages are represented by one example each.
 const routes = [
-  '/', '/about', '/services', '/services/building-management', '/services/iot', '/services/scada', '/services/artificial-intelligence',
-  '/industries/hospitals', '/solutions', '/projects', '/projects/data-center-operations', '/partners', '/mobile-app',
+  '/', '/about', '/services/building-management', '/services/iot', '/services/scada', '/services/artificial-intelligence',
+  '/industries/hospitals', '/solutions', '/projects', '/partners', '/mobile-app',
   '/store', '/cart', '/contact', '/missing-page',
 ]
 const viewports = [
