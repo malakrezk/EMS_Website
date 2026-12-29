@@ -44,8 +44,11 @@ for (const width of [1440, 390]) {
       const tip = button.locator('.site-footer-social-tip')
       await expect(tip).toHaveText(label)
       await expect(tip).toHaveCSS('opacity', '0')
-      await button.hover()
-      await expect(tip).toHaveCSS('opacity', '1')
+      // Points again if the page's smooth scroll was still carrying the button when the pointer arrived.
+      await expect(async () => {
+        await button.hover()
+        await expect(tip).toHaveCSS('opacity', '1', { timeout: 1000 })
+      }).toPass()
       await expect(button).toHaveCSS('color', brandColours[platform])
       await page.mouse.move(0, 0)
       await expect(button).toHaveCSS('color', silver)

@@ -10,6 +10,15 @@ for (const width of [1440, 390]) {
     await expect(footer).not.toContainText('ZETA connected operations platform')
     const top = footer.getByRole('button', { name: 'Back to top' })
     await expect(top).toBeVisible()
+    // Plain text and an arrow, with no outline drawn round it; the text turns cyan under the pointer.
+    await expect(top).toHaveCSS('border-top-width', '0px')
+    await expect(top).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+    // Points again if the page's smooth scroll was still carrying the button when the pointer arrived.
+    await expect(async () => {
+      await top.hover()
+      await expect(top).toHaveCSS('color', 'rgb(35, 199, 255)', { timeout: 1000 })
+    }).toPass()
+    await page.mouse.move(0, 0)
     // On wide screens the button still closes the bar at its right-hand end.
     if (width >= 640) {
       const box = await top.boundingBox()
