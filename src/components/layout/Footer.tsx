@@ -5,6 +5,7 @@ import { images } from '../../constants/images'
 import { services } from '../../data/services'
 import { regionalMarkets } from '../../data/zeta'
 import Container from './Container'
+import SocialLinks from './SocialLinks'
 import './Footer.css'
 
 const offices: { place: string; flag: string; address: string; phone: string }[] = [
@@ -28,6 +29,7 @@ export default function Footer() {
           <Link to="/" aria-label="EMS home" className="site-footer-logo"><img src={images.emsLogo} alt="EMS Engineering Management Systems" width="331" height="101" /></Link>
           <p>Connected building and infrastructure operations through BMS, SCADA, IoT, AI, digital twins and robotics.</p>
           <a href="https://www.ems-me.com" className="site-footer-site">www.ems-me.com <HiOutlineArrowUpRight aria-hidden="true" /></a>
+          <SocialLinks />
           <h3 className="site-footer-heading site-footer-presence-heading">Regional presence</h3>
           <ul className="site-footer-markets">{regionalMarkets.map(market => <li key={market}>{market}</li>)}</ul>
         </div>

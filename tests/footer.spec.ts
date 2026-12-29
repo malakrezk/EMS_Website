@@ -23,7 +23,9 @@ for (const width of [1440, 768, 390]) {
       await expect(office.locator(`a[href="tel:${tel}"]`)).toBeVisible()
       await expect(office.locator('img')).toHaveAttribute('src', flag)
     }
-    await expect(footer.locator('a[href="mailto:info@ems-me.com"]')).toBeVisible()
+    // The contact column's email; the social row has its own email button too.
+    await expect(footer.getByRole('link', { name: 'Email info@ems-me.com', exact: true })).toHaveAttribute('href', 'mailto:info@ems-me.com')
+    await expect(footer.getByRole('link', { name: 'Email info@ems-me.com', exact: true })).toBeVisible()
     await expect(footer.getByText('Saudi Arabia', { exact: true })).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 
