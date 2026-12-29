@@ -43,11 +43,18 @@ test.skip('Home retains its original video hero and audio controls', async ({ pa
 const pastTower = (page: Page) => page.evaluate(() => Math.round(scrollY - (document.querySelector('.home-film-hold')!.getBoundingClientRect().top + scrollY)))
 /** The stage fills the screen: the page is somewhere in the stretch over which it stays there. */
 const stageTop = (page: Page) => page.locator('#home-hero .home-film-stage').evaluate(stage => Math.round(stage.getBoundingClientRect().top))
-/** From the opening film at the top of the page down to the tower film, by the opening film's own cue. */
+/** From the opening film at the top of the page down to the tower film: by the opening film's own cue as far as the film clear of its text
+ * (tests/home-opening.spec.ts), and on from there once the page has come to rest. */
 const toTower = async (page: Page) => {
   await page.getByRole('button', { name: 'Scroll to Explore' }).click()
+  await expect(page.locator('.home-opening-stage')).toHaveAttribute('data-view', 'clear', { timeout: 8000 })
+  let last = -1
+  await expect.poll(async () => { const now = await page.evaluate(() => scrollY); const still = now === last; last = now; return still }, { timeout: 5000, intervals: [150] }).toBe(true)
+  await page.evaluate(() => window.scrollTo({ top: Math.round(document.querySelector('.home-film-hold')!.getBoundingClientRect().top + scrollY), behavior: 'smooth' }))
   await expect.poll(() => pastTower(page), { timeout: 8000 }).toBe(0)
 }
+/** Where the page stands with the opening film clear across the screen, just above the tower film. */
+const aboveTower = (page: Page) => page.evaluate(() => Math.round(document.querySelector('.home-film-hold')!.getBoundingClientRect().top + scrollY - innerHeight))
 
 /** Every piece of text that takes up room on screen within an element (what is there for screen readers or the keyboard alone does not). */
 const wordsShown = (root: Element) => [...root.querySelectorAll('*')].filter(element => {
@@ -256,7 +263,8 @@ test('Home hero introduction goes before the camera sets off for a service, and 
   await settledOn(0)
   await page.waitForTimeout(600)
   await page.keyboard.press('ArrowUp')
-  await expect.poll(() => page.evaluate(() => Math.round(scrollY)), { timeout: 5000 }).toBe(0)
+  await expect.poll(async () => await page.evaluate(() => Math.round(scrollY)) - await aboveTower(page), { timeout: 5000 }).toBe(0)
+  await expect(page.locator('.home-opening-stage')).toHaveAttribute('data-view', 'clear')
   await expect(navMarked(page)).toHaveText('Home')
 })
 
@@ -351,8 +359,14 @@ test('Home hero moves one chapter per gesture, back and forth, then hands the pa
   await page.mouse.move(720, 450)
 
   // A trackpad swipe, glide and all, is one gesture: one chapter on. The page itself holds still.
+  // The film's states are noted in the page itself, so that a slow test runner misses none of them.
+  await stage.evaluate(element => {
+    const states: string[] = []
+    Object.assign(window, { states })
+    new MutationObserver(() => states.push(`${element.dataset.state}:${element.dataset.chapter}`)).observe(element, { attributes: true, attributeFilter: ['data-state', 'data-chapter'] })
+  })
   await trackpadSwipe(page, 1)
-  await expect.poll(state).toBe('transitioning:0')
+  await expect.poll(() => page.evaluate(() => (window as unknown as { states: string[] }).states)).toContain('transitioning:0')
   await settledOn(1)
   await shows(1)
   await expect(hero.locator('.home-film-cue')).toBeHidden()
@@ -501,11 +515,19 @@ test('Home, chosen again on the home page, glides back up from the tower film to
   await settledOn(5)
   await expect(navMarked(page)).toHaveText('Solutions')
   const from = await page.evaluate(() => Math.round(scrollY))
+  // Where the page stands on each frame of the way up, read in the page itself so that a slow test runner misses none of it.
+  await page.evaluate(() => {
+    const seen: number[] = []
+    Object.assign(window, { seen })
+    const note = () => { seen.push(Math.round(scrollY)); if (scrollY > 0) requestAnimationFrame(note) }
+    requestAnimationFrame(note)
+  })
   await page.locator('header.fixed nav').getByRole('link', { name: 'Home', exact: true }).click()
-  // A glide, not a jump: on its way up, it is first seen well short of the top.
-  await expect.poll(() => page.evaluate(() => Math.round(scrollY)), { timeout: 3000, intervals: [16] }).toBeLessThan(from - 2)
-  expect(await page.evaluate(() => Math.round(scrollY))).toBeGreaterThan(from / 3)
-  await expect.poll(() => page.evaluate(() => Math.round(scrollY)), { timeout: 5000 }).toBe(0)
+  await expect.poll(() => page.evaluate(() => Math.round(scrollY)), { timeout: 8000 }).toBe(0)
+  // A glide, not a jump: it passes through many places on the way, never going back down.
+  const seen = await page.evaluate(() => (window as unknown as { seen: number[] }).seen)
+  expect(new Set(seen.filter(top => top > 2 && top < from - 2)).size).toBeGreaterThan(12)
+  expect(seen.every((top, frame) => frame === 0 || top <= seen[frame - 1] + 1)).toBe(true)
   await expect(navMarked(page)).toHaveText('Home')
   // Out of sight, the film has gone back to its opening view, and the way down starts there again, with the introduction.
   await settledOn(0)
@@ -585,7 +607,7 @@ test.describe('the opening film, above the tower', () => {
     await expect(playing).toHaveCount(1, { timeout: 15000 })
     expect(await paused()).toBe(false)
     expect(await playing.evaluate(video => (video as HTMLVideoElement).playsInline)).toBe(true)
-    expect(await opening.evaluate(section => { const box = section.getBoundingClientRect(); return [box.top, box.width >= innerWidth - 20, Math.round(box.height)] })).toEqual([0, true, 900])
+    expect(await opening.locator('.home-opening-stage').evaluate(film => { const box = film.getBoundingClientRect(); return [box.top, box.width >= innerWidth - 20, Math.round(box.height)] })).toEqual([0, true, 900])
     await expect(page.locator('header.fixed')).toHaveCount(1)
     await showsHeroText(page)
     await opening.getByRole('button', { name: 'Pause the film' }).click()
@@ -601,8 +623,9 @@ test.describe('the opening film, above the tower', () => {
     expect(await page.evaluate(() => scrollY)).toBeLessThan(300)
     await expect(stage).not.toHaveAttribute('data-state')
     // However hard the visitor scrolls, the page comes to rest on the tower film, at its first view.
-    // (For less time than the flight in takes: a turn made after it has landed is a new gesture.)
-    for (const until = Date.now() + 1500; Date.now() < until;) { await page.mouse.wheel(0, 240); await page.waitForTimeout(20) }
+    // (Only until the page is there: a turn made after the camera has landed is a new gesture.)
+    // The way there is counted in turns of the wheel, not in time: a slow test runner turns it less often.
+    for (let notch = 0; notch < 60 && await pastTower(page) < 0; notch++) { await page.mouse.wheel(0, 240); await page.waitForTimeout(20) }
     await settledOn(0)
     await shows(0)
     expect(await stageTop(page)).toBe(0)
@@ -610,17 +633,17 @@ test.describe('the opening film, above the tower', () => {
 
     // Back from the first view, the page scrolls up and the opening film plays on.
     await page.waitForTimeout(800)
-    for (let notch = 0; notch < 14; notch++) { await page.mouse.wheel(0, -120); await page.waitForTimeout(30) }
+    for (let notch = 0; notch < 26; notch++) { await page.mouse.wheel(0, -120); await page.waitForTimeout(30) }
     await expect.poll(() => page.evaluate(() => Math.round(scrollY)), { timeout: 5000 }).toBe(0)
     await expect.poll(paused).toBe(false)
-    // By key, down to the film and back up out of it.
-    await page.keyboard.press('PageDown')
-    await page.waitForTimeout(700)
-    await page.keyboard.press('PageDown')
+    // By key, down to the film and back up out of it, to the opening film clear of its text.
+    for (let press = 0; press < 3; press++) { await page.keyboard.press('PageDown'); await page.waitForTimeout(700) }
     await expect.poll(() => stageTop(page), { timeout: 5000 }).toBe(0)
     await page.waitForTimeout(600)
     await page.keyboard.press('ArrowUp')
-    await expect.poll(() => page.evaluate(() => Math.round(scrollY)), { timeout: 5000 }).toBe(0)
+    await expect.poll(async () => await page.evaluate(() => Math.round(scrollY)) - await aboveTower(page), { timeout: 5000 }).toBe(0)
+    await expect(opening.locator('.home-opening-stage')).toHaveAttribute('data-view', 'clear')
+    await expect.poll(paused).toBe(false)
   })
 
   test('goes from its first part to its second, and from its end to its beginning', async ({ page }) => {
@@ -676,11 +699,13 @@ test.describe('the opening film, above the tower', () => {
     const left = await at()
     await filmChecks(page).settledOn(0)
     await page.keyboard.press('ArrowUp')
-    await expect.poll(() => page.evaluate(() => Math.round(scrollY)), { timeout: 5000 }).toBe(0)
+    await expect.poll(async () => await page.evaluate(() => Math.round(scrollY)) - await aboveTower(page), { timeout: 5000 }).toBe(0)
     await expect.poll(sound).toBe(1)
     expect(await at()).toBeGreaterThanOrEqual(left)
 
     // The choice holds as the visitor goes around the site and comes back.
+    await page.keyboard.press('Home')
+    await expect(opening.locator('.home-opening-stage')).toHaveAttribute('data-view', 'text', { timeout: 5000 })
     await opening.getByRole('link', { name: 'View Sectors' }).click()
     await expect(page).toHaveURL(/\/projects/)
     await page.goBack()

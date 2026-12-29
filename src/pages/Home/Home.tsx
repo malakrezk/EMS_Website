@@ -53,10 +53,12 @@ export default function Home() {
     const lenis = smoothScroll.current
     if (lenis && (lenis.targetScroll - top) * direction > 1) lenis.scrollTo(top, { programmatic: false, lerp: lenis.options.lerp })
   }, [])
-  const toTower = useCallback(() => {
-    const tower = document.getElementById('home-hero')
-    if (tower) scrollTo(Math.round(tower.getBoundingClientRect().top + window.scrollY), 1.6)
-  }, [scrollTo])
+  // From the opening film's own cue the text goes as slowly as for a visitor who scrolls; back to the text, from the keyboard, it is quicker.
+  const goInOpening = useCallback((top: number, to: 'film' | 'text') => {
+    const lenis = smoothScroll.current
+    if (lenis) lenis.scrollTo(top, { duration: to === 'film' ? 2.6 : 1, easing: easeInOut })
+    else window.scrollTo({ top, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
+  }, [])
   const onAhead = useCallback((speed = 0) => setPrepareTower(current => current ?? speed), [])
 
   // Home chosen again while on the home page (the navigation's link or the logo), from the tower film or anywhere further down: the page
@@ -101,8 +103,9 @@ export default function Home() {
   return <div ref={rootRef} className="home-page-shell engineering-page-background bg-paint-hero text-white">
     <PageBackground />
 
-    {/* The page opens on the Park Lane film with the hero's text (components/OpeningFilmHero), which scrolls away like any section. */}
-    <OpeningFilmHero onAhead={onAhead} onExplore={toTower} />
+    {/* The page opens on the Park Lane film with the hero's text (components/OpeningFilmHero). Scrolling draws the text and its shading away and
+        leaves the film clear for a while, before it scrolls away like any section. */}
+    <OpeningFilmHero onAhead={onAhead} onGo={goInOpening} />
 
     {/* The second section: the cinematic tower film, one gesture per chapter through BMS, SCADA, the data center, IoT, AI and the digital twin, after
         a flight in to the tower, with only a row of service buttons over the picture. The original video hero is kept in components/HeroSection.tsx;
