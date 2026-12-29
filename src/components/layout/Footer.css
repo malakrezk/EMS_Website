@@ -82,7 +82,7 @@
 
 @screen sm {
   .site-footer-bar-inner { flex-direction: row; align-items: center; gap: 1.5rem; }
-  .site-footer-platform { margin-left: auto; }
+  .site-footer-top { margin-left: auto; }
 }
 @screen md {
   .site-footer-main { grid-template-columns: minmax(0, 1.5fr) minmax(0, .7fr) minmax(0, 1fr); grid-template-areas: "brand nav caps" "contact contact contact"; column-gap: 2.5rem; }

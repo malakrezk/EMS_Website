@@ -76,7 +76,6 @@ export default function Footer() {
     <div className="site-footer-bar">
       <Container className="site-footer-bar-inner">
         <p>© {new Date().getFullYear()} EMS Engineering Management Systems.</p>
-        <p className="site-footer-platform">ZETA connected operations platform.</p>
         <button type="button" className="site-footer-top" onClick={backToTop}>Back to top <HiOutlineArrowUp aria-hidden="true" /></button>
       </Container>
     </div>
