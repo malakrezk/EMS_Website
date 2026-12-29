@@ -50,6 +50,9 @@ removing it from working files does not remove it from Git history.
 The existing `/api/send-order` endpoint and email templates are retained. Failed
 requests now display an error and preserve the cart, rather than claiming success.
 
+The Contact form posts to `/api/send-contact`, which emails the message to `info@ems-me.com`
+from the same `SMTP_USER` account; it does not use `RECIPIENT_EMAIL`.
+
 ## Project structure
 
 ### BMS day-to-night hero

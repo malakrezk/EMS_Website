@@ -6,19 +6,30 @@ import AppInput, { inputClassName } from '../../../components/common/AppInput'
 import PageBackground from '../../../components/common/PageBackground'
 import Container from '../../../components/layout/Container'
 import { offices, phoneLink } from '../../../config/officesConfig'
+import { sendContactMessage, type ContactMessage } from '../../../services/contactService'
 import { services } from '../Contact.data'
 
 export default function ContactSection() {
   const reducedMotion = useReducedMotion()
-  const [form, setForm] = useState({ name: '', email: '', phone: '', service: '', message: '' })
+  const [form, setForm] = useState<ContactMessage>({ name: '', email: '', phone: '', service: '', message: '' })
   const [submitted, setSubmitted] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [failed, setFailed] = useState(false)
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setForm((f) => ({ ...f, [e.target.name]: e.target.value }))
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    // No backend is wired up — this simulates a successful submission for demo purposes.
-    setSubmitted(true)
+    setIsSubmitting(true)
+    setFailed(false)
+    try {
+      await sendContactMessage(form)
+      setSubmitted(true)
+    } catch {
+      setFailed(true)
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -81,7 +92,7 @@ export default function ContactSection() {
             className="lg:col-span-8"
           >
             {submitted ? (
-              <div className="rounded-xl border border-cyan-500/30 bg-cyan-500/5 p-8 text-center">
+              <div role="status" className="rounded-xl border border-cyan-500/30 bg-cyan-500/5 p-8 text-center">
                 <p className="font-display text-lg font-semibold text-white">Message sent</p>
                 <p className="mt-2 text-sm text-white/60">
                   Thanks for reaching out. A member of our team will be in touch shortly.
@@ -99,6 +110,7 @@ export default function ContactSection() {
                   </label>
                   <AppInput
                     id="name"
+                    maxLength={120}
                     name="name"
                     required
                     value={form.name}
@@ -113,6 +125,7 @@ export default function ContactSection() {
                   </label>
                   <AppInput
                     id="email"
+                    maxLength={254}
                     type="email"
                     name="email"
                     required
@@ -128,6 +141,7 @@ export default function ContactSection() {
                   </label>
                   <AppInput
                     id="phone"
+                    maxLength={40}
                     name="phone"
                     required
                     value={form.phone}
@@ -160,6 +174,7 @@ export default function ContactSection() {
                   </label>
                   <textarea
                     id="message"
+                    maxLength={5000}
                     name="message"
                     required
                     rows={5}
@@ -170,8 +185,13 @@ export default function ContactSection() {
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <AppButton type="submit" className="w-full sm:w-auto">
-                    Send Message
+                  {failed && (
+                    <p role="alert" className="mb-4 text-sm leading-6 text-red-300">
+                      Your message could not be sent. Please try again, or email us at <a href="mailto:info@ems-me.com" className="font-medium text-white underline underline-offset-4">info@ems-me.com</a>.
+                    </p>
+                  )}
+                  <AppButton type="submit" disabled={isSubmitting} className="w-full disabled:cursor-not-allowed disabled:opacity-75 sm:w-auto">
+                    {isSubmitting ? 'Sending...' : 'Send Message'}
                     <HiOutlinePaperAirplane className="h-4 w-4" />
                   </AppButton>
                 </div>

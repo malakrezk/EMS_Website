@@ -1,0 +1,65 @@
+import { expect, test } from '@playwright/test'
+import nodemailer from 'nodemailer'
+import { Readable } from 'node:stream'
+import handler from '../api/send-contact.js'
+
+const message = { name: 'Ada Lovelace', email: 'ada@example.com', phone: '+201000000000', service: 'SCADA', message: 'A water plant,\nwith two pump stations.' }
+const settings = ['SMTP_USER', 'SMTP_PASS', 'RECIPIENT_EMAIL']
+const original = { createTransport: nodemailer.createTransport, env: settings.map(name => process.env[name]) }
+let sent
+
+test.beforeEach(() => {
+  sent = []
+  Object.assign(process.env, { SMTP_USER: 'sender@example.com', SMTP_PASS: 'not-a-real-password' })
+  delete process.env.RECIPIENT_EMAIL
+  // Stands in for the mail server: no email leaves this test.
+  nodemailer.createTransport = () => ({ sendMail: async mail => { sent.push(mail); return { messageId: 'test' } } })
+})
+test.afterEach(() => {
+  nodemailer.createTransport = original.createTransport
+  settings.forEach((name, index) => { if (original.env[index] === undefined) delete process.env[name]; else process.env[name] = original.env[index] })
+})
+
+/** Calls the endpoint with a raw request, as the local server does, or with one already parsed, as Vercel does. */
+async function call(body, { method = 'POST', parsed = false } = {}) {
+  const req = parsed ? { method, body } : Object.assign(Readable.from(body === undefined ? [] : [typeof body === 'string' ? body : JSON.stringify(body)]), { method })
+  const res = { setHeader() {}, end(text) { this.text = text } }
+  await handler(req, res)
+  return { status: res.statusCode, body: JSON.parse(res.text) }
+}
+
+for (const parsed of [false, true]) {
+  test(`a contact message goes to info@ems-me.com and replies go to the visitor (${parsed ? 'parsed' : 'raw'} request)`, async () => {
+    expect(await call(message, { parsed })).toEqual({ status: 200, body: { success: true } })
+    expect(sent).toHaveLength(1)
+    expect(sent[0]).toMatchObject({
+      from: { address: 'sender@example.com' }, to: 'info@ems-me.com',
+      replyTo: { name: 'Ada Lovelace', address: 'ada@example.com' }, subject: '[EMS Website] SCADA: Ada Lovelace',
+    })
+    for (const value of Object.values(message)) expect(sent[0].text).toContain(value)
+  })
+}
+
+test('incomplete, oversized or malformed contact messages are refused and not sent', async () => {
+  const refused = [undefined, 'not json', {}, { ...message, name: ' ' }, { ...message, phone: 5 }, { ...message, message: 'x'.repeat(5001) },
+    { ...message, email: 'ada' }, { ...message, email: 'ada@example.com, other@example.com' }]
+  for (const body of refused) expect((await call(body)).status).toBe(400)
+  expect((await call(undefined, { method: 'GET' })).status).toBe(405)
+  expect(sent).toHaveLength(0)
+})
+
+test('a line break in a name cannot add lines to the email headers', async () => {
+  await call({ ...message, name: 'Ada\r\nBcc: other@example.com' })
+  expect(sent[0].subject).toBe('[EMS Website] SCADA: Ada Bcc: other@example.com')
+})
+
+test('a mail server failure, or missing settings, is reported as a failure without its details', async () => {
+  const error = console.error
+  console.error = () => {}
+  try {
+    nodemailer.createTransport = () => ({ sendMail: async () => { throw new Error('535 secret detail') } })
+    expect(await call(message)).toEqual({ status: 500, body: { error: 'Failed to send email.' } })
+    delete process.env.SMTP_PASS
+    expect((await call(message)).status).toBe(500)
+  } finally { console.error = error }
+})

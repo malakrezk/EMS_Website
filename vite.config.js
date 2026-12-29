@@ -1,5 +1,6 @@
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
+import sendContactHandler from './api/send-contact.js'
 import sendOrderHandler from './api/send-order.js'
 
 function apiPlugin() {
@@ -8,6 +9,9 @@ function apiPlugin() {
     configureServer(server) {
       server.middlewares.use('/api/send-order', (req, res) => {
         sendOrderHandler(req, res)
+      })
+      server.middlewares.use('/api/send-contact', (req, res) => {
+        sendContactHandler(req, res)
       })
     },
   }

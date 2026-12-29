@@ -6,7 +6,7 @@ import nodemailer from 'nodemailer'
  * Creates the nodemailer transporter with Gmail SMTP
  */
 export function createTransporter() {
-  if (!process.env.SMTP_USER || !process.env.SMTP_PASS || !process.env.RECIPIENT_EMAIL) throw new Error('Order email is not configured')
+  if (!process.env.SMTP_USER || !process.env.SMTP_PASS) throw new Error('Email is not configured')
   return nodemailer.createTransport({
     host: 'smtp.gmail.com',
     port: 465,
@@ -315,6 +315,7 @@ export function buildHtmlEmail({ orderNumber, customer, items, totalQuantity, da
  * Handles sending the order email
  */
 export async function sendOrderEmail({ orderNumber, customer, items, totalQuantity, date }) {
+  if (!process.env.RECIPIENT_EMAIL) throw new Error('Order email is not configured')
   const transporter = createTransporter()
 
   const customerName = `${customer.firstName || ''} ${customer.lastName || ''}`.trim() || 'Client'
