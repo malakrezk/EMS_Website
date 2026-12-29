@@ -10,7 +10,8 @@ export interface SocialProfile {
 
 /** EMS's accounts, in the footer's "Connect with us" row, in this order. */
 export const socialProfiles: SocialProfile[] = [
-  { platform: 'linkedin', label: 'LinkedIn' },
+  // EMS's company page, as EMS gave it (29 December 2026).
+  { platform: 'linkedin', label: 'LinkedIn', href: 'https://www.linkedin.com/company/engineering-management-system-ems/' },
   { platform: 'facebook', label: 'Facebook' },
   { platform: 'instagram', label: 'Instagram' },
   { platform: 'youtube', label: 'YouTube' },

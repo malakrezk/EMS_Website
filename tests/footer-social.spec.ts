@@ -11,6 +11,13 @@ const brandColours: Record<SocialPlatform, string> = {
 }
 /** Every logo's colour at rest. */
 const silver = 'rgba(222, 234, 246, 0.8)'
+/** Where each platform's link may lead: EMS's own page on that platform, never a personal profile. */
+const officialPages: Record<Exclude<SocialPlatform, 'email'>, RegExp> = {
+  linkedin: /^https:\/\/www\.linkedin\.com\/company\/[\w-]+\/$/,
+  facebook: /^https:\/\/www\.facebook\.com\/[\w.-]+\/?$/,
+  instagram: /^https:\/\/www\.instagram\.com\/[\w.-]+\/?$/,
+  youtube: /^https:\/\/www\.youtube\.com\/@[\w.-]+\/?$/,
+}
 
 for (const width of [1440, 390]) {
   test(`footer shows the social logos in silver, their colours on hover, and links only EMS's confirmed accounts at ${width}px`, async ({ page }) => {
@@ -22,6 +29,9 @@ for (const width of [1440, 390]) {
     const items = footer.getByRole('list', { name: 'Connect with us' }).getByRole('listitem')
     await expect(items).toHaveCount(socialProfiles.length)
     expect(socialProfiles.map(({ platform }) => platform)).toEqual(['linkedin', 'facebook', 'instagram', 'youtube', 'email'])
+    // EMS's LinkedIn company page, which EMS gave on 29 December 2026.
+    await expect(footer.getByRole('link', { name: 'EMS on LinkedIn (opens in a new tab)', exact: true }))
+      .toHaveAttribute('href', 'https://www.linkedin.com/company/engineering-management-system-ems/')
     for (const [index, { platform, label, href }] of socialProfiles.entries()) {
       const item = items.nth(index)
       const button = item.locator('.site-footer-social')
@@ -52,6 +62,7 @@ for (const width of [1440, 390]) {
         await expect(link).not.toHaveAttribute('target', /.+/)
         await expect(link).toHaveAccessibleName('Email EMS at info@ems-me.com')
       } else {
+        expect(href).toMatch(officialPages[platform])
         await expect(link).toHaveAttribute('target', '_blank')
         await expect(link).toHaveAttribute('rel', 'noopener noreferrer')
         await expect(link).toHaveAccessibleName(`EMS on ${label} (opens in a new tab)`)
