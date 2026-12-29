@@ -24,7 +24,7 @@ export default function ExternalVideoGate({ children }: PropsWithChildren) {
     <p className="consent-gate-title">This video is hosted by YouTube</p>
     <p>If you allow it, YouTube receives your IP address and may store data on your device.</p>
     <div className="consent-gate-actions">
-      <button type="button" className="consent-button is-solid" onClick={() => { allowedHere.current = true; decide({ ...choices, externalMedia: true }) }}>Allow YouTube videos</button>
+      <button type="button" className="consent-button brand-gradient-button" onClick={() => { allowedHere.current = true; decide({ ...choices, externalMedia: true }) }}>Allow YouTube videos</button>
       <button type="button" className="consent-button" onClick={openSettings}>Cookie Settings</button>
     </div>
   </div>

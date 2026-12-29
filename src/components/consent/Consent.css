@@ -1,4 +1,11 @@
-/* Cookie choices: the banner, the settings dialog and the panel shown in place of a video that is waiting for permission. */
+/* Cookie choices: the banner, the settings dialog and the panel shown in place of a video that is waiting for permission.
+   All three stand on the Home page's shaded blue, with the glow from its top-left corner and the lit edge of its glass cards. */
+
+.consent-banner, .consent-dialog, .consent-gate {
+  border: 1px solid rgba(186, 230, 253, .2);
+  background: radial-gradient(ellipse 30rem 18rem at 0 0, rgba(56, 160, 255, .3), transparent 72%), var(--page-background) 0 0 / 100% 140%;
+  color: rgba(226, 237, 248, .9);
+}
 
 .consent-title { color: #fff; font-family: "Playfair Display", Georgia, serif; font-size: 1.35rem; font-weight: 400; line-height: 1.25; }
 .consent-text { margin-top: .5rem; font-size: 14px; line-height: 1.6; }
@@ -7,13 +14,13 @@
 
 .consent-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
 .consent-actions > :last-child { grid-column: 1 / -1; }
-.consent-button { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; padding: .55rem .4rem; border: 1px solid rgba(148, 197, 255, .34); border-radius: 8px; color: #fff; font-size: 13.5px; font-weight: 600; line-height: 1.3; transition: background-color .25s ease, border-color .25s ease; }
-.consent-button:hover { border-color: var(--paint-cyan); background: rgba(148, 197, 255, .08); }
-.consent-button.is-solid { border-color: transparent; background: var(--paint-primary-100); color: var(--paint-navy); }
-.consent-button.is-solid:hover { background: #fff; }
+.consent-button { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; padding: .55rem .4rem; border-radius: 10px; color: #fff; font-size: 13.5px; font-weight: 600; line-height: 1.3; }
+.consent-button:not(.brand-gradient-button) { border: 1px solid rgba(186, 230, 253, .34); background: rgba(4, 18, 42, .4); transition: background-color .25s ease, border-color .25s ease; }
+.consent-button:not(.brand-gradient-button):hover { border-color: var(--paint-cyan); background: rgba(56, 189, 248, .12); }
+.consent-button.brand-gradient-button { color: var(--paint-navy); }
 
 /* The banner: a card along the foot of the screen, under the header's open menu (z-50) and every dialog (z-100). */
-.consent-banner { position: fixed; right: .75rem; bottom: max(.75rem, env(safe-area-inset-bottom)); left: .75rem; z-index: 39; display: grid; max-width: 78rem; max-height: calc(100svh - 6rem); gap: .75rem; margin-inline: auto; padding: .85rem 1rem 1rem; overflow-y: auto; border: 1px solid rgba(148, 197, 255, .2); border-radius: 14px; background: rgba(7, 24, 46, .98); box-shadow: 0 24px 60px rgba(0, 0, 0, .5); color: rgba(222, 234, 246, .86); }
+.consent-banner { position: fixed; right: .75rem; bottom: max(.75rem, env(safe-area-inset-bottom)); left: .75rem; z-index: 39; display: grid; max-width: 78rem; max-height: calc(100svh - 6rem); gap: .75rem; margin-inline: auto; padding: .85rem 1rem 1rem; overflow-y: auto; border-radius: 16px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 24px 60px rgba(0, 0, 0, .55); }
 .consent-banner .consent-title { font-size: 1.15rem; }
 .consent-banner .consent-text { margin-top: .3rem; font-size: 13.5px; line-height: 1.5; }
 .consent-banner .consent-actions { gap: .5rem; }
@@ -45,18 +52,20 @@
 html:has(.consent-banner) { scroll-padding-bottom: 19rem; }
 
 .consent-overlay { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 1rem; background: rgba(1, 11, 31, .8); }
-.consent-dialog { position: relative; width: 100%; max-width: 38rem; max-height: calc(100svh - 2rem); padding: 1.5rem; overflow-y: auto; border: 1px solid rgba(148, 197, 255, .2); border-radius: 16px; background: var(--paint-panel); box-shadow: 0 30px 80px rgba(0, 0, 0, .55); color: rgba(222, 234, 246, .86); outline: none; }
-.consent-dialog .consent-title { padding-right: 3rem; font-size: 1.6rem; }
+.consent-dialog { position: relative; width: 100%; max-width: 40rem; max-height: calc(100svh - 2rem); padding: clamp(1.25rem, 4vw, 2rem); overflow-y: auto; border-radius: 18px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 30px 80px rgba(0, 0, 0, .6); outline: none; }
+.consent-dialog .consent-title { padding-right: 3rem; font-size: clamp(1.6rem, 4vw, 1.9rem); }
 .consent-close { position: absolute; top: 1rem; right: 1rem; display: grid; width: 44px; height: 44px; place-items: center; border-radius: 50%; color: #fff; transition: background-color .25s ease; }
 .consent-close:hover { background: rgba(148, 197, 255, .12); }
 .consent-close svg { width: 1.35rem; height: 1.35rem; }
 
-.consent-categories { display: grid; margin-block: 1.25rem 1.5rem; border-block: 1px solid rgba(148, 197, 255, .14); }
-.consent-category { padding-block: 1.1rem; font-size: 14px; line-height: 1.6; }
-.consent-category + .consent-category { border-top: 1px solid rgba(148, 197, 255, .14); }
+.consent-categories { display: grid; gap: .75rem; margin-block: 1.25rem 1.5rem; }
+.consent-category { padding: 1rem 1.15rem 1.1rem; border: 1px solid rgba(186, 230, 253, .15); border-radius: 12px; background: linear-gradient(150deg, rgba(255, 255, 255, .08), rgba(255, 255, 255, .02) 42%, rgba(56, 189, 248, .05)), rgba(4, 18, 42, .5); font-size: 14px; line-height: 1.6; transition: border-color .25s ease; }
+.consent-category.is-on { border-color: rgba(56, 189, 248, .45); }
 .consent-category-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .35rem; }
 .consent-category-head h3 { color: #fff; font-size: 15px; font-weight: 600; }
-.consent-always { flex-shrink: 0; color: var(--paint-cyan); font-size: 13px; font-weight: 600; }
+.consent-control { display: flex; flex-shrink: 0; align-items: center; gap: .65rem; font-size: 13px; font-weight: 600; }
+.consent-always, .consent-category.is-on .consent-control { color: var(--paint-cyan); }
+.consent-always { flex-shrink: 0; font-size: 13px; font-weight: 600; }
 
 .consent-switch { position: relative; width: 46px; height: 26px; flex-shrink: 0; appearance: none; border: 1px solid rgba(148, 197, 255, .5); border-radius: 999px; background: rgba(1, 11, 31, .6); cursor: pointer; transition: background-color .25s ease, border-color .25s ease; }
 .consent-switch::before { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--paint-primary-100); content: ''; transition: transform .25s ease, background-color .25s ease; }
@@ -66,7 +75,7 @@ html:has(.consent-banner) { scroll-padding-bottom: 19rem; }
 .consent-switch:checked::before { background: var(--paint-navy); transform: translateX(20px); }
 .consent-switch:focus-visible { outline: 2px solid var(--paint-cyan); outline-offset: 3px; border-radius: 999px; }
 
-.consent-gate { display: flex; width: 100%; aspect-ratio: 16 / 9; flex-direction: column; align-items: flex-start; justify-content: center; gap: .75rem; padding: clamp(1.1rem, 4vw, 2.5rem); border: 1px solid rgba(148, 197, 255, .16); border-radius: 18px; background: linear-gradient(150deg, var(--paint-blue-26), var(--paint-panel) 60%); color: rgba(222, 234, 246, .86); font-size: 14px; line-height: 1.6; }
+.consent-gate { display: flex; width: 100%; aspect-ratio: 16 / 9; flex-direction: column; align-items: flex-start; justify-content: center; gap: .75rem; padding: clamp(1.1rem, 4vw, 2.5rem); border-radius: 18px; font-size: 14px; line-height: 1.6; }
 .consent-gate p { max-width: 34rem; }
 .consent-gate-title { color: #fff; font-size: 1.05rem; font-weight: 600; line-height: 1.4; }
 .consent-gate-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .35rem; }
