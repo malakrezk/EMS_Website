@@ -1,5 +1,4 @@
-import type { IconType } from 'react-icons'
-import { HiOutlineArrowUp, HiOutlineArrowUpRight, HiOutlineEnvelope, HiOutlineMapPin, HiOutlinePhone } from 'react-icons/hi2'
+import { HiOutlineArrowUp, HiOutlineArrowUpRight, HiOutlineEnvelope, HiOutlinePhone } from 'react-icons/hi2'
 import { Link, NavLink } from 'react-router-dom'
 import { navigation as links } from '../../config/navigationConfig'
 import { images } from '../../constants/images'
@@ -8,10 +7,10 @@ import { regionalMarkets } from '../../data/zeta'
 import Container from './Container'
 import './Footer.css'
 
-const contactDetails: { label: string; text: string; href?: string; icon: IconType }[] = [
-  { label: 'Address', text: 'Villa 17, Bayram El-Tunsi St., El Nargis 2, Fifth Settlement, New Cairo, Egypt', icon: HiOutlineMapPin },
-  { label: 'Phone', text: '+20 120 254 2095', href: 'tel:+201202542095', icon: HiOutlinePhone },
-  { label: 'Email', text: 'info@ems-me.com', href: 'mailto:info@ems-me.com', icon: HiOutlineEnvelope },
+const offices: { place: string; flag: string; address: string; phone: string }[] = [
+  { place: 'New Cairo, Egypt', flag: images.egypt, address: 'Bayram El-Tunsi St., El Nargis 2, Fifth Settlement', phone: '+20 120 254 2095' },
+  { place: 'Riyadh, Saudi Arabia', flag: images.saudiArabia, address: 'Ibn Katheer, King Abdulaziz Dist.', phone: '+966 53 430 5367' },
+  { place: 'Muscat, Oman', flag: images.oman, address: '18 November Street, Authaiba', phone: '+966 53 430 5367' },
 ]
 
 function backToTop() {
@@ -45,15 +44,21 @@ export default function Footer() {
 
         <div className="site-footer-contact">
           <h3 className="site-footer-heading">Contact</h3>
-          <ul className="site-footer-contact-list">
-            {contactDetails.map(({ label, text, href, icon: Icon }) => {
-              const content = <>
-                <span className="site-footer-contact-icon" aria-hidden="true"><Icon /></span>
-                <span><span className="site-footer-contact-label">{label}</span><span className="site-footer-contact-value">{text}</span></span>
-              </>
-              return <li key={label}>{href ? <a href={href} className="site-footer-contact-item">{content}</a> : <div className="site-footer-contact-item">{content}</div>}</li>
-            })}
+          <ul className="site-footer-offices">
+            {offices.map(({ place, flag, address, phone }) => <li key={place} className="site-footer-office">
+              {/* The heading beside it names the country, so the flag itself stays silent. */}
+              <img src={flag} alt="" width="36" height="24" className="site-footer-office-flag" />
+              <div>
+                <h4 className="site-footer-office-place">{place}</h4>
+                <p className="site-footer-office-address">{address}</p>
+                <a href={`tel:${phone.replaceAll(' ', '')}`} className="site-footer-office-phone"><HiOutlinePhone aria-hidden="true" />{phone}</a>
+              </div>
+            </li>)}
           </ul>
+          <a href="mailto:info@ems-me.com" className="site-footer-email">
+            <span className="site-footer-email-icon" aria-hidden="true"><HiOutlineEnvelope /></span>
+            <span><span className="site-footer-email-label">Email</span><span className="site-footer-email-value">info@ems-me.com</span></span>
+          </a>
         </div>
       </div>
     </Container>

@@ -13,7 +13,16 @@ for (const width of [1440, 768, 390]) {
     }
     await expect(navigate.getByRole('link', { name: 'About', exact: true })).toHaveAttribute('aria-current', 'page')
     await expect(footer.getByRole('navigation', { name: 'Capabilities' }).getByRole('link')).not.toHaveCount(0)
-    await expect(footer.locator('a[href="tel:+201202542095"]')).toBeVisible()
+    for (const [place, address, tel, flag] of [
+      ['New Cairo, Egypt', 'Bayram El-Tunsi St., El Nargis 2, Fifth Settlement', '+201202542095', '/flags/egypt.svg'],
+      ['Riyadh, Saudi Arabia', 'Ibn Katheer, King Abdulaziz Dist.', '+966534305367', '/flags/saudi-arabia.svg'],
+      ['Muscat, Oman', '18 November Street, Authaiba', '+966534305367', '/flags/oman.svg'],
+    ]) {
+      const office = footer.getByRole('listitem').filter({ has: page.getByRole('heading', { name: place, exact: true }) })
+      await expect(office.getByText(address, { exact: true })).toBeVisible()
+      await expect(office.locator(`a[href="tel:${tel}"]`)).toBeVisible()
+      await expect(office.locator('img')).toHaveAttribute('src', flag)
+    }
     await expect(footer.locator('a[href="mailto:info@ems-me.com"]')).toBeVisible()
     await expect(footer.getByText('Saudi Arabia', { exact: true })).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
