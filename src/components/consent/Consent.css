@@ -18,6 +18,29 @@
 .consent-banner .consent-text { margin-top: .3rem; font-size: 13.5px; line-height: 1.5; }
 .consent-banner .consent-actions { gap: .5rem; }
 
+/* The banner's glass: the page shows through it, blurred and dimmed enough for the words to stay clear over a white product card, with a
+   fine light along its top edge. It rises into place once. Without backdrop blur it keeps its solid ground; where the system asks for
+   less transparency its tint turns solid. */
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .consent-banner {
+    --consent-glass: rgba(6, 20, 44, .64);
+    border-color: rgba(186, 230, 253, .26);
+    background:
+      linear-gradient(90deg, transparent, rgba(186, 230, 253, .6) 28%, rgba(56, 189, 248, .4) 72%, transparent) top / 100% 1px no-repeat,
+      radial-gradient(ellipse 26rem 9rem at 0 0, rgba(56, 160, 255, .14), transparent 72%),
+      linear-gradient(150deg, rgba(255, 255, 255, .08), rgba(255, 255, 255, .02) 45%, rgba(56, 189, 248, .06)),
+      var(--consent-glass);
+    -webkit-backdrop-filter: blur(20px) saturate(1.6) brightness(.5);
+    backdrop-filter: blur(20px) saturate(1.6) brightness(.5);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 24px 60px -20px rgba(1, 8, 24, .8);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .consent-banner { --consent-glass: var(--paint-panel); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  }
+}
+.consent-banner { animation: consent-banner-in .6s cubic-bezier(.22, 1, .36, 1) both; }
+@keyframes consent-banner-in { from { opacity: 0; transform: translate3d(0, 14px, 0); } to { opacity: 1; transform: none; } }
+
 /* While the banner is up, whatever is scrolled to or reached with the keyboard stops above it instead of behind it. */
 html:has(.consent-banner) { scroll-padding-bottom: 19rem; }
 
