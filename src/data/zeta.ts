@@ -29,5 +29,6 @@ export const deploymentModels = [
   { icon: HiOutlineCpuChip, title: 'Private cloud', text: 'A dedicated deployment aligned with operational requirements.' },
   { icon: HiOutlineWrenchScrewdriver, title: 'Integrated platform', text: 'BMS, SCADA, IoT and AI brought together through ZETA.' },
 ]
-export const regionalMarkets = ['Egypt', 'Kuwait', 'United Arab Emirates', 'Saudi Arabia']
+/** The countries EMS works in, as the header names them. */
+export const regionalMarkets = ['Egypt', 'Saudi Arabia', 'Oman']
 export const technologyPartners = ['Siemens', 'Python', 'Visual Studio', 'AWS', 'Oracle']
