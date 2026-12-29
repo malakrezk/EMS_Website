@@ -1,49 +1,86 @@
-/* Footer: one dark field lit faintly from its top edge, with a seam of light where the page ends. */
+/* Footer: the EMS wordmark in white over a soft blue glow, which dissolves into the dark navy panel that holds everything else. */
 
-.site-footer { position: relative; isolation: isolate; background: var(--paint-footer); color: rgba(222, 234, 246, .7); }
-.site-footer::before { position: absolute; inset: 0 0 auto; z-index: -1; height: min(560px, 75%); background: radial-gradient(55% 100% at 50% 0%, rgba(35, 140, 220, .13), transparent 72%); content: ''; pointer-events: none; }
-.site-footer::after { position: absolute; inset: 0 0 auto; height: 1px; background: linear-gradient(90deg, transparent, rgba(56, 189, 248, .42) 50%, transparent); content: ''; pointer-events: none; }
+.site-footer { position: relative; isolation: isolate; overflow-x: clip; background: linear-gradient(180deg, var(--paint-navy) 35%, var(--paint-footer)); color: rgba(222, 234, 246, .66); }
 
-/* Columns: brand, the two link lists, contact. */
-.site-footer-main { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "brand brand" "nav caps" "contact contact"; gap: 2.75rem 1.5rem; padding-block: clamp(3.5rem, 6vw, 5rem) clamp(2.75rem, 5vw, 4rem); }
-.site-footer-brand { grid-area: brand; }
+/* The glow: EMS blue behind the wordmark with a paler haze at its heart. Both thin out along one long, even curve, so neither has an edge to see.
+   They are plain gradients that move as one layer, which keeps the glow cheap to draw. */
+.site-footer-brand { position: relative; display: grid; justify-items: center; padding: clamp(3.25rem, 6vw, 5.5rem) 1.5rem clamp(2.25rem, 3.6vw, 3.25rem); }
+.site-footer-aura { position: absolute; inset: 0 0 -62%; z-index: -1; opacity: .25; pointer-events: none; }
+.site-footer-aura::before,
+.site-footer-aura::after { position: absolute; background: radial-gradient(closest-side, var(--glow), color-mix(in srgb, var(--glow) 92%, transparent) 15%, color-mix(in srgb, var(--glow) 74%, transparent) 30%, color-mix(in srgb, var(--glow) 51%, transparent) 45%, color-mix(in srgb, var(--glow) 29%, transparent) 60%, color-mix(in srgb, var(--glow) 12%, transparent) 75%, color-mix(in srgb, var(--glow) 3%, transparent) 89%, transparent); content: ''; }
+.site-footer-aura::before { --glow: var(--paint-electric); inset: 0 -7rem; opacity: .4; }
+.site-footer-aura::after { --glow: var(--paint-blue-59); inset: 8% calc(20% - 4rem) 26%; opacity: .1; }
+
+.site-footer-mark { display: grid; width: clamp(17rem, 44vw, 50rem); border-radius: 8px; }
+.site-footer-mark-word { position: relative; display: grid; }
+/* The veil reaches a little above the letters. That strip is its soft edge, which passes over them as it climbs and rests clear of them. */
+.site-footer-mark-veil { display: block; overflow: hidden; margin-top: -8%; padding-top: 8%; mask-image: linear-gradient(180deg, transparent, #000 27%); }
+.site-footer-mark-image { display: block; width: 100%; height: auto; opacity: 0; }
+/* The light is cut to the letters' own shapes, so it only ever shows on them. */
+.site-footer-mark-sweep { position: absolute; inset: 0; overflow: hidden; mask: var(--wordmark) center / 100% 100% no-repeat; pointer-events: none; }
+.site-footer-mark-sweep::before { position: absolute; inset: 0 auto 0 0; width: 46%; background: linear-gradient(100deg, transparent, rgba(35, 199, 255, .38) 36%, rgba(112, 206, 255, .8) 50%, rgba(35, 199, 255, .38) 64%, transparent); content: ''; transform: translateX(-101%); }
+/* The logo's two lines, where the logo has them, as hairlines. */
+.site-footer-mark-lines { display: flex; gap: 4.05%; margin-top: 5.9%; }
+.site-footer-mark-lines span { flex: 1; height: 1px; background: rgba(188, 214, 240, .72); transform: scaleX(0); transform-origin: right; }
+.site-footer-mark-lines span + span { transform-origin: left; }
+
+/* The entrance, played once. The veil climbs while the letters inside it move the other way, so they are uncovered from the foot up and only drift a little. */
+.is-entered > .site-footer-aura { animation: site-footer-aura 1.6s cubic-bezier(.33, 0, .2, 1) both; }
+.is-entered .site-footer-mark-lines span { animation: site-footer-line .95s cubic-bezier(.65, 0, .2, 1) both; }
+.is-entered .site-footer-mark-veil { animation: site-footer-veil 1.2s .1s cubic-bezier(.45, .05, .15, 1) both; }
+.is-entered .site-footer-mark-image { animation: site-footer-word 1.2s .1s cubic-bezier(.45, .05, .15, 1) both, site-footer-fade .7s .1s ease-out both; }
+.is-entered .site-footer-mark-sweep::before { animation: site-footer-sweep .95s .7s cubic-bezier(.45, .05, .35, 1) both; }
+.site-footer-rise { opacity: 0; }
+.site-footer-rise.is-entered { animation: site-footer-rise .75s calc(.15s + var(--order) * .09s) cubic-bezier(.22, 1, .36, 1) both; }
+@keyframes site-footer-aura { from { opacity: .25; transform: translate3d(0, 5%, 0) scale(.94); } to { opacity: 1; transform: none; } }
+@keyframes site-footer-line { from { transform: scaleX(0); } to { transform: none; } }
+@keyframes site-footer-veil { from { transform: translate3d(0, 100%, 0); } to { transform: none; } }
+@keyframes site-footer-word { from { transform: translate3d(0, -125%, 0); } to { transform: none; } }
+@keyframes site-footer-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes site-footer-sweep { from { transform: translateX(-101%); } to { transform: translateX(220%); } }
+@keyframes site-footer-rise { from { opacity: 0; transform: translate3d(0, 16px, 0); } to { opacity: 1; transform: none; } }
+
+/* The panel: the statement, the two link lists, the offices. */
+.site-footer-main { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "intro intro" "nav solutions" "contact contact"; gap: 2.5rem 1.5rem; padding-block: 1.5rem 2.25rem; }
+.site-footer-intro { grid-area: intro; }
 .site-footer-nav { grid-area: nav; }
-.site-footer-capabilities { grid-area: caps; }
+.site-footer-solutions { grid-area: solutions; }
 .site-footer-contact { grid-area: contact; }
-.site-footer-heading { color: #fff; font-size: 12.5px; font-weight: 600; letter-spacing: .16em; line-height: 1.4; text-transform: uppercase; }
+.site-footer-heading { color: rgba(255, 255, 255, .92); font-size: 11.5px; font-weight: 600; letter-spacing: .13em; line-height: 1.4; text-transform: uppercase; }
 
-.site-footer-logo { display: inline-block; border-radius: 6px; }
-.site-footer-logo img { display: block; width: 12rem; height: auto; }
-.site-footer-brand > p { max-width: 24rem; margin-top: 1.25rem; color: rgba(222, 234, 246, .68); font-size: 15px; line-height: 1.7; }
-.site-footer-site { display: inline-flex; min-height: 40px; align-items: center; gap: .4rem; margin-top: .35rem; color: var(--paint-cyan); font-size: 14px; font-weight: 600; transition: color .25s ease; }
-.site-footer-site svg { width: .95rem; height: .95rem; transition: transform .35s cubic-bezier(.22, 1, .36, 1); }
-.site-footer-site:hover { color: #fff; }
-.site-footer-site:hover svg { transform: translate(2px, -2px); }
-.site-footer-presence-heading { margin-top: 1.75rem; }
-.site-footer-markets { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .9rem; }
-.site-footer-markets li { padding: .35rem .85rem; border: 1px solid rgba(148, 197, 255, .14); border-radius: 999px; background: rgba(255, 255, 255, .03); color: rgba(222, 234, 246, .85); font-size: 13px; line-height: 1.4; }
+/* The headline is set as the homepage sets its titles. */
+.site-footer-statement { color: #fff; font-family: "Playfair Display", Georgia, serif; font-size: clamp(1.5rem, 1.95vw, 1.95rem); font-weight: 400; letter-spacing: -.02em; line-height: 1.2; }
+.site-footer-statement span { display: block; }
+.site-footer-summary { max-width: 26rem; margin-top: .9rem; font-size: 14px; line-height: 1.6; }
+
+/* Email: a line that lights from the left under the pointer. */
+.site-footer-email { position: relative; display: block; max-width: 26rem; margin-top: 1.4rem; padding-bottom: .55rem; border-bottom: 1px solid rgba(148, 197, 255, .2); }
+.site-footer-email::after { position: absolute; right: 0; bottom: -1px; left: 0; height: 1px; background: var(--paint-cyan); content: ''; transform: scaleX(0); transform-origin: left; transition: transform .6s cubic-bezier(.22, 1, .36, 1); }
+.site-footer-email-label { display: block; font-size: 13px; line-height: 1.4; }
+.site-footer-email-value { display: flex; align-items: center; justify-content: space-between; margin-top: .1rem; color: #fff; font-size: 17px; font-weight: 500; line-height: 1.5; }
+.site-footer-email-value svg { width: 1rem; height: 1rem; color: var(--paint-cyan); transition: transform .4s cubic-bezier(.22, 1, .36, 1); }
+.site-footer-email:is(:hover, :focus-visible)::after { transform: scaleX(1); }
+.site-footer-email:is(:hover, :focus-visible) svg { transform: translate(3px, -3px); }
 
 /* Connect with us: EMS's accounts in a row of round navy buttons with muted silver logos. Under the pointer, or a link on keyboard focus,
-   a logo turns its platform's colour, its disc takes a faint tint of it, and the button lifts a little with a soft cyan glow. Each names itself in a tooltip beneath it. */
-.site-footer-connect { margin-top: 1.75rem; }
-/* Room under the row for the tooltip, which opens below the button. */
-.site-footer-connect + .site-footer-presence-heading { margin-top: 2.25rem; }
-.site-footer-socials { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: .9rem; }
-.site-footer-social { --brand: var(--paint-cyan); position: relative; display: grid; width: 44px; height: 44px; place-items: center; border: 1px solid rgba(148, 197, 255, .16); border-radius: 50%; background: rgba(1, 11, 31, .72); color: rgba(222, 234, 246, .8); transition: color .3s ease, background-color .3s ease, border-color .3s ease, box-shadow .3s ease, transform .3s cubic-bezier(.22, 1, .36, 1); }
+   a logo turns its platform's colour, its disc takes a faint tint of it, and the button lifts a little. Each names itself in a tooltip beneath it. */
+.site-footer-connect { margin-top: 1.4rem; }
+.site-footer-socials { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: .75rem; }
+.site-footer-social { --brand: var(--paint-cyan); position: relative; display: grid; width: 44px; height: 44px; place-items: center; border: 1px solid rgba(148, 197, 255, .18); border-radius: 50%; color: rgba(222, 234, 246, .8); transition: color .3s ease, background-color .3s ease, border-color .3s ease, transform .3s cubic-bezier(.22, 1, .36, 1); }
 .site-footer-social[data-platform="linkedin"] { --brand: var(--paint-brand-linkedin); }
 .site-footer-social[data-platform="facebook"] { --brand: var(--paint-brand-facebook); }
 .site-footer-social[data-platform="instagram"] { --brand: var(--paint-brand-instagram); }
 .site-footer-social[data-platform="youtube"] { --brand: var(--paint-brand-youtube); }
 .site-footer-social > svg { width: 1.1rem; height: 1.1rem; }
 /* The radius holds the circle against the site-wide a:focus-visible radius. */
-.site-footer-social:is(:hover, :focus-visible) { border-color: color-mix(in srgb, var(--brand) 45%, rgba(56, 189, 248, .35)); border-radius: 50%; background: color-mix(in srgb, var(--brand) 10%, rgba(1, 11, 31, .86)); color: var(--brand); box-shadow: 0 0 0 3px rgba(56, 189, 248, .08), 0 8px 20px -10px rgba(56, 189, 248, .55); transform: translateY(-2px); }
+.site-footer-social:is(:hover, :focus-visible) { border-color: color-mix(in srgb, var(--brand) 60%, transparent); border-radius: 50%; background: color-mix(in srgb, var(--brand) 11%, transparent); color: var(--brand); transform: translateY(-2px); }
 .site-footer-social-tip { position: absolute; top: calc(100% + .45rem); left: 50%; z-index: 1; padding: .3rem .6rem; border: 1px solid rgba(148, 197, 255, .16); border-radius: 6px; background: rgba(1, 11, 31, .95); color: #fff; font-size: 12px; font-weight: 600; line-height: 1.3; white-space: nowrap; opacity: 0; pointer-events: none; transform: translate(-50%, -4px); transition: opacity .2s ease, transform .2s ease; }
 .site-footer-social:is(:hover, :focus-visible) .site-footer-social-tip { opacity: 1; transform: translate(-50%, 0); }
 
 /* Link lists: a short cyan line draws in ahead of the hovered or focused link. */
-.site-footer-links { display: grid; gap: .15rem; margin-top: 1.1rem; }
-.site-footer-links a { display: inline-flex; min-width: 44px; min-height: 36px; align-items: center; color: rgba(222, 234, 246, .72); font-size: 15px; transition: color .25s ease; }
-.site-footer-links a::before { width: 0; height: 1.5px; margin-right: 0; background: var(--paint-cyan); content: ''; transition: width .35s cubic-bezier(.22, 1, .36, 1), margin-right .35s cubic-bezier(.22, 1, .36, 1); }
+.site-footer-links { display: grid; margin-top: .55rem; }
+.site-footer-links a { display: inline-flex; min-width: 44px; min-height: 36px; align-items: center; color: rgba(222, 234, 246, .74); font-size: 14px; transition: color .25s ease; }
+.site-footer-links a::before { width: 0; height: 1px; margin-right: 0; background: var(--paint-cyan); content: ''; transition: width .35s cubic-bezier(.22, 1, .36, 1), margin-right .35s cubic-bezier(.22, 1, .36, 1); }
 .site-footer-links a:hover,
 .site-footer-links a:focus-visible { color: #fff; }
 .site-footer-links a:hover::before,
@@ -51,55 +88,72 @@
 .site-footer-links a[aria-current="page"]::before { width: .9rem; margin-right: .55rem; }
 .site-footer-links a[aria-current="page"] { color: var(--paint-cyan); }
 
-/* Contact: the offices, each led by its country's flag, then the shared email. Flags and the email's icon share one column. */
-.site-footer-offices { display: grid; margin-top: 1.25rem; }
+/* Offices, each led by its country's flag. */
+.site-footer-offices { display: grid; margin-top: .9rem; }
 .site-footer-office { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr); gap: 1rem; align-items: start; }
-.site-footer-office + .site-footer-office { margin-top: .9rem; padding-top: 1.15rem; border-top: 1px solid rgba(255, 255, 255, .07); }
-.site-footer-office-flag { display: block; width: 2.25rem; height: 1.5rem; border-radius: 4px; object-fit: cover; box-shadow: 0 0 0 1px rgba(255, 255, 255, .14), 0 6px 16px rgba(0, 0, 0, .35); }
-.site-footer-office-place { color: #fff; font-size: 14px; font-weight: 600; line-height: 1.5rem; }
-.site-footer-office-address { max-width: 22rem; margin-top: .2rem; color: rgba(222, 234, 246, .68); font-size: 13px; line-height: 1.55; }
-.site-footer-office-phone { display: inline-flex; min-height: 36px; align-items: center; gap: .5rem; border-radius: 4px; color: rgba(255, 255, 255, .88); font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; transition: color .25s ease; }
+.site-footer-office + .site-footer-office { margin-top: .45rem; padding-top: .9rem; border-top: 1px solid rgba(148, 197, 255, .1); }
+.site-footer-office-flag { display: block; width: 2.25rem; height: 1.5rem; border-radius: 4px; object-fit: cover; box-shadow: 0 0 0 1px rgba(255, 255, 255, .14); }
+.site-footer-office-place { color: #fff; font-size: 14px; font-weight: 500; line-height: 1.5rem; }
+.site-footer-office-address { max-width: 22rem; font-size: 13px; line-height: 1.5; }
+.site-footer-office-phone { display: inline-flex; min-height: 34px; align-items: center; gap: .5rem; border-radius: 4px; color: rgba(255, 255, 255, .88); font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; transition: color .25s ease; }
 .site-footer-office-phone svg { width: .9rem; height: .9rem; flex-shrink: 0; color: var(--paint-cyan); }
 .site-footer-office-phone:hover { color: var(--paint-cyan); }
-.site-footer-email { display: inline-grid; grid-template-columns: 2.25rem minmax(0, 1fr); gap: 1rem; align-items: center; margin-top: 1.15rem; border-radius: 12px; }
-.site-footer-email-icon { display: grid; width: 2.25rem; height: 2.25rem; place-items: center; border-radius: 10px; background: rgba(56, 189, 248, .09); color: var(--paint-cyan); transition: background-color .3s ease, color .3s ease; }
-.site-footer-email-icon svg { width: 1.1rem; height: 1.1rem; }
-.site-footer-email-label { display: block; color: rgba(222, 234, 246, .5); font-size: 11px; font-weight: 600; letter-spacing: .06em; line-height: 1.4; text-transform: uppercase; }
-.site-footer-email-value { display: block; color: rgba(255, 255, 255, .88); font-size: 14px; line-height: 1.5; transition: color .25s ease; }
-.site-footer-email:hover .site-footer-email-icon { background: var(--paint-cyan); color: var(--paint-navy); }
-.site-footer-email:hover .site-footer-email-value { color: var(--paint-cyan); }
 
 /* Bottom bar. */
-.site-footer-bar { border-top: 1px solid rgba(255, 255, 255, .07); }
-.site-footer-bar-inner { display: flex; flex-direction: column; align-items: flex-start; gap: .75rem; padding-block: 1.4rem; color: rgba(222, 234, 246, .55); font-size: 13px; line-height: 1.5; }
-.site-footer-top { display: inline-flex; min-height: 40px; align-items: center; gap: .5rem; padding-inline: 1rem; border: 1px solid rgba(255, 255, 255, .14); border-radius: 999px; color: rgba(222, 234, 246, .85); font-size: 13px; font-weight: 600; transition: border-color .3s ease, color .3s ease; }
+.site-footer-bar { display: flex; flex-direction: column; align-items: flex-start; gap: .5rem; padding-block: 1.1rem 1.4rem; border-top: 1px solid rgba(148, 197, 255, .1); color: rgba(222, 234, 246, .58); font-size: 13px; line-height: 1.5; }
+.site-footer-site { display: inline-flex; min-height: 32px; align-items: center; color: rgba(222, 234, 246, .85); transition: color .25s ease; }
+.site-footer-site:hover { color: var(--paint-cyan); }
+.site-footer-top { display: inline-flex; min-height: 40px; align-items: center; gap: .5rem; color: rgba(222, 234, 246, .85); font-size: 13px; font-weight: 500; transition: color .3s ease; }
 .site-footer-top svg { width: .9rem; height: .9rem; transition: transform .35s cubic-bezier(.22, 1, .36, 1); }
-.site-footer-top:hover { border-color: var(--paint-cyan); color: var(--paint-cyan); }
+.site-footer-top:hover { color: var(--paint-cyan); }
 .site-footer-top:hover svg { transform: translateY(-2px); }
 
 .site-footer :is(a, button):focus-visible { outline: 2px solid var(--paint-cyan); outline-offset: 3px; }
 .site-footer .site-footer-links a:focus-visible { border-radius: 4px; }
 
 @screen sm {
-  .site-footer-bar-inner { flex-direction: row; align-items: center; gap: 1.5rem; }
-  .site-footer-top { margin-left: auto; }
+  .site-footer-bar { flex-direction: row; align-items: center; gap: 1.5rem; padding-block: .8rem; }
+  .site-footer-site { margin-left: auto; }
 }
 @screen md {
-  .site-footer-main { grid-template-columns: minmax(0, 1.5fr) minmax(0, .7fr) minmax(0, 1fr); grid-template-areas: "brand nav caps" "contact contact contact"; column-gap: 2.5rem; }
+  /* The gaps between the columns are all equal, and every column's first line sits on the headline's. The list columns have set widths, so the
+     line that draws in ahead of a hovered link cannot move its neighbours. */
+  .site-footer-main { grid-template-columns: minmax(0, 26rem) 5.5rem 8.25rem; grid-template-areas: "intro nav solutions" "contact contact contact"; align-items: baseline; justify-content: space-between; column-gap: 2.5rem; }
 }
 /* Tablets: the offices stand side by side under the other columns. */
 @media screen(md) and screen(lg-down) {
   .site-footer-offices { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
-  :is(.site-footer-office, .site-footer-email) { gap: .8rem; }
+  .site-footer-office { gap: .8rem; }
   .site-footer-office + .site-footer-office { margin-top: 0; padding-top: 0; border-top: 0; }
 }
 @screen lg {
-  .site-footer-main { grid-template-columns: minmax(0, 1.4fr) minmax(0, .7fr) minmax(0, .8fr) minmax(0, 1.2fr); grid-template-areas: "brand nav caps contact"; column-gap: clamp(2rem, 4vw, 4rem); }
-  .site-footer-brand { padding-right: clamp(2rem, 4vw, 4rem); border-right: 1px solid rgba(255, 255, 255, .07); }
+  .site-footer-main { grid-template-columns: minmax(0, 26rem) 5.5rem 8.25rem minmax(0, 23rem); grid-template-areas: "intro nav solutions contact"; }
+  .site-footer-links a { min-height: 34px; }
+}
+/* Short laptop screens: a tighter footer, so the wordmark still stands clear of the header at the end of the page. */
+@screen compact-desktop {
+  .site-footer-brand { padding-block: 2.75rem 1.75rem; }
+  .site-footer-mark { width: clamp(17rem, 38vw, 40rem); }
+  .site-footer-main { padding-block: 1rem 1.25rem; }
+  .site-footer-email,
+  .site-footer-connect { margin-top: 1.1rem; }
+  .site-footer-links a { min-height: 31px; }
+  .site-footer-office + .site-footer-office { margin-top: .3rem; padding-top: .7rem; }
+  .site-footer-office-phone { min-height: 28px; }
+  .site-footer-bar { padding-block: .45rem; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .site-footer-aura,
+  .site-footer-mark-image,
+  .site-footer-rise { opacity: 1; }
+  .site-footer-mark-lines span { transform: none; }
+  .site-footer-brand *,
+  .site-footer-brand *::before,
+  .site-footer .site-footer-rise { animation: none !important; }
+  .site-footer-mark-sweep { display: none; }
+  .site-footer-email::after,
   .site-footer svg,
   .site-footer-links a::before { transition: none !important; }
-  .site-footer :is(.site-footer-site, .site-footer-top):hover svg { transform: none; }
+  .site-footer :is(.site-footer-email, .site-footer-top):is(:hover, :focus-visible) svg { transform: none; }
   .site-footer-social:is(:hover, :focus-visible) { transform: none; }
 }
