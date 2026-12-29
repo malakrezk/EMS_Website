@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import nodemailer from 'nodemailer'
 import { Readable } from 'node:stream'
-import handler from '../api/send-contact.js'
+import handler, { buildContactHtml } from '../api/send-contact.js'
 
 const message = { name: 'Ada Lovelace', email: 'ada@example.com', phone: '+201000000000', service: 'SCADA', message: 'A water plant,\nwith two pump stations.' }
 const settings = ['SMTP_USER', 'SMTP_PASS', 'RECIPIENT_EMAIL']
@@ -37,8 +37,27 @@ for (const parsed of [false, true]) {
       replyTo: { name: 'Ada Lovelace', address: 'ada@example.com' }, subject: '[EMS Website] SCADA: Ada Lovelace',
     })
     for (const value of Object.values(message)) expect(sent[0].text).toContain(value)
+    for (const value of ['Ada Lovelace', 'mailto:ada@example.com', 'tel:+201000000000', 'SCADA', 'A water plant,<br>with two pump stations.']) expect(sent[0].html).toContain(value)
   })
 }
+
+test('what a visitor types is shown in the designed email as text, never run as HTML', async ({ page }) => {
+  const markup = '<img src=x alt="a"><a href="https://example.com">Click</a> & \'more\''
+  await page.setContent(buildContactHtml({ name: markup, email: 'a?bcc=b&"c@example.com', phone: markup, service: markup, message: markup }))
+  await expect(page.locator('img, a[href*="https:"], a[href^="tel:"]')).toHaveCount(0)
+  await expect(page.getByText(markup)).toHaveCount(6) // Inbox preview line, name, phone, service, message and reply button.
+  // The address stays one recipient: nothing in it can add a bcc.
+  expect(await page.locator('a').first().getAttribute('href')).toBe('mailto:a%3Fbcc%3Db%26%22c@example.com')
+})
+
+test('the designed email fits a phone, with its time in Cairo', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 })
+  const long = 'x'.repeat(100)
+  await page.setContent(buildContactHtml({ name: long, email: `${long}@${long}.com`, phone: '0100', service: long, message: `https://example.com/${long}` }, new Date('2026-12-29T22:30:00Z')))
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+  await expect(page.getByText('Dec 30, 2026')).toBeVisible()
+  await expect(page.getByText(/12:30\sAM/)).toBeVisible()
+})
 
 test('incomplete, oversized or malformed contact messages are refused and not sent', async () => {
   const refused = [undefined, 'not json', {}, { ...message, name: ' ' }, { ...message, phone: 5 }, { ...message, message: 'x'.repeat(5001) },
