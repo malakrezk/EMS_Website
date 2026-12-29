@@ -38,7 +38,7 @@ for (const width of [1440, 768, 390]) {
 }
 
 for (const width of [1440, 390]) {
-  test(`the footer's EMS wordmark is unveiled once, when it is reached, at ${width}px`, async ({ page }) => {
+  test(`the footer's EMS letters are each unveiled once, when they are reached, at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     await page.emulateMedia({ reducedMotion: 'no-preference' })
     await page.addInitScript(() => {
@@ -51,15 +51,17 @@ for (const width of [1440, 390]) {
     await expect(page.locator('h1').first()).toBeVisible()
     // Loading put the footer on screen for a moment at most; it waits, unplayed, for the visitor.
     const brand = page.locator('.site-footer-brand')
-    const word = brand.locator('.site-footer-mark-image')
+    const images = brand.locator('.site-footer-mark-image')
+    const word = images.first()
+    await expect(images).toHaveCount(3)
     await expect(brand).not.toHaveClass(/is-entered/)
     await expect(word).toHaveCSS('opacity', '0')
     const before = await plays()
 
     await word.scrollIntoViewIfNeeded()
     await expect(brand).toHaveClass(/is-entered/)
-    await expect(word).toHaveCSS('opacity', '1')
-    expect(await plays()).toBe(before + 1)
+    for (const image of await images.all()) await expect(image).toHaveCSS('opacity', '1')
+    expect(await plays()).toBe(before + 3)
 
     // The official wordmark, centred and in its own proportions.
     await expect(word).toHaveAttribute('src', '/ems-wordmark.svg')
@@ -74,7 +76,7 @@ for (const width of [1440, 390]) {
     await expect(word).not.toBeInViewport()
     await word.scrollIntoViewIfNeeded()
     await expect(word).toBeInViewport()
-    expect(await plays()).toBe(before + 1)
+    expect(await plays()).toBe(before + 3)
 
     // The rest of the footer has risen into place by the end of the page.
     for (const part of await page.locator('.site-footer-rise').all()) {
@@ -84,15 +86,51 @@ for (const width of [1440, 390]) {
   })
 }
 
+test('the footer logo keeps moving gently while it is on screen, and lights up under the mouse', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/store')
+  await expect(page.locator('h1').first()).toBeVisible()
+  const brand = page.locator('.site-footer-brand')
+  const mark = brand.locator('.site-footer-mark')
+  /** The states of the animations that repeat: the light, the glint on each line, each letter's lift and the glow. */
+  const round = () => brand.evaluate(node => [...new Set(node.getAnimations({ subtree: true }).filter(({ effect }) => effect?.getTiming().iterations === Infinity).map(({ playState }) => playState))])
+  await mark.scrollIntoViewIfNeeded()
+  await expect(brand).toHaveClass(/is-entered/)
+  await expect.poll(round).toEqual(['running'])
+
+  // Every letter's outline is found in the wordmark file and drawn.
+  const outlines = await brand.locator('.site-footer-mark-outline use').evaluateAll(uses => uses.map(use => (use as SVGUseElement).getBBox().width > 0))
+  expect(outlines).toEqual([true, true, true])
+
+  // The letters rise and the light comes up beneath the mouse, then follows it.
+  const lights = brand.locator('.site-footer-mark-light')
+  const pool = (property: string) => lights.first().evaluate((node, name) => getComputedStyle(node, '::after').getPropertyValue(name), property)
+  await expect.poll(() => pool('opacity')).toBe('0')
+  const box = (await mark.boundingBox())!
+  await page.mouse.move(box.x + box.width * .25, box.y + box.height * .4)
+  await expect.poll(() => pool('opacity')).toBe('1')
+  for (const letter of await brand.locator('.site-footer-mark-letter').all()) await expect(letter).toHaveCSS('translate', '0px -5%')
+  const across = () => mark.evaluate(node => parseFloat(node.style.getPropertyValue('--x')))
+  expect(Math.abs(await across() - box.width * .25)).toBeLessThan(2)
+  await page.mouse.move(box.x + box.width * .75, box.y + box.height * .4)
+  await expect.poll(async () => Math.abs(await across() - box.width * .75)).toBeLessThan(2)
+
+  // Off screen, the repeating animations are held.
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+  await expect(mark).not.toBeInViewport()
+  await expect.poll(round).toEqual(['paused'])
+})
+
 test('the footer stands complete, without its entrance, when motion is reduced', async ({ page }) => {
   await page.goto('/store')
   await expect(page.locator('h1').first()).toBeVisible()
-  await expect(page.locator('.site-footer-mark-image')).toHaveCSS('opacity', '1')
-  await expect(page.locator('.site-footer-mark-sweep')).toBeHidden()
+  for (const image of await page.locator('.site-footer-mark-image').all()) await expect(image).toHaveCSS('opacity', '1')
+  for (const part of await page.locator('.site-footer-mark-light, .site-footer-mark-outline').all()) await expect(part).toBeHidden()
   for (const part of await page.locator('.site-footer-rise').all()) await expect(part).toHaveCSS('opacity', '1')
   await page.locator('.site-footer-mark').scrollIntoViewIfNeeded()
   await expect(page.locator('.site-footer-brand')).toHaveClass(/is-entered/)
-  await expect(page.locator('.site-footer-mark-image')).toHaveCSS('animation-name', 'none')
+  expect(await page.locator('.site-footer-brand').evaluate(node => node.getAnimations({ subtree: true }).length)).toBe(0)
 })
 
 test('the footer sets its headline in the homepage serif, its logo lines as hairlines and its columns evenly', async ({ page }) => {

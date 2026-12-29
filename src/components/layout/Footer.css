@@ -13,31 +13,56 @@
 
 .site-footer-mark { display: grid; width: clamp(17rem, 44vw, 50rem); border-radius: 8px; }
 .site-footer-mark-word { position: relative; display: grid; }
+/* The three letters lie on top of one another, each a whole wordmark cut down to its own letter, so each can move by itself. */
+.site-footer-mark-letter { position: relative; grid-area: 1 / 1; clip-path: inset(-20% var(--right) -5% var(--left)); transition: translate .55s calc(var(--order) * 70ms) cubic-bezier(.22, 1, .36, 1); }
 /* The veil reaches a little above the letters. That strip is its soft edge, which passes over them as it climbs and rests clear of them. */
 .site-footer-mark-veil { display: block; overflow: hidden; margin-top: -8%; padding-top: 8%; mask-image: linear-gradient(180deg, transparent, #000 27%); }
 .site-footer-mark-image { display: block; width: 100%; height: auto; opacity: 0; }
-/* The light is cut to the letters' own shapes, so it only ever shows on them. */
-.site-footer-mark-sweep { position: absolute; inset: 0; overflow: hidden; mask: var(--wordmark) center / 100% 100% no-repeat; pointer-events: none; }
-.site-footer-mark-sweep::before { position: absolute; inset: 0 auto 0 0; width: 46%; background: linear-gradient(100deg, transparent, rgba(35, 199, 255, .38) 36%, rgba(112, 206, 255, .8) 50%, rgba(35, 199, 255, .38) 64%, transparent); content: ''; transform: translateX(-101%); }
-/* The logo's two lines, where the logo has them, as hairlines. */
-.site-footer-mark-lines { display: flex; gap: 4.05%; margin-top: 5.9%; }
-.site-footer-mark-lines span { flex: 1; height: 1px; background: rgba(188, 214, 240, .72); transform: scaleX(0); transform-origin: right; }
-.site-footer-mark-lines span + span { transform-origin: left; }
+.site-footer-mark-outline { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: var(--paint-cyan); stroke-dasharray: 1; stroke-width: .45; opacity: 0; }
+/* The light is cut to the letters' own shapes, so it only ever shows on them: a band that passes across, and a pool that follows the mouse. */
+.site-footer-mark-light { position: absolute; inset: 0; overflow: hidden; mask: var(--wordmark) center / 100% 100% no-repeat; pointer-events: none; }
+.site-footer-mark-light::before { position: absolute; inset: 0 auto 0 0; width: 46%; background: linear-gradient(100deg, transparent, rgba(35, 199, 255, .38) 36%, rgba(112, 206, 255, .8) 50%, rgba(35, 199, 255, .38) 64%, transparent); content: ''; transform: translateX(-101%); }
+/* Without a mouse the pool rests in the middle of the wordmark. */
+.site-footer-mark-light::after { position: absolute; top: 0; left: 0; width: 42%; aspect-ratio: 1; background: radial-gradient(closest-side, var(--paint-cyan), color-mix(in srgb, var(--paint-cyan) 62%, transparent) 45%, transparent); content: ''; opacity: 0; transform: translate(calc(var(--x, 119%) - 50%), calc(var(--y, 25.4%) - 50%)); transition: opacity .45s ease, transform .3s cubic-bezier(.22, 1, .36, 1); }
+/* The logo's two lines, where the logo has them, as hairlines. A glint runs out along each when the light reaches the middle letter. */
+.site-footer-mark-lines { --out: -1; display: flex; gap: 4.05%; margin-top: 5.9%; }
+.site-footer-mark-lines span { position: relative; flex: 1; overflow: hidden; height: 1px; background: rgba(188, 214, 240, .72); transform: scaleX(0); transform-origin: right; transition: background-color .45s ease; }
+.site-footer-mark-lines span + span { --out: 1; transform-origin: left; }
+.site-footer-mark-lines span::after { position: absolute; inset: 0; background: linear-gradient(90deg, transparent, var(--paint-cyan), transparent); content: ''; transform: translateX(calc(var(--out) * -101%)); }
 
-/* The entrance, played once. The veil climbs while the letters inside it move the other way, so they are uncovered from the foot up and only drift a little. */
-.is-entered > .site-footer-aura { animation: site-footer-aura 1.6s cubic-bezier(.33, 0, .2, 1) both; }
+/* Under the mouse, or on keyboard focus, the letters rise one after another, the light comes up on them and the lines turn cyan. */
+.site-footer-mark:is(:hover, :focus-visible) .site-footer-mark-letter { translate: 0 -5%; }
+.site-footer-mark:is(:hover, :focus-visible) .site-footer-mark-light::after { opacity: 1; }
+.site-footer-mark:is(:hover, :focus-visible) .site-footer-mark-lines span { background: var(--paint-cyan); }
+
+/* The entrance, played once. Each letter is traced, then its veil climbs while the letter inside it moves the other way by as much, so it stands
+   still in its outline and is uncovered from the foot up. */
+.is-entered > .site-footer-aura { animation: site-footer-aura 1.6s cubic-bezier(.33, 0, .2, 1) both, site-footer-breathe 8s 5s ease-in-out infinite var(--round); }
 .is-entered .site-footer-mark-lines span { animation: site-footer-line .95s cubic-bezier(.65, 0, .2, 1) both; }
-.is-entered .site-footer-mark-veil { animation: site-footer-veil 1.2s .1s cubic-bezier(.45, .05, .15, 1) both; }
-.is-entered .site-footer-mark-image { animation: site-footer-word 1.2s .1s cubic-bezier(.45, .05, .15, 1) both, site-footer-fade .7s .1s ease-out both; }
-.is-entered .site-footer-mark-sweep::before { animation: site-footer-sweep .95s .7s cubic-bezier(.45, .05, .35, 1) both; }
+.is-entered .site-footer-mark-outline { animation: site-footer-trace 2s calc(var(--order) * .14s) linear both; }
+.is-entered .site-footer-mark-veil { animation: site-footer-veil 1.1s calc(.6s + var(--order) * .14s) cubic-bezier(.45, .05, .15, 1) both; }
+.is-entered .site-footer-mark-image { animation: site-footer-word 1.1s calc(.6s + var(--order) * .14s) cubic-bezier(.45, .05, .15, 1) both, site-footer-fade .6s calc(.6s + var(--order) * .14s) ease-out both; }
+.is-entered .site-footer-mark-light::before { animation: site-footer-sweep 1.1s 1.65s cubic-bezier(.45, .05, .35, 1) both, site-footer-pass 8s 5s infinite var(--round); }
+/* After it a slow round repeats every 8s: the light crosses, each letter lifts as it is reached, and the glow swells and settles.
+   The round is held while the logo is off screen. */
+.site-footer-brand { --round: paused; }
+.site-footer-brand.is-on-screen { --round: running; }
+.is-entered .site-footer-mark-letter { animation: site-footer-lift 8s calc(5.1s + var(--order) * .19s) infinite var(--round); }
+.is-entered .site-footer-mark-lines span::after { animation: site-footer-glint 8s 5.8s infinite var(--round); }
 .site-footer-rise { opacity: 0; }
 .site-footer-rise.is-entered { animation: site-footer-rise .75s calc(.15s + var(--order) * .09s) cubic-bezier(.22, 1, .36, 1) both; }
 @keyframes site-footer-aura { from { opacity: .25; transform: translate3d(0, 5%, 0) scale(.94); } to { opacity: 1; transform: none; } }
+@keyframes site-footer-breathe { 0%, 60%, 100% { opacity: 1; transform: none; } 20% { opacity: .72; transform: scale(1.05); } }
 @keyframes site-footer-line { from { transform: scaleX(0); } to { transform: none; } }
 @keyframes site-footer-veil { from { transform: translate3d(0, 100%, 0); } to { transform: none; } }
-@keyframes site-footer-word { from { transform: translate3d(0, -125%, 0); } to { transform: none; } }
+/* The veil climbs its own height, the image's and the strip above it (8% of a width that is 440 / 94 of its height); this cancels it exactly. */
+@keyframes site-footer-word { from { transform: translate3d(0, calc(-100% - 8% * 440 / 94), 0); } to { transform: none; } }
 @keyframes site-footer-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes site-footer-sweep { from { transform: translateX(-101%); } to { transform: translateX(220%); } }
+@keyframes site-footer-trace { 0% { opacity: 1; stroke-dashoffset: 1; animation-timing-function: cubic-bezier(.6, 0, .25, 1); } 55%, 72% { opacity: 1; stroke-dashoffset: 0; } 100% { opacity: 0; stroke-dashoffset: 0; } }
+@keyframes site-footer-pass { 0% { transform: translateX(-101%); animation-timing-function: cubic-bezier(.45, .05, .35, 1); } 24%, 100% { transform: translateX(220%); } }
+@keyframes site-footer-lift { 0%, 16%, 100% { transform: none; } 6% { transform: translate3d(0, -4%, 0); } }
+@keyframes site-footer-glint { 0% { transform: translateX(calc(var(--out) * -101%)); animation-timing-function: cubic-bezier(.3, .1, .3, 1); } 16%, 100% { transform: translateX(calc(var(--out) * 101%)); } }
 @keyframes site-footer-rise { from { opacity: 0; transform: translate3d(0, 16px, 0); } to { opacity: 1; transform: none; } }
 
 /* The panel: the statement, the two link lists, the offices. */
@@ -149,8 +174,11 @@
   .site-footer-mark-lines span { transform: none; }
   .site-footer-brand *,
   .site-footer-brand *::before,
+  .site-footer-brand *::after,
   .site-footer .site-footer-rise { animation: none !important; }
-  .site-footer-mark-sweep { display: none; }
+  .site-footer-mark-light,
+  .site-footer-mark-outline { display: none; }
+  .site-footer-mark:is(:hover, :focus-visible) .site-footer-mark-letter { translate: none; }
   .site-footer-email::after,
   .site-footer svg,
   .site-footer-links a::before { transition: none !important; }
