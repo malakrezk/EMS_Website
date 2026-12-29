@@ -12,7 +12,10 @@ for (const width of [1440, 768, 390]) {
       await expect(navigate.getByRole('link', { name: label, exact: true })).toHaveAttribute('href', href)
     }
     await expect(navigate.getByRole('link', { name: 'About', exact: true })).toHaveAttribute('aria-current', 'page')
-    await expect(footer.getByRole('navigation', { name: 'Capabilities' }).getByRole('link')).not.toHaveCount(0)
+    const solutions = footer.getByRole('navigation', { name: 'Our Solutions' }).getByRole('link')
+    await expect(solutions).toHaveText(['BMS', 'SCADA', 'IoT', 'AI', 'Digital Twin', 'Data Center'])
+    await expect(solutions.nth(4)).toHaveAttribute('href', '/services/digital-twin')
+    await expect(solutions.nth(5)).toHaveAttribute('href', '/industries/data-centers')
     for (const [place, address, tel, flag] of [
       ['New Cairo, Egypt', 'Bayram El-Tunsi St., El Nargis 2, Fifth Settlement', '+201202542095', '/flags/egypt.svg'],
       ['Riyadh, Saudi Arabia', 'Ibn Katheer, King Abdulaziz Dist.', '+966534305367', '/flags/saudi-arabia.svg'],

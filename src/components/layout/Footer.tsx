@@ -2,11 +2,19 @@ import { HiOutlineArrowUp, HiOutlineArrowUpRight, HiOutlineEnvelope, HiOutlinePh
 import { Link, NavLink } from 'react-router-dom'
 import { navigation as links } from '../../config/navigationConfig'
 import { images } from '../../constants/images'
-import { services } from '../../data/services'
 import { regionalMarkets } from '../../data/zeta'
 import Container from './Container'
 import SocialLinks from './SocialLinks'
 import './Footer.css'
+
+const solutions: { label: string; to: string }[] = [
+  { label: 'BMS', to: '/services/building-management' },
+  { label: 'SCADA', to: '/services/scada' },
+  { label: 'IoT', to: '/services/iot' },
+  { label: 'AI', to: '/services/artificial-intelligence' },
+  { label: 'Digital Twin', to: '/services/digital-twin' },
+  { label: 'Data Center', to: '/industries/data-centers' },
+]
 
 const offices: { place: string; flag: string; address: string; phone: string }[] = [
   { place: 'New Cairo, Egypt', flag: images.egypt, address: 'Bayram El-Tunsi St., El Nargis 2, Fifth Settlement', phone: '+20 120 254 2095' },
@@ -40,8 +48,8 @@ export default function Footer() {
         </nav>
 
         <nav className="site-footer-capabilities" aria-labelledby="site-footer-capabilities">
-          <h3 id="site-footer-capabilities" className="site-footer-heading">Capabilities</h3>
-          <ul className="site-footer-links">{services.map(service => <li key={service.id}><NavLink to={`/services/${service.id}`}>{service.label}</NavLink></li>)}</ul>
+          <h3 id="site-footer-capabilities" className="site-footer-heading">Our Solutions</h3>
+          <ul className="site-footer-links">{solutions.map(({ label, to }) => <li key={to}><NavLink to={to}>{label}</NavLink></li>)}</ul>
         </nav>
 
         <div className="site-footer-contact">
