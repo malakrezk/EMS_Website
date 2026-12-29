@@ -48,6 +48,13 @@ for (const [failure, answer] of [
   })
 }
 
+test('every email address on the Contact page is the one its form sends to', async ({ page }) => {
+  await page.goto('/contact', { waitUntil: 'domcontentloaded' })
+  await expect(page.getByRole('main').getByRole('link', { name: 'info@ems-me.com' })).toHaveCount(2)
+  for (const link of await page.locator('a[href^="mailto:"]').all()) await expect(link).toHaveAttribute('href', 'mailto:info@ems-me.com')
+  await expect(page.locator('body')).not.toContainText('@gmail.com')
+})
+
 for (const width of [1440, 768, 390]) {
   test(`the Contact page lists the same three offices as the footer at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })

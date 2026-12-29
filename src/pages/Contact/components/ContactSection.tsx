@@ -77,7 +77,7 @@ export default function ContactSection() {
                 <HiOutlineEnvelope className="mx-auto mt-0.5 h-5 w-5 text-cyan-400" />
                 <div>
                   <h3 className="text-xs font-semibold uppercase leading-6 tracking-[.14em] text-white">Email</h3>
-                  <a href="mailto:emscompany2016@gmail.com" className="touch-target mt-1 inline-block break-all text-sm text-cyan-300 transition hover:text-white">emscompany2016@gmail.com</a>
+                  <a href="mailto:info@ems-me.com" className="touch-target mt-1 inline-block break-all text-sm text-cyan-300 transition hover:text-white">info@ems-me.com</a>
                   <p className="text-sm text-white/60">General inquiries and support</p>
                 </div>
               </div>
