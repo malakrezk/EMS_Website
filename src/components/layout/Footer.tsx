@@ -2,7 +2,7 @@ import { HiOutlineArrowUp, HiOutlineArrowUpRight, HiOutlinePhone } from 'react-i
 import { useRef, type CSSProperties, type PropsWithChildren } from 'react'
 import { NavLink } from 'react-router-dom'
 import { navigation as links } from '../../config/navigationConfig'
-import { images } from '../../constants/images'
+import { offices, phoneLink } from '../../config/officesConfig'
 import { useEntrance } from '../../hooks/useEntrance'
 import { cn } from '../../utils/cn'
 import Container from './Container'
@@ -17,12 +17,6 @@ const solutions: { label: string; to: string }[] = [
   { label: 'AI', to: '/services/artificial-intelligence' },
   { label: 'Digital Twin', to: '/services/digital-twin' },
   { label: 'Data Center', to: '/industries/data-centers' },
-]
-
-const offices: { place: string; flag: string; address: string; phone: string }[] = [
-  { place: 'New Cairo, Egypt', flag: images.egypt, address: 'Bayram El-Tunsi St., El Nargis 2, Fifth Settlement', phone: '+20 120 254 2095' },
-  { place: 'Riyadh, Saudi Arabia', flag: images.saudiArabia, address: 'Ibn Katheer, King Abdulaziz Dist.', phone: '+966 53 430 5367' },
-  { place: 'Muscat, Oman', flag: images.oman, address: '18 November Street, Authaiba', phone: '+966 53 430 5367' },
 ]
 
 function backToTop() {
@@ -77,7 +71,7 @@ export default function Footer() {
             <div>
               <h4 className="site-footer-office-place">{place}</h4>
               <p className="site-footer-office-address">{address}</p>
-              <a href={`tel:${phone.replaceAll(' ', '')}`} className="site-footer-office-phone"><HiOutlinePhone aria-hidden="true" />{phone}</a>
+              <a href={phoneLink(phone)} className="site-footer-office-phone"><HiOutlinePhone aria-hidden="true" />{phone}</a>
             </div>
           </li>)}
         </ul>

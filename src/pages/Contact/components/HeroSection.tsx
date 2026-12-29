@@ -1,6 +1,7 @@
 import { HiOutlineArrowDown, HiOutlineArrowUpRight, HiOutlineMapPin, HiOutlinePhone } from 'react-icons/hi2'
 import { Link } from 'react-router-dom'
 import Container from '../../../components/layout/Container'
+import { offices } from '../../../config/officesConfig'
 import { images } from '../../../constants/images'
 
 export default function HeroSection() {
@@ -38,7 +39,7 @@ export default function HeroSection() {
             </a>
             <div className="flex items-start gap-3 text-white/80">
               <HiOutlineMapPin aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-cyan-300" />
-              <span><span className="block text-xs text-white/55">Visit us</span><span className="mt-1 block text-sm">New Cairo, Egypt</span></span>
+              <span><span className="block text-xs text-white/55">Visit us</span>{offices.map(({ place }) => <span key={place} className="mt-1 block text-sm">{place}</span>)}</span>
             </div>
           </div>
         </aside>

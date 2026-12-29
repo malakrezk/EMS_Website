@@ -1,11 +1,12 @@
 import { motion, useReducedMotion } from 'framer-motion'
 import { useState } from 'react'
-import { HiOutlineEnvelope, HiOutlineMapPin, HiOutlinePaperAirplane } from 'react-icons/hi2'
+import { HiOutlineEnvelope, HiOutlinePaperAirplane, HiOutlinePhone } from 'react-icons/hi2'
 import AppButton from '../../../components/common/AppButton'
 import AppInput, { inputClassName } from '../../../components/common/AppInput'
 import PageBackground from '../../../components/common/PageBackground'
 import Container from '../../../components/layout/Container'
-import { offices, services } from '../Contact.data'
+import { offices, phoneLink } from '../../../config/officesConfig'
+import { services } from '../Contact.data'
 
 export default function ContactSection() {
   const reducedMotion = useReducedMotion()
@@ -40,31 +41,32 @@ export default function ContactSection() {
             transition={{ duration: 0.6 }}
             className="space-y-8 lg:col-span-4"
           >
-            {offices.map((office) => (
-              <div key={office.title} className="border-b border-white/10 pb-7">
-                <div className="flex items-start gap-3">
-                  <HiOutlineMapPin className="mt-1 h-5 w-5 flex-shrink-0 text-cyan-400" />
+            <ul aria-label="Our offices" className="space-y-7">
+              {offices.map(({ place, flag, address, phone, landline }) => (
+                <li key={place} className="grid grid-cols-[2.25rem_minmax(0,1fr)] items-start gap-4 border-b border-white/10 pb-6">
+                  {/* The heading beside it names the country, so the flag itself stays silent. */}
+                  <img src={flag} alt="" width="36" height="24" className="h-6 w-9 rounded object-cover ring-1 ring-white/15" />
                   <div>
-                    <h3 className="text-xs font-semibold uppercase tracking-[.14em] text-white">{office.title}</h3>
-                    {office.lines.map((line) => (
-                      <p key={line} className="mt-2 text-sm leading-6 text-white/60">{line}</p>
-                    ))}
-                    <p className="mt-3 text-sm text-white/70">
-                      <span className="font-bold">Tel:</span> <a href={`tel:${office.tel}`} className="transition hover:text-cyan-300">{office.tel}</a>
-                      <span className="px-2 text-white/30">/</span>
-                      <span className="font-bold">Mob:</span> <a href={`tel:${office.mob}`} className="transition hover:text-cyan-300">{office.mob}</a>
-                    </p>
+                    <h3 className="text-xs font-semibold uppercase leading-6 tracking-[.14em] text-white">{place}</h3>
+                    <p className="mt-1 text-sm leading-6 text-white/60">{address}</p>
+                    <div className="mt-1 flex flex-wrap gap-x-6">
+                      {[phone, landline].filter((number) => number !== undefined).map((number) => (
+                        <a key={number} href={phoneLink(number)} className="inline-flex min-h-8 items-center gap-2 text-sm text-white/80 transition hover:text-cyan-300">
+                          <HiOutlinePhone aria-hidden="true" className="h-4 w-4 flex-shrink-0 text-cyan-400" />{number}
+                        </a>
+                      ))}
+                    </div>
                   </div>
-                </div>
-              </div>
-            ))}
+                </li>
+              ))}
+            </ul>
 
             <div>
-              <div className="flex items-start gap-3">
-                <HiOutlineEnvelope className="mt-1 h-5 w-5 flex-shrink-0 text-cyan-400" />
+              <div className="grid grid-cols-[2.25rem_minmax(0,1fr)] items-start gap-4">
+                <HiOutlineEnvelope className="mx-auto mt-0.5 h-5 w-5 text-cyan-400" />
                 <div>
-                  <h3 className="text-xs font-semibold uppercase tracking-[.14em] text-white">Email</h3>
-                  <a href="mailto:emscompany2016@gmail.com" className="touch-target mt-2 inline-block break-all text-sm text-cyan-300 transition hover:text-white">emscompany2016@gmail.com</a>
+                  <h3 className="text-xs font-semibold uppercase leading-6 tracking-[.14em] text-white">Email</h3>
+                  <a href="mailto:emscompany2016@gmail.com" className="touch-target mt-1 inline-block break-all text-sm text-cyan-300 transition hover:text-white">emscompany2016@gmail.com</a>
                   <p className="text-sm text-white/60">General inquiries and support</p>
                 </div>
               </div>
