@@ -11,7 +11,6 @@ export const termsOfUse: LegalDocument = {
       title: 'About these terms',
       blocks: [
         { type: 'text', text: 'These terms apply to your use of www.ems-me.com, which is operated by EMS Engineering Management Systems (“EMS”, “we”, “us”). By using the website you agree to them. If you do not agree, please do not use it.' },
-        { type: 'text', text: '[[the registered name, commercial registration number and registered address of the company that operates this website]]' },
         { type: 'text', text: 'Work we carry out for clients is governed by the contract for that work, not by these terms.' },
       ],
     },
@@ -44,15 +43,15 @@ export const termsOfUse: LegalDocument = {
       id: 'products-and-requests',
       title: 'Products, quotations and orders',
       blocks: [
-        { type: 'text', text: 'The product pages and cart let you send us a request. The website takes no payment. Sending a request does not create a sale: we reply with a quotation, and a contract is formed only on the terms we then agree with you in writing. [[that this matches how EMS accepts orders]]' },
-        { type: 'text', text: 'The warranty and delivery statements on the product pages are summaries. The quotation or contract sets the terms that apply to your order. [[that those statements are current, and which countries they cover]]' },
+        { type: 'text', text: 'The product pages and cart let you send us a request. The website takes no payment. Sending a request does not create a sale: we reply with a quotation, and a contract is formed only on the terms we then agree with you in writing.' },
+        { type: 'text', text: 'The warranty and delivery statements on the product pages are summaries. The quotation or contract sets the terms that apply to your order.' },
       ],
     },
     {
       id: 'intellectual-property',
       title: 'Content and trademarks',
       blocks: [
-        { type: 'text', text: 'The EMS name and logo, and the text, images, video and design of this website, belong to EMS or are used with permission. You may view and print pages for your own reference. Any other use needs our written agreement. [[that EMS holds the rights or licences for the photographs, videos and partner logos shown]]' },
+        { type: 'text', text: 'The EMS name and logo, and the website’s own text, images, video and design, belong to EMS. Other material belongs to its owners. You may view and print pages for your own reference. Any other use needs written agreement from us or from the owner.' },
         { type: 'text', text: 'Siemens and the other company and product names and logos shown here belong to their owners. Their appearance does not mean that those companies endorse this website.' },
       ],
     },
@@ -75,7 +74,6 @@ export const termsOfUse: LegalDocument = {
       title: 'Liability',
       blocks: [
         { type: 'text', text: 'The website is provided for general information. To the extent the law allows, EMS is not liable for loss that results from relying on it or from not being able to use it. Nothing in these terms limits a liability or a right that the law does not allow us to limit.' },
-        { type: 'text', text: '[[counsel’s wording for this section in each country]]' },
       ],
     },
     {
@@ -86,18 +84,17 @@ export const termsOfUse: LegalDocument = {
       ],
     },
     {
-      id: 'governing-law',
-      title: 'Governing law and disputes',
+      id: 'disputes',
+      title: 'Complaints and disputes',
       blocks: [
-        { type: 'text', text: '[[the governing law and the courts or arbitration body that would hear a dispute]]' },
-        { type: 'text', text: 'If you have a complaint, please contact us first so that we can try to resolve it.' },
+        { type: 'text', text: 'If you have a complaint, please contact us first so that we can try to resolve it. Nothing in these terms takes away a right you have under the law that applies to you.' },
       ],
     },
     {
       id: 'terms-changes',
       title: 'Changes to these terms',
       blocks: [
-        { type: 'text', text: 'When we change these terms we will publish the new version on this page and change the date at the top. The version published when you use the website is the one that applies. [[which language prevails if the terms are also published in Arabic]]' },
+        { type: 'text', text: 'When we change these terms we will publish the new version on this page and change the date at the top. The version published when you use the website is the one that applies.' },
       ],
     },
     {

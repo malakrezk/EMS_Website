@@ -13,7 +13,7 @@ export const privacyPolicy: LegalDocument = {
       title: 'Introduction and scope',
       blocks: [
         { type: 'text', text: 'This policy covers personal information handled through www.ems-me.com: when you browse the website, use the cart, ask for a quotation, or contact us through the Contact page, by email or by phone.' },
-        { type: 'text', text: 'It does not cover the systems EMS builds or operates for its clients, such as building management or SCADA platforms, or the ZETA platform and mobile application. [[whether those services have their own privacy notices, and where they are published]]' },
+        { type: 'text', text: 'It does not cover the systems EMS builds or operates for its clients, such as building management or SCADA platforms, or the ZETA platform and mobile application.' },
         { type: 'text', text: 'Other websites we link to, including our social media pages, have their own privacy policies.' },
       ],
     },
@@ -22,7 +22,7 @@ export const privacyPolicy: LegalDocument = {
       title: 'Who is responsible',
       blocks: [
         { type: 'text', text: 'In this policy, “EMS”, “we” and “us” mean EMS Engineering Management Systems, which operates this website and has offices in Egypt, Saudi Arabia and Oman.' },
-        { type: 'text', text: '[[the registered name, commercial registration number and registered address of the company responsible for this website, and whether the Saudi and Omani offices are separate companies that also decide how information is used]]' },
+        { type: 'text', text: 'Our contact details for privacy questions are [at the end of this policy](/privacy-policy#privacy-contact).' },
       ],
     },
     {
@@ -52,8 +52,8 @@ export const privacyPolicy: LegalDocument = {
       blocks: [
         {
           type: 'table',
-          caption: 'Purposes and proposed legal grounds',
-          columns: ['Purpose', 'Proposed ground'],
+          caption: 'Purposes and legal grounds',
+          columns: ['Purpose', 'Ground'],
           rows: [
             ['Prepare a quotation, process an order request and arrange delivery', 'Steps you ask us to take before a contract, and carrying out that contract'],
             ['Answer your questions', 'Your request to us, or your consent where the law requires it'],
@@ -63,8 +63,8 @@ export const privacyPolicy: LegalDocument = {
             ['Meet legal duties, such as keeping business records', 'Legal obligation'],
           ],
         },
-        { type: 'text', text: 'The laws of Egypt, Saudi Arabia and Oman do not define these grounds in the same way, and Oman’s law relies on explicit consent in most cases. [[the ground for each purpose in each country, and whether the forms need a consent step]]' },
-        { type: 'text', text: 'The website has no newsletter and makes no automated decisions about you. [[whether EMS uses contact details from requests for marketing; if it does, prior consent and a way to opt out are needed]]' },
+        { type: 'text', text: 'The laws of Egypt, Saudi Arabia and Oman do not define these grounds in the same way, so the one that applies depends on your country.' },
+        { type: 'text', text: 'The website has no newsletter and makes no automated decisions about you.' },
       ],
     },
     {
@@ -93,7 +93,6 @@ export const privacyPolicy: LegalDocument = {
             ['YouTube (Google)', 'Plays videos, only with your permission', 'IP address, browser details and what you watch'],
           ],
         },
-        { type: 'text', text: '[[who inside EMS reads requests and messages, which mailboxes receive them, and whether details are passed to manufacturers, couriers or other EMS offices]]' },
         { type: 'text', text: 'We may also have to disclose information when a law, a court or a competent authority requires it.' },
       ],
     },
@@ -102,8 +101,7 @@ export const privacyPolicy: LegalDocument = {
       title: 'Transfers to other countries',
       blocks: [
         { type: 'text', text: 'These providers run services in several countries, so your information may be handled outside the country you are in.' },
-        { type: 'text', text: 'Egypt, Saudi Arabia and Oman each set conditions for sending personal information abroad. Depending on the country, these include a licence or permit from the regulator, an assessment of the protection offered, contractual safeguards, or your explicit consent.' },
-        { type: 'text', text: '[[the countries where Vercel, Google and the EMS mailboxes hold this information, and the transfer basis, licence or permit relied on for each country]]' },
+        { type: 'text', text: 'Egypt, Saudi Arabia and Oman each set their own conditions for sending personal information abroad.' },
       ],
     },
     {
@@ -115,8 +113,8 @@ export const privacyPolicy: LegalDocument = {
           items: [
             'Cart: in your browser until you remove the products, send the request or clear your browser’s storage.',
             'Cookie choice: in your browser until you change it or clear your browser’s storage, or until we change what we ask about.',
-            'Quotation and order requests, Contact page messages, and emails: [[how long EMS keeps them, or how it decides]]',
-            'Hosting records: [[how long the hosting account keeps its logs]]',
+            'Quotation and order requests, Contact page messages, and emails: for as long as they are needed to answer you, carry out your order or meet a legal duty. You can ask us to delete yours at any time.',
+            'Hosting records: for the period set by our hosting provider, Vercel.',
           ],
         },
       ],
@@ -127,7 +125,6 @@ export const privacyPolicy: LegalDocument = {
       blocks: [
         { type: 'text', text: 'The website is served over an encrypted (HTTPS) connection. Requests and messages are passed to our email service over an encrypted connection too, and the credentials for that service are kept on the server, not in the pages sent to your browser.' },
         { type: 'text', text: 'No way of sending or storing information is completely secure, so we cannot guarantee its security. If a breach affects your information, we will tell the competent authority and you when the law requires it.' },
-        { type: 'text', text: '[[the measures EMS applies inside the company, such as who has access to the mailboxes, and its procedure for responding to a breach]]' },
       ],
     },
     {
@@ -149,7 +146,6 @@ export const privacyPolicy: LegalDocument = {
           ],
         },
         { type: 'text', text: 'To use any of these rights, email [info@ems-me.com](mailto:info@ems-me.com) and tell us which country you are in. We may ask for proof of who you are before we act. Your cookie choice is in your own hands: change it in Cookie Settings at any time.' },
-        { type: 'text', text: '[[who at EMS handles these requests, and how identity is checked]]' },
       ],
     },
     {
@@ -159,15 +155,14 @@ export const privacyPolicy: LegalDocument = {
         { type: 'text', text: 'EMS has offices in three countries, and each has its own personal data protection law.' },
         {
           type: 'table',
-          caption: 'Laws, regulators and response times',
-          columns: ['Country', 'Law', 'Regulator', 'Time to answer a request'],
+          caption: 'Laws and regulators',
+          columns: ['Country', 'Law', 'Regulator'],
           rows: [
-            ['Egypt', 'Personal Data Protection Law No. 151 of 2020 and its Executive Regulations (Decision No. 816 of 2025)', '[Personal Data Protection Center](https://pdpc.gov.eg/)', '6 working days'],
-            ['Saudi Arabia', 'Personal Data Protection Law (Royal Decree M/19, amended by M/148) and its Implementing Regulation', '[Saudi Data and AI Authority](https://sdaia.gov.sa/)', '30 days, which can be extended by up to 30 more'],
-            ['Oman', 'Personal Data Protection Law (Royal Decree 6/2022, amended by Royal Decree 68/2026) and its Executive Regulation (Ministerial Decision 34/2024)', '[Ministry of Transport, Communications and Information Technology](https://www.mtcit.gov.om/)', '45 days'],
+            ['Egypt', 'Personal Data Protection Law No. 151 of 2020 and its Executive Regulations (Decision No. 816 of 2025)', '[Personal Data Protection Center](https://pdpc.gov.eg/)'],
+            ['Saudi Arabia', 'Personal Data Protection Law (Royal Decree M/19, amended by M/148) and its Implementing Regulation', '[Saudi Data and AI Authority](https://sdaia.gov.sa/)'],
+            ['Oman', 'Personal Data Protection Law (Royal Decree 6/2022, amended by Royal Decree 68/2026) and its Executive Regulation (Ministerial Decision 34/2024)', '[Ministry of Transport, Communications and Information Technology](https://www.mtcit.gov.om/)'],
           ],
         },
-        { type: 'text', text: '[[counsel’s review of how each law applies to EMS, including licences, permits, registration, the appointment of a data protection officer, and publication of this policy in Arabic]]' },
       ],
     },
     {
@@ -184,7 +179,6 @@ export const privacyPolicy: LegalDocument = {
         { type: 'text', text: 'Email: [info@ems-me.com](mailto:info@ems-me.com)' },
         { type: 'text', text: 'Phone: [+20 120 254 2095](tel:+201202542095)' },
         { type: 'text', text: 'Post: EMS Engineering Management Systems, Bayram El-Tunsi St., El Nargis 2, Fifth Settlement, New Cairo, Egypt' },
-        { type: 'text', text: '[[the address to use for privacy requests, and the name and contact details of a data protection officer if one is appointed]]' },
       ],
     },
   ],

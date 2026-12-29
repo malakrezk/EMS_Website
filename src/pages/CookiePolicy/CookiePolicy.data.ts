@@ -52,7 +52,6 @@ export const cookiePolicy: LegalDocument = {
       title: 'Fonts and photographs',
       blocks: [
         { type: 'text', text: 'Every page loads its typefaces from Google Fonts, and some pages load photographs from Unsplash. These companies receive your IP address and browser details in order to send the files. We found no cookies from either when we last checked, so they are not part of Cookie Settings.' },
-        { type: 'text', text: '[[whether to host the fonts and photographs on our own website, which would end these two transfers]]' },
       ],
     },
     {

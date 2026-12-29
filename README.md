@@ -129,8 +129,8 @@ access; no substitute assets or fonts were introduced.
 
 ## Legal pages and cookie choices
 
-`/privacy-policy`, `/terms-of-use` and `/cookie-policy` are drafts awaiting approval by EMS and its legal counsel.
-[LEGAL_REVIEW.md](LEGAL_REVIEW.md) lists what is still to be confirmed and how to publish them.
+`/privacy-policy`, `/terms-of-use` and `/cookie-policy` were approved by EMS without a legal review.
+[LEGAL_REVIEW.md](LEGAL_REVIEW.md) lists what is still open and how to change them.
 
 Visitors choose what may load through the cookie banner or Cookie Settings in the footer. YouTube videos, the only optional
 content, load only once allowed (`ExternalVideoGate`). The choice is kept in the browser as `ems-cookie-consent`.

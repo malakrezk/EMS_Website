@@ -1,13 +1,16 @@
-# Legal pages: review before publication
+# Legal pages: what is still open
 
-The Privacy Policy, Terms of Use and Cookie Policy are **drafts**. They describe what the website was seen to do on 29 December 2026.
-They are not legal advice, and nobody has verified that EMS complies with any of the laws named in them.
+On 29 December 2026 EMS decided to publish the Privacy Policy, Terms of Use and Cookie Policy without a legal review.
+They describe what the website was seen to do on that date. They are not legal advice, and nobody has verified that EMS complies
+with any of the laws named in them.
 
-Until they are approved, each page shows a "Draft for review" note and asks search engines not to list it. To publish:
+The points below were left out of the documents or worded generally, because they are not known. When one is settled:
 
-1. Settle every item below, and replace each `[[note]]` in the three `*.data.ts` files with the confirmed text.
-2. Have EMS and its legal counsel approve all three documents.
-3. In `src/config/legalConfig.ts`, set `lastUpdated` and change `approved` to `true`. `tests/legal.spec.ts` then fails if a note is still there.
+1. Add the confirmed text to the document's `*.data.ts` file.
+2. In `src/config/legalConfig.ts`, set `lastUpdated` to that day.
+
+To take the documents back to drafts, set `approved` to `false` there: each page then says it is a draft and asks search engines not to
+list it. A `[[note]]` in the text shows as "To be confirmed", and `tests/legal.spec.ts` fails if one is left while `approved` is `true`.
 
 | Document | Text |
 | --- | --- |
@@ -37,12 +40,12 @@ Checked in the source, and in Chrome against a production build.
 Company
 - [ ] Registered name, commercial registration number and registered address of the company responsible for the website.
 - [ ] Whether the Saudi and Omani offices are separate companies that also decide how personal information is used.
-- [ ] The contact for privacy requests. The drafts use info@ems-me.com.
+- [ ] The contact for privacy requests. The documents use info@ems-me.com.
 - [ ] The Oman office's phone number: the website gives the same number as for Riyadh.
 
 Practices
 - [ ] Who reads requests and Contact page messages, which mailboxes receive them, and who else is given the details (manufacturers, couriers, other offices).
-- [ ] How long requests, messages, emails and hosting logs are kept, including any copies in the "Sent" folder of the Gmail account that sends them.
+- [ ] How long requests, messages, emails and hosting logs are kept, including any copies in the "Sent" folder of the Gmail account that sends them. The policy says "for as long as they are needed" and that people can ask for theirs to be deleted, so EMS must be able to do that.
 - [ ] Whether contact details are used for marketing.
 - [ ] Access controls for the mailboxes, and a procedure for responding to a breach.
 - [ ] The countries where Vercel, Google and the mailboxes hold the information. No Vercel region is set in this repository.
@@ -52,7 +55,7 @@ Terms
 - [ ] That a request on the website is not a binding order, and how EMS accepts orders.
 - [ ] That the warranty and delivery statements on the product pages are current, and which countries they cover.
 - [ ] Rights or licences for the photographs, videos and partner logos.
-- [ ] Governing law, and the courts or arbitration body for disputes.
+- [ ] Governing law, and the courts or arbitration body for disputes. The Terms of Use name none.
 
 Website
 - [ ] Rotate the email password that was once committed to this repository, if that has not been done (see README.md).
@@ -85,7 +88,7 @@ Website
 - **Egypt:** the PDPC's [website and FAQ](https://pdpc.gov.eg/) and its Privacy Notice, Consent and DPO Guidelines, read as search extracts, not in full. The text of the law and regulations was not read.
 - **Saudi Arabia:** SDAIA's [law](https://sdaia.gov.sa/en/SDAIA/about/Documents/PersonalDataProtectionLaw.pdf) and [regulation](https://sdaia.gov.sa/en/SDAIA/about/Documents/ImplementingRegulation.pdf), read as search extracts, not in full: SDAIA's website could not be reached during this work.
 
-Check every row against the current official Arabic texts before relying on it.
+Check every row against the current official Arabic texts before relying on it. The Privacy Policy names the laws and regulators only, not the time limits above.
 
 ## Keeping the pages true
 
