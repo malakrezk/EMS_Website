@@ -7,6 +7,7 @@ import { images } from '../../constants/images'
 import { useCart } from '../../context/CartContext'
 import { useAppTheme } from '../../hooks/useAppTheme'
 import { cn } from '../../utils/cn'
+import './Navbar.css'
 
 const regions = [
   { name: 'Egypt', flag: images.egypt },
@@ -163,14 +164,11 @@ export default function Navbar() {
           <Link
             to={itemCount > 0 ? '/cart' : '/store'}
             aria-label={itemCount > 0 ? `Open cart with ${itemCount} items` : 'Open products page'}
-            className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-paint-blue-42/80 bg-paint-panel/75 text-white/90 backdrop-blur-md transition-colors duration-300 hover:border-paint-blue-47 hover:bg-paint-blue-25 hover:text-paint-blue-63"
+            className="navbar-cart"
           >
-            <HiOutlineShoppingCart className="h-[22px] w-[22px]" />
-            {itemCount > 0 && (
-              <span className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-paint-navy bg-paint-cyan px-1 font-['Manrope'] text-[9px] font-bold leading-none text-paint-navy">
-                {itemCount}
-              </span>
-            )}
+            <HiOutlineShoppingCart aria-hidden="true" />
+            {/* Keyed by the number, so the bead pops again each time it changes. */}
+            {itemCount > 0 && <span key={itemCount} className="navbar-cart-count">{itemCount}</span>}
           </Link>
           <NavbarRegions className="hidden h-11 xl:flex" />
           <button
