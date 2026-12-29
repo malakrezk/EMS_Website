@@ -10,13 +10,13 @@ function accessibleName({ platform, label, href }: SocialProfile) {
 }
 
 /**
- * "Connect with us": EMS's accounts as round buttons with silver logos that take their platforms' colours on hover, each named in a tooltip (Footer.css).
+ * "Follow us": EMS's accounts as round buttons with silver logos that take their platforms' colours on hover, each named in a tooltip (Footer.css).
  * A platform without a confirmed profile shows its logo but is not a link until its address is added to socialConfig.
  */
 export default function SocialLinks() {
   if (!socialProfiles.length) return null
   return <div className="site-footer-connect">
-    <h3 id="site-footer-connect" className="site-footer-heading">Connect with us</h3>
+    <h3 id="site-footer-connect" className="site-footer-heading">Follow us</h3>
     <ul className="site-footer-socials" aria-labelledby="site-footer-connect">
       {socialProfiles.map(profile => {
         const { platform, label, href } = profile

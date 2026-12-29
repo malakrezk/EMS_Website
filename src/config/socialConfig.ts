@@ -8,7 +8,7 @@ export interface SocialProfile {
   href?: string
 }
 
-/** EMS's accounts, in the footer's "Connect with us" row, in this order. */
+/** EMS's accounts, in the footer's "Follow us" row, in this order. */
 export const socialProfiles: SocialProfile[] = [
   // EMS's company page, as EMS gave it (29 December 2026).
   { platform: 'linkedin', label: 'LinkedIn', href: 'https://www.linkedin.com/company/engineering-management-system-ems/' },

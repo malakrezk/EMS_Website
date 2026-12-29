@@ -102,7 +102,7 @@ test('the footer sets its headline in the homepage serif, its logo lines as hair
   await footer.scrollIntoViewIfNeeded()
   await expect(footer.locator('.site-footer-statement')).toHaveText('Built around engineering. Driven by innovation.')
   await expect(footer.locator('.site-footer-statement')).toHaveCSS('font-family', /^"?Playfair Display/)
-  await expect(footer.locator('.site-footer-heading')).toHaveText(['Connect with us', 'Navigate', 'Our Solutions', 'Our Offices'])
+  await expect(footer.locator('.site-footer-heading')).toHaveText(['Follow us', 'Navigate', 'Our Solutions', 'Our Offices'])
   for (const heading of await footer.locator('.site-footer-heading').all()) await expect(heading).toHaveCSS('text-transform', 'uppercase')
   expect(await footer.locator('.site-footer-mark-lines span').evaluateAll(lines => lines.map(line => line.getBoundingClientRect().height))).toEqual([1, 1])
 

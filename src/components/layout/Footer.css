@@ -62,7 +62,7 @@
 .site-footer-email:is(:hover, :focus-visible)::after { transform: scaleX(1); }
 .site-footer-email:is(:hover, :focus-visible) svg { transform: translate(3px, -3px); }
 
-/* Connect with us: EMS's accounts in a row of round navy buttons with muted silver logos. Under the pointer, or a link on keyboard focus,
+/* Follow us: EMS's accounts in a row of round navy buttons with muted silver logos. Under the pointer, or a link on keyboard focus,
    a logo turns its platform's colour, its disc takes a faint tint of it, and the button lifts a little. Each names itself in a tooltip beneath it. */
 .site-footer-connect { margin-top: 1.4rem; }
 .site-footer-socials { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: .75rem; }

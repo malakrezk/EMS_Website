@@ -25,8 +25,8 @@ for (const width of [1440, 390]) {
     await page.goto('/about')
     const footer = page.locator('footer')
     await footer.scrollIntoViewIfNeeded()
-    await expect(footer.getByRole('heading', { name: 'Connect with us' })).toBeVisible()
-    const items = footer.getByRole('list', { name: 'Connect with us' }).getByRole('listitem')
+    await expect(footer.getByRole('heading', { name: 'Follow us' })).toBeVisible()
+    const items = footer.getByRole('list', { name: 'Follow us' }).getByRole('listitem')
     await expect(items).toHaveCount(socialProfiles.length)
     expect(socialProfiles.map(({ platform }) => platform)).toEqual(['linkedin', 'facebook', 'instagram', 'youtube', 'email'])
     // EMS's LinkedIn company page, which EMS gave on 29 December 2026.
