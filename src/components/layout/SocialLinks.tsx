@@ -10,7 +10,7 @@ function accessibleName({ platform, label, href }: SocialProfile) {
 }
 
 /**
- * "Connect with us": EMS's accounts as round buttons in their platforms' colours, each named in a tooltip (Footer.css).
+ * "Connect with us": EMS's accounts as round buttons with silver logos that take their platforms' colours on hover, each named in a tooltip (Footer.css).
  * A platform without a confirmed profile shows its logo but is not a link until its address is added to socialConfig.
  */
 export default function SocialLinks() {

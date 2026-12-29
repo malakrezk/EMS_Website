@@ -4,7 +4,7 @@ export interface SocialProfile {
   platform: SocialPlatform
   /** The platform's name, shown in the button's tooltip. */
   label: string
-  /** EMS's official profile. Until it is confirmed the logo shows in its colours but is not a link: never a personal account or a guessed address. */
+  /** EMS's official profile. Until it is confirmed the logo still shows but is not a link: never a personal account or a guessed address. */
   href?: string
 }
 
