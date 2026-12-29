@@ -70,6 +70,8 @@ export const paintColors = {
   "brand-facebook": "#1877f2",
   "brand-instagram": "#e4405f",
   "brand-youtube": "#ff0000",
+  // Notes in the legal documents that EMS still has to confirm.
+  "notice": "#ffd68a",
   "cyan": "#23c7ff",
   "blue-38": "#245270",
   "blue-39": "#2463a2",

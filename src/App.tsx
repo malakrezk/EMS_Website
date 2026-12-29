@@ -5,6 +5,7 @@ const About = lazy(() => import('./pages/About'))
 const BMS = lazy(() => import('./pages/BMS'))
 const Cart = lazy(() => import('./pages/Cart'))
 const Contact = lazy(() => import('./pages/Contact'))
+const CookiePolicy = lazy(() => import('./pages/CookiePolicy'))
 const DigitalTwin = lazy(() => import('./pages/DigitalTwin'))
 const Home = lazy(() => import('./pages/Home'))
 const IndustryDetails = lazy(() => import('./pages/IndustryDetails'))
@@ -12,10 +13,12 @@ const IoT = lazy(() => import('./pages/IoT'))
 const MobileApp = lazy(() => import('./pages/MobileApp'))
 const NotFound = lazy(() => import('./pages/NotFound'))
 const Partners = lazy(() => import('./pages/Partners'))
+const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'))
 const Projects = lazy(() => import('./pages/Projects'))
 const ServiceDetails = lazy(() => import('./pages/ServiceDetails'))
 const Solutions = lazy(() => import('./pages/Solutions'))
 const Store = lazy(() => import('./pages/Store'))
+const TermsOfUse = lazy(() => import('./pages/TermsOfUse'))
 
 /** Old project addresses (the case studies, and the project pages since taken down) lead to the Projects page. */
 function LegacyProjectRedirect() {
@@ -46,6 +49,9 @@ export default function App() {
     <Route path="/store" element={<Store />} />
     <Route path="/cart" element={<Cart />} />
     <Route path="/contact" element={<Contact />} />
+    <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+    <Route path="/terms-of-use" element={<TermsOfUse />} />
+    <Route path="/cookie-policy" element={<CookiePolicy />} />
     <Route path="*" element={<NotFound />} />
   </Route></Routes>
 }

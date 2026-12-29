@@ -1,8 +1,10 @@
 import { HiOutlineArrowUp, HiOutlineArrowUpRight, HiOutlinePhone } from 'react-icons/hi2'
 import { useRef, type CSSProperties, type PropsWithChildren } from 'react'
 import { NavLink } from 'react-router-dom'
+import { legalLinks } from '../../config/legalConfig'
 import { navigation as links } from '../../config/navigationConfig'
 import { offices, phoneLink } from '../../config/officesConfig'
+import { useConsent } from '../../context/ConsentContext'
 import { useEntrance } from '../../hooks/useEntrance'
 import { cn } from '../../utils/cn'
 import Container from './Container'
@@ -34,6 +36,7 @@ function Rise({ className, order = 0, children }: PropsWithChildren<{ className:
 }
 
 export default function Footer() {
+  const { openSettings } = useConsent()
   return <footer className="site-footer">
     <FooterBrand />
 
@@ -81,6 +84,12 @@ export default function Footer() {
     <Container>
       <div className="site-footer-bar">
         <p>© {new Date().getFullYear()} EMS Engineering Management Systems.</p>
+        <nav aria-label="Legal" className="site-footer-policies">
+          <ul>
+            {legalLinks.map(({ to, label }) => <li key={to}><NavLink to={to}>{label}</NavLink></li>)}
+            <li><button type="button" onClick={openSettings}>Cookie Settings</button></li>
+          </ul>
+        </nav>
         <a href="https://www.ems-me.com" className="site-footer-site">www.ems-me.com</a>
         <button type="button" className="site-footer-top" onClick={backToTop}>Back to top <HiOutlineArrowUp aria-hidden="true" /></button>
       </div>

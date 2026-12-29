@@ -123,10 +123,19 @@ Client-side routes use a fallback rewrite to `index.html`, including `/about`, `
 
 All local file references are contained in this project. Some page content still requires an internet connection because it uses Google Fonts, Unsplash images, YouTube embeds, and external company/social links.
 
-The general contact form remains a browser-only demonstration, as in the original
-application. Store quote and cart requests use the real order endpoint described
+The contact form, and store quote and cart requests, use the real endpoints described
 above. Google Fonts, Unsplash images and YouTube embeds still require internet
 access; no substitute assets or fonts were introduced.
+
+## Legal pages and cookie choices
+
+`/privacy-policy`, `/terms-of-use` and `/cookie-policy` are drafts awaiting approval by EMS and its legal counsel.
+[LEGAL_REVIEW.md](LEGAL_REVIEW.md) lists what is still to be confirmed and how to publish them.
+
+Visitors choose what may load through the cookie banner or Cookie Settings in the footer. YouTube videos, the only optional
+content, load only once allowed (`ExternalVideoGate`). The choice is kept in the browser as `ems-cookie-consent`.
+Browser tests run as a visitor who has already accepted; `tests/legal.spec.ts` covers the first visit. Set
+`PLAYWRIGHT_BASE_URL` to test a server that is already running.
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for the migration report and [AGENTS.md](AGENTS.md)
 for development rules.

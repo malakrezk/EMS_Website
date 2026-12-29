@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test'
 const routes = [
   '/', '/about', '/services/building-management', '/services/iot', '/services/scada', '/services/artificial-intelligence',
   '/industries/hospitals', '/solutions', '/projects', '/partners', '/mobile-app',
-  '/store', '/cart', '/contact', '/missing-page',
+  '/store', '/cart', '/contact', '/privacy-policy', '/terms-of-use', '/cookie-policy', '/missing-page',
 ]
 const viewports = [
   { width: 320, height: 568 }, { width: 375, height: 667 }, { width: 768, height: 1024 },

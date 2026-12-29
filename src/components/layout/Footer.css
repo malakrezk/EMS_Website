@@ -126,6 +126,11 @@
 
 /* Bottom bar. */
 .site-footer-bar { display: flex; flex-direction: column; align-items: flex-start; gap: .5rem; padding-block: 1.1rem 1.4rem; border-top: 1px solid rgba(148, 197, 255, .1); color: rgba(222, 234, 246, .58); font-size: 13px; line-height: 1.5; }
+/* The legal links: in the two columns of the lists above on phones, a row of their own from sm, and on one line with the rest from xl. */
+.site-footer-policies { align-self: stretch; }
+.site-footer-policies ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.5rem; }
+.site-footer-policies :is(a, button) { display: inline-flex; min-height: 40px; align-items: center; color: rgba(222, 234, 246, .85); transition: color .25s ease; }
+.site-footer-policies :is(a:hover, button:hover, a[aria-current="page"]) { color: var(--paint-cyan); }
 .site-footer-site { display: inline-flex; min-height: 32px; align-items: center; color: rgba(222, 234, 246, .85); transition: color .25s ease; }
 .site-footer-site:hover { color: var(--paint-cyan); }
 .site-footer-top { display: inline-flex; min-height: 40px; align-items: center; gap: .5rem; color: rgba(222, 234, 246, .85); font-size: 13px; font-weight: 500; transition: color .3s ease; }
@@ -137,7 +142,9 @@
 .site-footer .site-footer-links a:focus-visible { border-radius: 4px; }
 
 @screen sm {
-  .site-footer-bar { flex-direction: row; align-items: center; gap: 1.5rem; padding-block: .8rem; }
+  .site-footer-bar { flex-flow: row wrap; align-items: center; gap: 0 1.5rem; padding-block: .8rem; }
+  .site-footer-policies { flex-basis: 100%; order: -1; }
+  .site-footer-policies ul { display: flex; column-gap: 1.35rem; }
   .site-footer-site { margin-left: auto; }
 }
 @screen md {
@@ -155,6 +162,9 @@
   .site-footer-main { grid-template-columns: minmax(0, 26rem) 5.5rem 8.25rem minmax(0, 23rem); grid-template-areas: "intro nav solutions contact"; }
   .site-footer-links a { min-height: 34px; }
 }
+@screen xl {
+  .site-footer-policies { flex-basis: auto; order: 0; }
+}
 /* Short laptop screens: a tighter footer, so the wordmark still stands clear of the header at the end of the page. */
 @screen compact-desktop {
   .site-footer-brand { padding-block: 2.75rem 1.75rem; }
@@ -166,6 +176,7 @@
   .site-footer-office + .site-footer-office { margin-top: .3rem; padding-top: .7rem; }
   .site-footer-office-phone { min-height: 28px; }
   .site-footer-bar { padding-block: .45rem; }
+  .site-footer-policies :is(a, button) { min-height: 32px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .site-footer-aura,
