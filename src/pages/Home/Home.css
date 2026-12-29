@@ -1051,6 +1051,13 @@
   .home-page-shell #home-opening .home-film-panel.is-intro .home-hero-action > svg { flex: none; }
   .home-page-shell #home-opening .home-film-panel.is-intro .home-hero-eyebrow { letter-spacing: .05em !important; }
 }
+/* Low landscape screens, such as a laptop with the browser's bars showing: the lines under the title close up, so the text keeps clear of
+   the foot of the screen. */
+@media (max-height: 760px) and (min-aspect-ratio: 19/20) {
+  .home-page-shell #home-opening .home-film-panel.is-intro .home-hero-technologies { margin-top: 4.5rem; }
+  .home-page-shell #home-opening .home-film-panel.is-intro .home-hero-actions { margin-top: 2.25rem; }
+  .home-page-shell #home-opening .home-film-panel.is-intro .home-hero-trust { margin-top: 1.875rem; }
+}
 /* Short landscape screens, such as a phone on its side. */
 @media (max-height: 520px) and (min-aspect-ratio: 19/20) {
   .home-page-shell .home-opening-content { padding-block: 4.25rem 1rem; }
