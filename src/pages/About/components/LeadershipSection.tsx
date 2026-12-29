@@ -8,7 +8,7 @@ import Reveal from '../../../components/ui/Reveal'
 import { leadership, type LeadershipLinkId } from '../About.data'
 import SectionHeading from './SectionHeading'
 
-const linkIcons: Record<LeadershipLinkId, IconType> = { biography: HiOutlineArrowUpRight, linkedin: FaLinkedinIn, facebook: FaFacebookF }
+const linkIcons: Record<LeadershipLinkId, IconType> = { profile: HiOutlineArrowUpRight, linkedin: FaLinkedinIn, facebook: FaFacebookF }
 const { interview } = leadership
 
 function InterviewPlayer() {
@@ -46,45 +46,39 @@ export default function LeadershipSection() {
   return (
     <section className="about-section" aria-labelledby="about-leadership-title">
       <Container>
-        <SectionHeading id="about-leadership-title" label={leadership.label} title={leadership.title} intro={leadership.intro} />
+        <SectionHeading id="about-leadership-title" label={leadership.label} titleLines={leadership.titleLines} />
 
-        <div className="about-leadership-grid">
-          <Reveal className="about-leadership-media">
-            <figure>
-              <ExternalVideoGate><InterviewPlayer /></ExternalVideoGate>
-              <figcaption className="about-video-caption">
-                <span className="about-mono">{interview.eyebrow}</span>
-                <span className="about-video-title about-display">{interview.title}</span>
-                <span className="about-small">{interview.text}</span>
-              </figcaption>
-            </figure>
+        <div className="about-leadership">
+          <Reveal className="about-profile">
+            <img src={leadership.portrait} alt={`${leadership.name}, ${leadership.role} of EMS`} loading="lazy" decoding="async" width={718} height={952} className="about-portrait" />
+            <div className="about-profile-body">
+              <h3 className="about-profile-name">{leadership.name}</h3>
+              <p className="about-tag">{leadership.role}</p>
+              <p className="about-copy">{leadership.biography}</p>
+              <p className="about-quote">{leadership.vision}</p>
+              <ul className="about-profile-links" aria-label={`${leadership.name} profiles`}>
+                {leadership.links.map(({ id, label, href }) => {
+                  const Icon = linkIcons[id]
+                  return (
+                    <li key={id}>
+                      <a href={href} target="_blank" rel="noreferrer" className="about-chip">
+                        <Icon aria-hidden="true" />{label}<span className="sr-only"> (opens in a new tab)</span>
+                      </a>
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
           </Reveal>
 
-          <Reveal delay={.1} className="about-profile">
-            <div className="about-profile-head">
-              <img src={leadership.portrait} alt={`${leadership.name}, ${leadership.role} of EMS`} loading="lazy" decoding="async" width={160} height={160} />
-              <div>
-                <h3 className="about-profile-name about-display">{leadership.name}</h3>
-                <p className="about-mono">{leadership.role}</p>
-              </div>
-            </div>
-            <p className="about-body">{leadership.biography}</p>
-            <div className="about-profile-vision">
-              <p className="about-mono">Leadership vision</p>
-              <p className="about-body">{leadership.vision}</p>
-            </div>
-            <ul className="about-profile-links" aria-label={`${leadership.name} profiles`}>
-              {leadership.links.map(({ id, label, href }) => {
-                const Icon = linkIcons[id]
-                return (
-                  <li key={id}>
-                    <a href={href} target="_blank" rel="noreferrer" className="about-chip-link">
-                      <Icon aria-hidden="true" />{label}<span className="sr-only"> (opens in a new tab)</span>
-                    </a>
-                  </li>
-                )
-              })}
-            </ul>
+          <Reveal delay={.1}>
+            <figure className="about-interview">
+              <ExternalVideoGate><InterviewPlayer /></ExternalVideoGate>
+              <figcaption>
+                <span className="about-tag">{interview.eyebrow}</span>
+                <span className="about-interview-title">{interview.title}</span>
+              </figcaption>
+            </figure>
           </Reveal>
         </div>
       </Container>

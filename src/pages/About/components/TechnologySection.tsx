@@ -1,3 +1,5 @@
+import { HiOutlineArrowRight } from 'react-icons/hi2'
+import { Link } from 'react-router-dom'
 import Container from '../../../components/layout/Container'
 import Reveal from '../../../components/ui/Reveal'
 import { technology } from '../About.data'
@@ -7,27 +9,22 @@ export default function TechnologySection() {
   return (
     <section className="about-section about-band" aria-labelledby="about-technology-title">
       <Container>
-        <div className="about-technology-head">
-          <SectionHeading id="about-technology-title" label={technology.label} title={technology.title} />
-          <Reveal delay={.08}><p className="about-body">{technology.intro}</p></Reveal>
-        </div>
+        <SectionHeading id="about-technology-title" label={technology.label} titleLines={technology.titleLines} intro={technology.intro} />
 
-        <ul className="about-logos" aria-label="Technology vendors">
+        <ul className="about-brands">
           {technology.brands.map(({ id, name, logo, domain }, index) => (
-            <li key={id} className="about-logo">
-              <Reveal delay={index * .07} className="about-logo-inner">
-                <span className="about-logo-mark">
-                  <img src={logo} alt={`${name} logo`} loading="lazy" decoding="async" className={`about-logo-img is-${id}`} />
-                </span>
-                <span className="about-logo-name">{name}</span>
-                <span className="about-small">{domain}</span>
+            <li key={id}>
+              <Reveal delay={index * .08} className="about-panel about-brand">
+                <span className="about-brand-mark"><img src={logo} alt={name} loading="lazy" decoding="async" className={`about-brand-logo is-${id}`} /></span>
+                <span className="about-copy">{domain}</span>
               </Reveal>
             </li>
           ))}
         </ul>
 
-        <Reveal>
-          <p className="about-toolkit"><span className="about-mono">{technology.toolkit.title}</span><span>{technology.toolkit.items.join(' · ')}</span></p>
+        <Reveal className="about-store">
+          <p className="about-copy">{technology.store.text}</p>
+          <Link to={technology.store.to} className="about-text-link">{technology.store.label}<HiOutlineArrowRight aria-hidden="true" /></Link>
         </Reveal>
       </Container>
     </section>

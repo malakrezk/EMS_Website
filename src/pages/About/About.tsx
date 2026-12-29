@@ -4,11 +4,12 @@ import './About.css'
 import { organizationSchema, pageMeta } from './About.data'
 import ApproachSection from './components/ApproachSection'
 import ClosingSection from './components/ClosingSection'
-import EcosystemSection from './components/EcosystemSection'
 import HeroSection from './components/HeroSection'
 import LeadershipSection from './components/LeadershipSection'
+import PresenceSection from './components/PresenceSection'
 import StorySection from './components/StorySection'
 import TechnologySection from './components/TechnologySection'
+import WorkSection from './components/WorkSection'
 
 // Sets a head element attribute for this route and returns a function that restores the previous state.
 function applyHead(selector: string, create: () => HTMLElement, attribute: string, value: string) {
@@ -48,14 +49,15 @@ export default function About() {
   }, [])
 
   return (
-    <div className="about-page-shell engineering-page-background relative overflow-x-hidden text-white">
+    <div className="about-page-shell about-page engineering-page-background relative text-white">
       <PageBackground />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }} />
       <HeroSection />
       <StorySection />
+      <WorkSection />
+      <PresenceSection />
       <ApproachSection />
       <LeadershipSection />
-      <EcosystemSection />
       <TechnologySection />
       <ClosingSection />
     </div>
