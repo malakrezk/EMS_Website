@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { IconType } from 'react-icons'
 import { FaFacebookF, FaLinkedinIn } from 'react-icons/fa6'
 import { HiOutlineArrowUpRight, HiPlay } from 'react-icons/hi2'
+import ExternalVideoGate from '../../../components/consent/ExternalVideoGate'
 import Container from '../../../components/layout/Container'
 import Reveal from '../../../components/ui/Reveal'
 import { leadership, type LeadershipLinkId } from '../About.data'
@@ -50,7 +51,7 @@ export default function LeadershipSection() {
         <div className="about-leadership-grid">
           <Reveal className="about-leadership-media">
             <figure>
-              <InterviewPlayer />
+              <ExternalVideoGate><InterviewPlayer /></ExternalVideoGate>
               <figcaption className="about-video-caption">
                 <span className="about-mono">{interview.eyebrow}</span>
                 <span className="about-video-title about-display">{interview.title}</span>

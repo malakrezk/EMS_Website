@@ -1,17 +1,24 @@
-import type { IconType } from 'react-icons'
-import { HiOutlineArrowUp, HiOutlineArrowUpRight, HiOutlineEnvelope, HiOutlineMapPin, HiOutlinePhone } from 'react-icons/hi2'
-import { Link, NavLink } from 'react-router-dom'
+import { HiOutlineArrowUp, HiOutlineArrowUpRight, HiOutlinePhone } from 'react-icons/hi2'
+import { useRef, type CSSProperties, type PropsWithChildren } from 'react'
+import { NavLink } from 'react-router-dom'
+import { legalLinks } from '../../config/legalConfig'
 import { navigation as links } from '../../config/navigationConfig'
-import { images } from '../../constants/images'
-import { services } from '../../data/services'
-import { regionalMarkets } from '../../data/zeta'
+import { offices, phoneLink } from '../../config/officesConfig'
+import { useConsent } from '../../context/ConsentContext'
+import { useEntrance } from '../../hooks/useEntrance'
+import { cn } from '../../utils/cn'
 import Container from './Container'
+import FooterBrand from './FooterBrand'
+import SocialLinks from './SocialLinks'
 import './Footer.css'
 
-const contactDetails: { label: string; text: string; href?: string; icon: IconType }[] = [
-  { label: 'Address', text: 'Villa 17, Bayram El-Tunsi St., El Nargis 2, Fifth Settlement, New Cairo, Egypt', icon: HiOutlineMapPin },
-  { label: 'Phone', text: '+20 120 254 2095', href: 'tel:+201202542095', icon: HiOutlinePhone },
-  { label: 'Email', text: 'info@ems-me.com', href: 'mailto:info@ems-me.com', icon: HiOutlineEnvelope },
+const solutions: { label: string; to: string }[] = [
+  { label: 'BMS', to: '/services/building-management' },
+  { label: 'SCADA', to: '/services/scada' },
+  { label: 'IoT', to: '/services/iot' },
+  { label: 'AI', to: '/services/artificial-intelligence' },
+  { label: 'Digital Twin', to: '/services/digital-twin' },
+  { label: 'Data Center', to: '/industries/data-centers' },
 ]
 
 function backToTop() {
@@ -21,49 +28,71 @@ function backToTop() {
   document.querySelector<HTMLElement>('header a')?.focus({ preventScroll: true })
 }
 
-export default function Footer() {
-  return <footer className="site-footer">
-    <Container>
-      <div className="site-footer-main">
-        <div className="site-footer-brand">
-          <Link to="/" aria-label="EMS home" className="site-footer-logo"><img src={images.emsLogo} alt="EMS Engineering Management Systems" width="331" height="101" /></Link>
-          <p>Connected building and infrastructure operations through BMS, SCADA, IoT, AI, digital twins and robotics.</p>
-          <a href="https://www.ems-me.com" className="site-footer-site">www.ems-me.com <HiOutlineArrowUpRight aria-hidden="true" /></a>
-          <h3 className="site-footer-heading site-footer-presence-heading">Regional presence</h3>
-          <ul className="site-footer-markets">{regionalMarkets.map(market => <li key={market}>{market}</li>)}</ul>
-        </div>
+/** One part of the panel, rising softly into place the first time it is seen; `order` staggers the parts that arrive together. */
+function Rise({ className, order = 0, children }: PropsWithChildren<{ className: string; order?: number }>) {
+  const ref = useRef<HTMLDivElement>(null)
+  const entered = useEntrance(ref)
+  return <div ref={ref} className={cn('site-footer-rise', entered && 'is-entered', className)} style={{ '--order': order } as CSSProperties}>{children}</div>
+}
 
-        <nav className="site-footer-nav" aria-labelledby="site-footer-navigate">
+export default function Footer() {
+  const { openSettings } = useConsent()
+  return <footer className="site-footer">
+    <FooterBrand />
+
+    <Container className="site-footer-main">
+      <Rise className="site-footer-intro">
+        <p className="site-footer-statement"><span>Built around engineering.</span> <span>Driven by innovation.</span></p>
+        <p className="site-footer-summary">Connected building and infrastructure operations through BMS, SCADA, IoT, AI, digital twins and data centers.</p>
+        <a href="mailto:info@ems-me.com" className="site-footer-email">
+          <span className="site-footer-email-label">Email us</span>
+          <span className="site-footer-email-value">info@ems-me.com <HiOutlineArrowUpRight aria-hidden="true" /></span>
+        </a>
+        <SocialLinks />
+      </Rise>
+
+      <Rise className="site-footer-nav" order={1}>
+        <nav aria-labelledby="site-footer-navigate">
           <h3 id="site-footer-navigate" className="site-footer-heading">Navigate</h3>
           <ul className="site-footer-links">{links.map(({ to, label }) => <li key={to}><NavLink to={to} end={to === '/'}>{label}</NavLink></li>)}</ul>
         </nav>
+      </Rise>
 
-        <nav className="site-footer-capabilities" aria-labelledby="site-footer-capabilities">
-          <h3 id="site-footer-capabilities" className="site-footer-heading">Capabilities</h3>
-          <ul className="site-footer-links">{services.map(service => <li key={service.id}><NavLink to={`/services/${service.id}`}>{service.label}</NavLink></li>)}</ul>
+      <Rise className="site-footer-solutions" order={2}>
+        <nav aria-labelledby="site-footer-solutions">
+          <h3 id="site-footer-solutions" className="site-footer-heading">Our Solutions</h3>
+          <ul className="site-footer-links">{solutions.map(({ label, to }) => <li key={to}><NavLink to={to}>{label}</NavLink></li>)}</ul>
         </nav>
+      </Rise>
 
-        <div className="site-footer-contact">
-          <h3 className="site-footer-heading">Contact</h3>
-          <ul className="site-footer-contact-list">
-            {contactDetails.map(({ label, text, href, icon: Icon }) => {
-              const content = <>
-                <span className="site-footer-contact-icon" aria-hidden="true"><Icon /></span>
-                <span><span className="site-footer-contact-label">{label}</span><span className="site-footer-contact-value">{text}</span></span>
-              </>
-              return <li key={label}>{href ? <a href={href} className="site-footer-contact-item">{content}</a> : <div className="site-footer-contact-item">{content}</div>}</li>
-            })}
-          </ul>
-        </div>
-      </div>
+      <Rise className="site-footer-contact" order={3}>
+        <h3 className="site-footer-heading">Our Offices</h3>
+        <ul className="site-footer-offices">
+          {offices.map(({ place, flag, address, phone }) => <li key={place} className="site-footer-office">
+            {/* The heading beside it names the country, so the flag itself stays silent. */}
+            <img src={flag} alt="" width="36" height="24" className="site-footer-office-flag" />
+            <div>
+              <h4 className="site-footer-office-place">{place}</h4>
+              <p className="site-footer-office-address">{address}</p>
+              <a href={phoneLink(phone)} className="site-footer-office-phone"><HiOutlinePhone aria-hidden="true" />{phone}</a>
+            </div>
+          </li>)}
+        </ul>
+      </Rise>
     </Container>
 
-    <div className="site-footer-bar">
-      <Container className="site-footer-bar-inner">
+    <Container>
+      <div className="site-footer-bar">
         <p>© {new Date().getFullYear()} EMS Engineering Management Systems.</p>
-        <p className="site-footer-platform">ZETA connected operations platform.</p>
+        <nav aria-label="Legal" className="site-footer-policies">
+          <ul>
+            {legalLinks.map(({ to, label }) => <li key={to}><NavLink to={to}>{label}</NavLink></li>)}
+            <li><button type="button" onClick={openSettings}>Cookie Settings</button></li>
+          </ul>
+        </nav>
+        <a href="https://www.ems-me.com" className="site-footer-site">www.ems-me.com</a>
         <button type="button" className="site-footer-top" onClick={backToTop}>Back to top <HiOutlineArrowUp aria-hidden="true" /></button>
-      </Container>
-    </div>
+      </div>
+    </Container>
   </footer>
 }

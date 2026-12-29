@@ -41,7 +41,7 @@ export default function Store() {
               </p>
               <div className="mt-5 flex w-fit items-center justify-center gap-2 text-[11px] font-semibold text-paint-muted sm:text-xs">
                 <HiOutlineCheckBadge aria-hidden="true" className="h-[17px] w-[17px] shrink-0 text-paint-accent" />
-                <span>Siemens Certified Partner</span>
+                <span>Technology Partners</span>
                 <img src={images.siemens} alt="Siemens" className="ml-1 h-3.5 w-auto object-contain" />
               </div>
             </div>

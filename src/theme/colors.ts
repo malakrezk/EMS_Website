@@ -65,6 +65,13 @@ export const paintColors = {
   "action-blue": "#22aeef",
   // The petrol of the Siemens logo, blended with the site's blue in the tower film's links.
   "siemens-petrol": "#009999",
+  // The platforms' own colours, which the footer's social buttons take on hover.
+  "brand-linkedin": "#0a66c2",
+  "brand-facebook": "#1877f2",
+  "brand-instagram": "#e4405f",
+  "brand-youtube": "#ff0000",
+  // Notes in the legal documents that EMS still has to confirm.
+  "notice": "#ffd68a",
   "cyan": "#23c7ff",
   "blue-38": "#245270",
   "blue-39": "#2463a2",

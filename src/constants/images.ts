@@ -6,6 +6,7 @@ export const images = {
   "bmsHospitality": "/bms-hospitality.webp",
   "bmsHospitalityDashboard": "/bms-hospitality-dashboard.webp",
   "emsLogo": "/ems-logo.png",
+  "emsWordmark": "/ems-wordmark.svg",
   "egypt": "/flags/egypt.svg",
   "saudiArabia": "/flags/saudi-arabia.svg",
   "oman": "/flags/oman.svg",

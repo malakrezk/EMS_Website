@@ -50,6 +50,9 @@ removing it from working files does not remove it from Git history.
 The existing `/api/send-order` endpoint and email templates are retained. Failed
 requests now display an error and preserve the cart, rather than claiming success.
 
+The Contact form posts to `/api/send-contact`, which emails the message to `info@ems-me.com`
+from the same `SMTP_USER` account; it does not use `RECIPIENT_EMAIL`.
+
 ## Project structure
 
 ### BMS day-to-night hero
@@ -120,10 +123,19 @@ Client-side routes use a fallback rewrite to `index.html`, including `/about`, `
 
 All local file references are contained in this project. Some page content still requires an internet connection because it uses Google Fonts, Unsplash images, YouTube embeds, and external company/social links.
 
-The general contact form remains a browser-only demonstration, as in the original
-application. Store quote and cart requests use the real order endpoint described
+The contact form, and store quote and cart requests, use the real endpoints described
 above. Google Fonts, Unsplash images and YouTube embeds still require internet
 access; no substitute assets or fonts were introduced.
+
+## Legal pages and cookie choices
+
+`/privacy-policy`, `/terms-of-use` and `/cookie-policy` were approved by EMS without a legal review.
+[LEGAL_REVIEW.md](LEGAL_REVIEW.md) lists what is still open and how to change them.
+
+Visitors choose what may load through the cookie banner or Cookie Settings in the footer. YouTube videos, the only optional
+content, load only once allowed (`ExternalVideoGate`). The choice is kept in the browser as `ems-cookie-consent`.
+Browser tests run as a visitor who has already accepted; `tests/legal.spec.ts` covers the first visit. Set
+`PLAYWRIGHT_BASE_URL` to test a server that is already running.
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for the migration report and [AGENTS.md](AGENTS.md)
 for development rules.

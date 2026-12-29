@@ -7,7 +7,7 @@ for (const width of [1440, 768, 390]) {
     await page.setViewportSize({ width, height: 1000 })
     const errors: string[] = []
     page.on('pageerror', error => errors.push(error.message))
-    // Reached from any page through the footer's capabilities (the services' own list has been taken down).
+    // Reached from any page through the footer's Our Solutions list (the services' own list has been taken down).
     await page.goto('/contact', { waitUntil: 'domcontentloaded' })
     await page.locator('footer a[href="/services/building-management"]').click()
     await expect(page).toHaveURL(/\/services\/building-management$/)

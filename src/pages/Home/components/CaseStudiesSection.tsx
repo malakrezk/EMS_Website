@@ -6,6 +6,7 @@ import {
   HiOutlinePlay
 } from 'react-icons/hi2'
 import { Link } from 'react-router-dom'
+import ExternalVideoGate from '../../../components/consent/ExternalVideoGate'
 import Container from '../../../components/layout/Container'
 import { useNearView } from '../../../hooks/useNearView'
 import type { VideoClip } from '../../../types/content.types'
@@ -105,7 +106,7 @@ export default function CaseStudiesSection({ reducedMotion }: CaseStudiesSection
               {project.videoSrc
                 ? <CaseVideo clip={project} />
                 : project.videoId
-                  ? <iframe src={`https://www.youtube-nocookie.com/embed/${project.videoId}?rel=0`} title={`${project.name} project video`} loading="lazy" className="h-full w-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />
+                  ? <ExternalVideoGate><iframe src={`https://www.youtube-nocookie.com/embed/${project.videoId}?rel=0`} title={`${project.name} project video`} loading="lazy" className="h-full w-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen /></ExternalVideoGate>
                   : <><img src={project.image} alt={`${project.name} — ${project.location}`} loading="lazy" className="home-case-media h-full w-full object-cover transition-transform duration-[1200ms] ease-out md:group-hover:scale-[1.06]" /></>}
               {!project.videoSrc && !project.videoId && <span className="absolute bottom-4 left-5 rounded-full border border-white/15 bg-paint-section/75 px-3 py-1.5 font-mono text-[8px] uppercase tracking-[.18em] text-paint-primary backdrop-blur-xl">{project.industry}</span>}
             </div>

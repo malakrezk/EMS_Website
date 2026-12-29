@@ -1,23 +1,35 @@
 import { motion, useReducedMotion } from 'framer-motion'
 import { useState } from 'react'
-import { HiOutlineEnvelope, HiOutlineMapPin, HiOutlinePaperAirplane } from 'react-icons/hi2'
+import { HiOutlineEnvelope, HiOutlinePaperAirplane, HiOutlinePhone } from 'react-icons/hi2'
 import AppButton from '../../../components/common/AppButton'
 import AppInput, { inputClassName } from '../../../components/common/AppInput'
 import PageBackground from '../../../components/common/PageBackground'
 import Container from '../../../components/layout/Container'
-import { offices, services } from '../Contact.data'
+import { offices, phoneLink } from '../../../config/officesConfig'
+import { sendContactMessage, type ContactMessage } from '../../../services/contactService'
+import { services } from '../Contact.data'
 
 export default function ContactSection() {
   const reducedMotion = useReducedMotion()
-  const [form, setForm] = useState({ name: '', email: '', phone: '', service: '', message: '' })
+  const [form, setForm] = useState<ContactMessage>({ name: '', email: '', phone: '', service: '', message: '' })
   const [submitted, setSubmitted] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [failed, setFailed] = useState(false)
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setForm((f) => ({ ...f, [e.target.name]: e.target.value }))
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    // No backend is wired up — this simulates a successful submission for demo purposes.
-    setSubmitted(true)
+    setIsSubmitting(true)
+    setFailed(false)
+    try {
+      await sendContactMessage(form)
+      setSubmitted(true)
+    } catch {
+      setFailed(true)
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -40,31 +52,32 @@ export default function ContactSection() {
             transition={{ duration: 0.6 }}
             className="space-y-8 lg:col-span-4"
           >
-            {offices.map((office) => (
-              <div key={office.title} className="border-b border-white/10 pb-7">
-                <div className="flex items-start gap-3">
-                  <HiOutlineMapPin className="mt-1 h-5 w-5 flex-shrink-0 text-cyan-400" />
+            <ul aria-label="Our offices" className="space-y-7">
+              {offices.map(({ place, flag, address, phone, landline }) => (
+                <li key={place} className="grid grid-cols-[2.25rem_minmax(0,1fr)] items-start gap-4 border-b border-white/10 pb-6">
+                  {/* The heading beside it names the country, so the flag itself stays silent. */}
+                  <img src={flag} alt="" width="36" height="24" className="h-6 w-9 rounded object-cover ring-1 ring-white/15" />
                   <div>
-                    <h3 className="text-xs font-semibold uppercase tracking-[.14em] text-white">{office.title}</h3>
-                    {office.lines.map((line) => (
-                      <p key={line} className="mt-2 text-sm leading-6 text-white/60">{line}</p>
-                    ))}
-                    <p className="mt-3 text-sm text-white/70">
-                      <span className="font-bold">Tel:</span> <a href={`tel:${office.tel}`} className="transition hover:text-cyan-300">{office.tel}</a>
-                      <span className="px-2 text-white/30">/</span>
-                      <span className="font-bold">Mob:</span> <a href={`tel:${office.mob}`} className="transition hover:text-cyan-300">{office.mob}</a>
-                    </p>
+                    <h3 className="text-xs font-semibold uppercase leading-6 tracking-[.14em] text-white">{place}</h3>
+                    <p className="mt-1 text-sm leading-6 text-white/60">{address}</p>
+                    <div className="mt-1 flex flex-wrap gap-x-6">
+                      {[phone, landline].filter((number) => number !== undefined).map((number) => (
+                        <a key={number} href={phoneLink(number)} className="inline-flex min-h-8 items-center gap-2 text-sm text-white/80 transition hover:text-cyan-300">
+                          <HiOutlinePhone aria-hidden="true" className="h-4 w-4 flex-shrink-0 text-cyan-400" />{number}
+                        </a>
+                      ))}
+                    </div>
                   </div>
-                </div>
-              </div>
-            ))}
+                </li>
+              ))}
+            </ul>
 
             <div>
-              <div className="flex items-start gap-3">
-                <HiOutlineEnvelope className="mt-1 h-5 w-5 flex-shrink-0 text-cyan-400" />
+              <div className="grid grid-cols-[2.25rem_minmax(0,1fr)] items-start gap-4">
+                <HiOutlineEnvelope className="mx-auto mt-0.5 h-5 w-5 text-cyan-400" />
                 <div>
-                  <h3 className="text-xs font-semibold uppercase tracking-[.14em] text-white">Email</h3>
-                  <a href="mailto:emscompany2016@gmail.com" className="touch-target mt-2 inline-block break-all text-sm text-cyan-300 transition hover:text-white">emscompany2016@gmail.com</a>
+                  <h3 className="text-xs font-semibold uppercase leading-6 tracking-[.14em] text-white">Email</h3>
+                  <a href="mailto:info@ems-me.com" className="touch-target mt-1 inline-block break-all text-sm text-cyan-300 transition hover:text-white">info@ems-me.com</a>
                   <p className="text-sm text-white/60">General inquiries and support</p>
                 </div>
               </div>
@@ -79,7 +92,7 @@ export default function ContactSection() {
             className="lg:col-span-8"
           >
             {submitted ? (
-              <div className="rounded-xl border border-cyan-500/30 bg-cyan-500/5 p-8 text-center">
+              <div role="status" className="rounded-xl border border-cyan-500/30 bg-cyan-500/5 p-8 text-center">
                 <p className="font-display text-lg font-semibold text-white">Message sent</p>
                 <p className="mt-2 text-sm text-white/60">
                   Thanks for reaching out. A member of our team will be in touch shortly.
@@ -97,6 +110,7 @@ export default function ContactSection() {
                   </label>
                   <AppInput
                     id="name"
+                    maxLength={120}
                     name="name"
                     required
                     value={form.name}
@@ -111,6 +125,7 @@ export default function ContactSection() {
                   </label>
                   <AppInput
                     id="email"
+                    maxLength={254}
                     type="email"
                     name="email"
                     required
@@ -126,6 +141,7 @@ export default function ContactSection() {
                   </label>
                   <AppInput
                     id="phone"
+                    maxLength={40}
                     name="phone"
                     required
                     value={form.phone}
@@ -158,6 +174,7 @@ export default function ContactSection() {
                   </label>
                   <textarea
                     id="message"
+                    maxLength={5000}
                     name="message"
                     required
                     rows={5}
@@ -168,8 +185,13 @@ export default function ContactSection() {
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <AppButton type="submit" className="w-full sm:w-auto">
-                    Send Message
+                  {failed && (
+                    <p role="alert" className="mb-4 text-sm leading-6 text-red-300">
+                      Your message could not be sent. Please try again, or email us at <a href="mailto:info@ems-me.com" className="font-medium text-white underline underline-offset-4">info@ems-me.com</a>.
+                    </p>
+                  )}
+                  <AppButton type="submit" disabled={isSubmitting} className="w-full disabled:cursor-not-allowed disabled:opacity-75 sm:w-auto">
+                    {isSubmitting ? 'Sending...' : 'Send Message'}
                     <HiOutlinePaperAirplane className="h-4 w-4" />
                   </AppButton>
                 </div>

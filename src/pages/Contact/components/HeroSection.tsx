@@ -1,6 +1,7 @@
 import { HiOutlineArrowDown, HiOutlineArrowUpRight, HiOutlineMapPin, HiOutlinePhone } from 'react-icons/hi2'
 import { Link } from 'react-router-dom'
 import Container from '../../../components/layout/Container'
+import { offices } from '../../../config/officesConfig'
 import { images } from '../../../constants/images'
 
 export default function HeroSection() {
@@ -19,7 +20,7 @@ export default function HeroSection() {
           <p className="type-lead mt-6 max-w-xl text-slate-200">Bring us your next challenge. Let’s connect the systems, technology and expertise your facility needs to move forward.</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <a href="#contact" className="btn-primary">Discuss your project <HiOutlineArrowDown aria-hidden="true" /></a>
-            <a href="mailto:emscompany2016@gmail.com" className="btn-outline">Email our team <HiOutlineArrowUpRight aria-hidden="true" /></a>
+            <a href="mailto:info@ems-me.com" className="btn-outline">Email our team <HiOutlineArrowUpRight aria-hidden="true" /></a>
           </div>
           <p className="mt-9 border-t border-white/20 pt-5 font-mono text-[10px] uppercase tracking-[.18em] text-slate-300">Engineering <span className="px-2 text-cyan-300">/</span> Integration <span className="px-2 text-cyan-300">/</span> Intelligence</p>
         </div>
@@ -28,9 +29,9 @@ export default function HeroSection() {
           <p className="font-mono text-[10px] uppercase tracking-[.18em] text-cyan-300">Direct contact</p>
           <h2 className="mt-3 font-serif text-3xl text-white">Let’s get the right people talking.</h2>
           <div className="mt-7 space-y-6 border-t border-white/15 pt-6">
-            <a href="mailto:emscompany2016@gmail.com" className="group flex items-start gap-3 text-white transition hover:text-cyan-200">
+            <a href="mailto:info@ems-me.com" className="group flex items-start gap-3 text-white transition hover:text-cyan-200">
               <HiOutlineArrowUpRight aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-cyan-300" />
-              <span className="min-w-0"><span className="block text-xs text-white/55">Email our team</span><span className="mt-1 block break-all text-sm font-medium">emscompany2016@gmail.com</span></span>
+              <span className="min-w-0"><span className="block text-xs text-white/55">Email our team</span><span className="mt-1 block break-all text-sm font-medium">info@ems-me.com</span></span>
             </a>
             <a href="tel:+201202542095" className="group flex items-start gap-3 text-white transition hover:text-cyan-200">
               <HiOutlinePhone aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-cyan-300" />
@@ -38,7 +39,7 @@ export default function HeroSection() {
             </a>
             <div className="flex items-start gap-3 text-white/80">
               <HiOutlineMapPin aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-cyan-300" />
-              <span><span className="block text-xs text-white/55">Visit us</span><span className="mt-1 block text-sm">New Cairo, Egypt</span></span>
+              <span><span className="block text-xs text-white/55">Visit us</span>{offices.map(({ place }) => <span key={place} className="mt-1 block text-sm">{place}</span>)}</span>
             </div>
           </div>
         </aside>
