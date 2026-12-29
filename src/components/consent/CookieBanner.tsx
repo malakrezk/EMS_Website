@@ -17,8 +17,8 @@ export default function CookieBanner() {
     </div>
     {/* Accepting and refusing look the same and take one click each. */}
     <div className="consent-actions">
-      <button type="button" className="consent-button is-solid" onClick={() => decide(acceptAll)}>Accept All</button>
-      <button type="button" className="consent-button is-solid" onClick={() => decide(rejectNonEssential)}>Reject Non-Essential</button>
+      <button type="button" className="consent-button brand-gradient-button" onClick={() => decide(acceptAll)}>Accept All</button>
+      <button type="button" className="consent-button brand-gradient-button" onClick={() => decide(rejectNonEssential)}>Reject Non-Essential</button>
       <button type="button" className="consent-button" onClick={openSettings}>Manage Preferences</button>
     </div>
   </section>

@@ -1,24 +1,40 @@
 import { useEffect, useMemo, useState } from 'react'
 import { HiOutlineChevronDown } from 'react-icons/hi2'
 import { Link, NavLink } from 'react-router-dom'
+import { essentialCategory, optionalCategories } from '../../config/consentConfig'
 import { legalLinks, legalStatus } from '../../config/legalConfig'
 import { useConsent } from '../../context/ConsentContext'
 import { useActiveSection } from '../../hooks/useActiveSection'
 import { usePageMeta } from '../../hooks/usePageMeta'
 import type { LegalBlock, LegalDocument } from '../../types/legal.types'
 import { cn } from '../../utils/cn'
+import PageBackground from '../common/PageBackground'
 import Container from '../layout/Container'
 import './LegalPage.css'
 import LegalText from './LegalText'
 
 const lastUpdated = new Date(`${legalStatus.lastUpdated}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
 
+/** What the visitor has allowed so far, with the button that changes it. */
+function CookieChoice() {
+  const { choices, decided, openSettings } = useConsent()
+  return <div className="legal-choice">
+    <dl>
+      <div><dt>{essentialCategory.title}</dt><dd className="is-on">Always on</dd></div>
+      {optionalCategories.map(({ id, title }) => <div key={id}>
+        <dt>{title}</dt>
+        <dd className={cn(choices[id] && 'is-on')}>{choices[id] ? 'Allowed' : decided ? 'Not allowed' : 'Off until you choose'}</dd>
+      </div>)}
+    </dl>
+    <button type="button" className="legal-settings brand-gradient-button" onClick={openSettings}>Open Cookie Settings</button>
+  </div>
+}
+
 function Block({ block }: { block: LegalBlock }) {
-  const { openSettings } = useConsent()
   switch (block.type) {
     case 'text': return <p><LegalText text={block.text} /></p>
     case 'list': return <ul>{block.items.map(item => <li key={item}><LegalText text={item} /></li>)}</ul>
-    case 'cookie-settings': return <button type="button" className="legal-settings" onClick={openSettings}>Open Cookie Settings</button>
+    case 'cookie-settings': return <CookieChoice />
     // On phones each row becomes a card (LegalPage.css), which would strip the table's meaning from it, so the roles are spelled out.
     case 'table': return <table role="table">
       <caption>{block.caption}</caption>
@@ -47,6 +63,8 @@ export default function LegalPage({ document: { title, summary, path, metaDescri
   }, [ids])
 
   return <article className="legal-page">
+    {/* The Home page's background, held to the screen so that its shading is the same at every point of a long document. */}
+    <div aria-hidden="true" className="legal-background"><PageBackground /></div>
     <header className="legal-header">
       <Container>
         <nav aria-label="Breadcrumb" className="legal-breadcrumb">
@@ -57,25 +75,25 @@ export default function LegalPage({ document: { title, summary, path, metaDescri
         </nav>
         <h1>{title}</h1>
         <p className="legal-summary">{summary}</p>
-        <p className="legal-updated">Last updated: <time dateTime={legalStatus.lastUpdated}>{lastUpdated}</time></p>
+        <div className="legal-header-foot">
+          <nav aria-label="Legal documents" className="legal-documents">
+            <ul>{legalLinks.map(({ to, label }) => <li key={to}><NavLink to={to}>{label}</NavLink></li>)}</ul>
+          </nav>
+          <p className="legal-updated">Last updated: <time dateTime={legalStatus.lastUpdated}>{lastUpdated}</time></p>
+        </div>
       </Container>
     </header>
 
     <Container className="legal-layout">
-      <aside className="legal-aside">
-        <nav aria-label="On this page" className={cn('legal-contents', contentsOpen && 'is-open')}>
-          <h2>On this page</h2>
-          <button type="button" aria-expanded={contentsOpen} aria-controls="legal-contents-list" onClick={() => setContentsOpen(open => !open)}>On this page <HiOutlineChevronDown aria-hidden="true" /></button>
-          <ol id="legal-contents-list">
-            {sections.map(section => <li key={section.id}>
-              <a href={`#${section.id}`} aria-current={section.id === active ? 'location' : undefined} onClick={() => setContentsOpen(false)}>{section.title}</a>
-            </li>)}
-          </ol>
-        </nav>
-        <nav aria-label="Legal documents" className="legal-documents">
-          <ul>{legalLinks.map(({ to, label }) => <li key={to}><NavLink to={to}>{label}</NavLink></li>)}</ul>
-        </nav>
-      </aside>
+      <nav aria-label="On this page" className={cn('legal-contents', contentsOpen && 'is-open')}>
+        <h2>On this page</h2>
+        <button type="button" aria-expanded={contentsOpen} aria-controls="legal-contents-list" onClick={() => setContentsOpen(open => !open)}>On this page <HiOutlineChevronDown aria-hidden="true" /></button>
+        <ol id="legal-contents-list">
+          {sections.map(section => <li key={section.id}>
+            <a href={`#${section.id}`} aria-current={section.id === active ? 'location' : undefined} onClick={() => setContentsOpen(false)}>{section.title}</a>
+          </li>)}
+        </ol>
+      </nav>
 
       <div className="legal-body">
         {!legalStatus.approved && <p className="legal-draft" role="note"><strong>Draft for review.</strong> This document has not yet been approved by EMS or its legal counsel, and it is not in force. Highlighted notes mark what still has to be confirmed.</p>}
