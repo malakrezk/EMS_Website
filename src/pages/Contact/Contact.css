@@ -16,6 +16,8 @@
    (.contact-enquiry::after). */
 .contact-page .projects-bg-streak { opacity: .42; }
 .contact-page .projects-bg-floor { display: none; }
+/* Its soft discs of light are left out too: one of them stood behind the map. */
+.contact-page .projects-bg-bokeh { display: none; }
 
 /* ---------- Type ---------- */
 .contact-page .contact-eyebrow { gap: .75rem; color: var(--paint-cyan); }
@@ -82,7 +84,6 @@
 }
 
 /* ---------- Regional presence: the map ---------- */
-.contact-page .contact-presence::before { position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse 52% 46% at 32% 58%, rgba(41, 155, 240, .1), transparent 72%); content: ''; pointer-events: none; }
 .contact-page .contact-presence-stage { display: grid; gap: 1.5rem; }
 /* The tabs and the chosen office stand on dark glass: the page's blue shows through it, blurred and dimmed. Where a browser cannot blur
    what is behind, the glass is a plain dark pane. */
@@ -106,24 +107,17 @@
 .contact-page .contact-tab:focus-visible { border-radius: .625rem; }
 .contact-page .contact-tab-light { position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: rgba(35, 199, 255, .14); box-shadow: inset 0 0 0 1px rgba(35, 199, 255, .5); }
 
-/* The map keeps the shape of its drawing. Its edges fade into the page instead of ending at a frame. The land is darker than the page it
-   lies on, in a pool of shade, so that the lit country, the offices and the lines between them are the brightest things on it. */
-.contact-page .contact-map { position: relative; aspect-ratio: 1000 / 630; }
-.contact-page .contact-map-glow { position: absolute; inset: 0 2%; background: radial-gradient(closest-side, rgba(1, 11, 31, .34), rgba(1, 11, 31, .2) 58%, transparent); pointer-events: none; }
-.contact-page .contact-map-art {
-  --fade-x: linear-gradient(90deg, transparent, #000 8%, #000 90%, transparent);
-  --fade-y: linear-gradient(180deg, transparent, #000 16%, #000 84%, transparent);
-  /* Rounds the corners of the fade, so that the dark land dissolves into the page as a soft shape and not as a box. */
-  --fade-round: radial-gradient(ellipse 76% 82% at 47% 52%, #000 62%, transparent 98%);
-  position: absolute; inset: 0;
-  -webkit-mask-image: var(--fade-x), var(--fade-y), var(--fade-round); -webkit-mask-composite: source-in;
-  mask-image: var(--fade-x), var(--fade-y), var(--fade-round); mask-composite: intersect;
-}
+/* The map keeps the shape of its drawing, on one flat pane of deep navy with a hairline edge: the same colour from corner to corner, with
+   no pool of shade, no fading edges and no lights behind it. The land is a single quiet tone on it, so that the lit country, the offices
+   and the lines between them are what the eye goes to. */
+.contact-page .contact-map { --map-radius: 1rem; position: relative; aspect-ratio: 1000 / 630; }
+.contact-page .contact-map-pane { position: absolute; inset: 0; border: 1px solid rgba(255, 255, 255, .11); border-radius: var(--map-radius); background: #051431; box-shadow: 0 30px 60px -36px rgba(1, 11, 31, .9); pointer-events: none; }
+.contact-page .contact-map-art { position: absolute; inset: 1px; overflow: hidden; border-radius: calc(var(--map-radius) - 1px); }
 .contact-page .contact-map-svg { display: block; width: 100%; height: 100%; }
-.contact-page .contact-map-grid { fill: none; stroke: rgba(140, 196, 255, .09); stroke-width: 1; }
-.contact-page .contact-map-land { fill: rgba(2, 12, 34, .62); stroke: rgba(140, 196, 255, .3); stroke-linejoin: round; stroke-width: .8; }
+.contact-page .contact-map-grid { fill: none; stroke: rgba(140, 196, 255, .06); stroke-width: 1; }
+.contact-page .contact-map-land { fill: rgba(140, 196, 255, .075); stroke: rgba(140, 196, 255, .26); stroke-linejoin: round; stroke-width: .8; }
 .contact-page .contact-map-texture { pointer-events: none; }
-.contact-page #contact-map-dots circle { fill: rgba(150, 205, 255, .15); }
+.contact-page #contact-map-dots circle { fill: rgba(150, 205, 255, .1); }
 .contact-page .contact-map-country { cursor: pointer; fill: rgba(35, 199, 255, .05); stroke: rgba(35, 199, 255, .5); stroke-linejoin: round; stroke-width: 1; transition: fill .5s ease, stroke .5s ease; }
 .contact-page .contact-map-country:hover { fill: rgba(35, 199, 255, .12); }
 .contact-page .contact-map-country.is-selected { fill: rgba(35, 199, 255, .2); stroke: rgba(140, 228, 255, .95); }
@@ -289,8 +283,7 @@
   .contact-page .contact-hero-inner { min-height: max(34rem, min(100svh, 48rem)); padding-top: 6.5rem; }
   /* Under its flag, a country's name has the room it needs. */
   .contact-page .contact-tab { min-height: 3.75rem; flex-direction: column; gap: .4rem; padding-inline: .25rem; font-size: .8125rem; }
-  /* The map reaches the edges of the screen, where its fading edges lose nothing. */
-  .contact-page .contact-map { margin-inline: -.875rem; }
+  .contact-page .contact-map { --map-radius: .75rem; }
   .contact-page .contact-map-label { font-size: .6rem; letter-spacing: .12em; }
 }
 

@@ -70,13 +70,13 @@ export function createContactMotion(root: HTMLElement): () => void {
       }
     }
 
-    // The map, once: the land is uncovered from the west, the three countries light in the order EMS reached them, the lines are drawn
+    // The map, once: its pane comes up, the land is uncovered from the west, the three countries light in the order EMS reached them, the lines are drawn
     // from office to office and each office's point arrives.
     const map = root.querySelector<HTMLElement>('.contact-map')
     if (map) {
       gsap.timeline({ defaults: { ease: 'power2.out' }, scrollTrigger: { trigger: map, start: 'top 74%', once: true } })
         .from('.contact-map-art', { clipPath: 'inset(0% 100% 0% 0%)', duration: 1.8, ease: 'power2.inOut' }, 0)
-        .from('.contact-map-glow', { opacity: 0, duration: 1.8 }, 0)
+        .from('.contact-map-pane', { opacity: 0, duration: 1.2 }, 0)
         .from('.contact-map-country', { opacity: 0, duration: .9, stagger: .3 }, .35)
         .from('.contact-map-link', { strokeDashoffset: 1, duration: 1.15, ease: 'power2.inOut', stagger: .28 }, 1.05)
         .from('.contact-map-pin', { scale: 0, duration: .75, ease: 'back.out(2.2)', stagger: .3 }, .85)
