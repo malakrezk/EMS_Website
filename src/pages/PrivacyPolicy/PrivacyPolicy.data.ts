@@ -73,7 +73,7 @@ export const privacyPolicy: LegalDocument = {
       title: 'Cookies and similar technologies',
       blocks: [
         { type: 'text', text: 'The website sets no cookies of its own. It keeps two entries in your browser’s local storage: your cart and your cookie choice.' },
-        { type: 'text', text: 'Videos from YouTube are the only optional technology. Nothing is loaded from YouTube until you allow it. The [Cookie Policy](/cookie-policy) lists every entry, and you can change your choice here or from the footer of any page.' },
+        { type: 'text', text: 'Videos from YouTube are the only optional technology. Nothing is loaded from YouTube until you allow it or press play on a video, which counts as allowing it. The [Cookie Policy](/cookie-policy) lists every entry, and you can change your choice here or from the footer of any page.' },
         { type: 'cookie-settings' },
       ],
     },
@@ -91,7 +91,7 @@ export const privacyPolicy: LegalDocument = {
             ['Google (Gmail)', 'Sends the emails that carry requests and messages to our team, and our acknowledgement of a consultation request to you', 'The contents of a request or message'],
             ['Google Fonts', 'Supplies the website’s typefaces', 'IP address and browser details'],
             ['Unsplash', 'Supplies some of the photographs', 'IP address and browser details'],
-            ['YouTube (Google)', 'Plays videos, only with your permission', 'IP address, browser details and what you watch'],
+            ['YouTube (Google)', 'Plays videos, once you press play or allow it', 'IP address, browser details and what you watch'],
           ],
         },
         { type: 'text', text: 'We may also have to disclose information when a law, a court or a competent authority requires it.' },

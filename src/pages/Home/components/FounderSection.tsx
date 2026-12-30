@@ -15,13 +15,14 @@ const lineMotion: Variants = { hidden: { opacity: 0, y: 18 }, shown: { opacity: 
 const inView = { once: true, margin: '-12% 0px' } as const
 
 /**
- * "Our leadership": on the left the founder, his portrait over his name, title and a short biography; on the right his featured interview,
- * the larger of the two. Both pictures stand in the same frame: a narrow mat inside a hairline, two of its corners marked in cyan. As the
- * block comes into view a mask draws down from the portrait, which then travels a little in its frame as the page is scrolled; the words
- * arrive one after another, and a mask draws back across the interview's picture. With reduced motion everything stands in place.
+ * "Our leadership", one compact band of the site's dark navy under a centred introduction: the founder's portrait, then his name, title,
+ * short biography and profiles, then his featured interview, the three sharing one top and one bottom on a wide screen. The pictures stand
+ * bare, without mats, borders or corner marks. As the block comes into view a mask draws down from the portrait, which then travels a
+ * little in its frame as the page is scrolled; the words arrive one after another, and a mask draws back across the interview's picture.
+ * With reduced motion everything stands in place.
  *
- * The interview is the video on EMS's YouTube channel (components/common/YouTubeVideo): its picture is the website's own copy of a frame
- * of it, and nothing is asked of YouTube until play is pressed.
+ * The interview is the video on EMS's YouTube channel (components/common/YouTubeVideo): until play is pressed its picture is the website's
+ * own copy of a frame of it and nothing is asked of YouTube; play then brings YouTube's own player, with its controls and full screen.
  */
 export default function FounderSection() {
   const reducedMotion = useReducedMotion()
@@ -38,21 +39,22 @@ export default function FounderSection() {
 
       <div className="home-leader-grid">
         <div className="home-leader-founder">
-          <div className="home-leader-frame is-portrait">
-            <motion.figure
-              ref={frame}
-              className="home-leader-portrait"
-              initial={reducedMotion ? false : { clipPath: 'inset(0% 0% 100% 0%)' }}
-              whileInView={reducedMotion ? undefined : { clipPath: 'inset(0% 0% 0% 0%)' }}
-              viewport={inView}
-              transition={{ duration: 1.25, ease }}
-            >
-              <motion.img src={portrait.src} alt={portrait.alt} width={portrait.width} height={portrait.height} loading="lazy" decoding="async" style={reducedMotion ? undefined : { y: drift }} />
-            </motion.figure>
-          </div>
+          <motion.figure
+            ref={frame}
+            className="home-leader-portrait"
+            initial={reducedMotion ? false : { clipPath: 'inset(0% 0% 100% 0%)' }}
+            whileInView={reducedMotion ? undefined : { clipPath: 'inset(0% 0% 0% 0%)' }}
+            viewport={inView}
+            transition={{ duration: 1.25, ease }}
+          >
+            <motion.img src={portrait.src} alt={portrait.alt} width={portrait.width} height={portrait.height} loading="lazy" decoding="async" style={reducedMotion ? undefined : { y: drift }} />
+          </motion.figure>
 
           <motion.div className="home-leader-profile" initial={reducedMotion ? false : 'hidden'} whileInView="shown" viewport={inView} variants={profileMotion}>
-            <motion.h4 className="home-leader-name" variants={lineMotion}>{founder.name}</motion.h4>
+            {/* Each word of the name stays whole, so a narrow column never breaks it at its hyphen. */}
+            <motion.h4 className="home-leader-name" variants={lineMotion}>
+              {founder.name.split(' ').map((word, index) => <span key={word}>{index > 0 && ' '}<span className="whitespace-nowrap">{word}</span></span>)}
+            </motion.h4>
             <motion.p className="home-leader-role" variants={lineMotion}>{founder.role}</motion.p>
             <motion.p className="home-leader-bio" variants={lineMotion}>{founder.biography}</motion.p>
             <motion.ul className="home-leader-links" aria-label={`${founder.name} profiles`} variants={lineMotion}>
@@ -71,29 +73,25 @@ export default function FounderSection() {
         </div>
 
         <div className="home-leader-interview">
-          <div className="home-leader-frame">
-            <motion.div
-              className="home-leader-media"
-              initial={reducedMotion ? false : { opacity: 0, clipPath: 'inset(0% 100% 0% 0%)' }}
-              whileInView={reducedMotion ? undefined : { opacity: 1, clipPath: 'inset(0% 0% 0% 0%)' }}
-              viewport={inView}
-              transition={{ duration: 1.2, delay: .1, ease }}
-            >
-              <YouTubeVideo
-                videoId={founderInterview.youtubeId}
-                poster={founderInterview.poster}
-                playLabel={`Play interview: ${interview.title}`}
-                hint="Play interview"
-                frameTitle={`${founder.name} featured interview: ${interview.title}`}
-                control="centre"
-              />
-            </motion.div>
-          </div>
+          <motion.div
+            className="home-leader-media"
+            initial={reducedMotion ? false : { opacity: 0, clipPath: 'inset(0% 100% 0% 0%)' }}
+            whileInView={reducedMotion ? undefined : { opacity: 1, clipPath: 'inset(0% 0% 0% 0%)' }}
+            viewport={inView}
+            transition={{ duration: 1.2, delay: .1, ease }}
+          >
+            <YouTubeVideo
+              videoId={founderInterview.youtubeId}
+              poster={founderInterview.poster}
+              playLabel={`Play interview: ${interview.title}`}
+              hint="Play interview"
+              frameTitle={`${founder.name} featured interview: ${interview.title}`}
+              control="centre"
+            />
+          </motion.div>
           <motion.div className="home-leader-caption" initial={reducedMotion ? false : 'hidden'} whileInView="shown" viewport={inView} variants={profileMotion}>
-            <div>
-              <motion.p className="home-leader-tag" variants={lineMotion}>{interview.label}</motion.p>
-              <motion.h4 className="home-leader-interview-title" variants={lineMotion}>{interview.title}</motion.h4>
-            </div>
+            <motion.p className="home-leader-tag" variants={lineMotion}>{interview.label}</motion.p>
+            <motion.h4 className="home-leader-interview-title" variants={lineMotion}>{interview.title}</motion.h4>
             <motion.ul className="home-leader-meta" aria-label="About this interview" variants={lineMotion}>
               {interview.facts.map(fact => <li key={fact}>{fact}</li>)}
             </motion.ul>

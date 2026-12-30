@@ -7,7 +7,7 @@ export interface LegalStatus {
   lastUpdated: string
 }
 
-export const legalStatus: LegalStatus = { approved: true, lastUpdated: '2026-12-29' }
+export const legalStatus: LegalStatus = { approved: true, lastUpdated: '2026-12-30' }
 
 export const legalLinks: { to: string; label: string }[] = [
   { to: '/privacy-policy', label: 'Privacy Policy' },

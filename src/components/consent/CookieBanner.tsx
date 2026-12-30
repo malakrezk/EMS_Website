@@ -11,7 +11,7 @@ export default function CookieBanner() {
     <div>
       <h2 id="consent-banner-title" className="consent-title">Your privacy choices</h2>
       <p className="consent-text">
-        Your cart and this choice stay in your browser. YouTube videos, which may store data on your device, load only if you allow them. We use no
+        Your cart and this choice stay in your browser. YouTube videos may store data on your device, and load only if you allow or play them. We use no
         analytics or advertising cookies. <Link to="/cookie-policy">Cookie Policy</Link>
       </p>
     </div>
