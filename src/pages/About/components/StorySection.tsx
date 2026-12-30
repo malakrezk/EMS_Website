@@ -1,23 +1,38 @@
 import Container from '../../../components/layout/Container'
 import Reveal from '../../../components/ui/Reveal'
 import { story } from '../About.data'
-import HistoryTimeline from './HistoryTimeline'
+import MaskedFigure from './MaskedFigure'
 import SectionHeading from './SectionHeading'
 
+const number = (index: number) => String(index + 1).padStart(2, '0')
+
+/** Who EMS is, told in two rows that change sides: the company beside its control room, then its mission and vision; under them, its values. */
 export default function StorySection() {
   return (
     <section id="about-story" className="about-section" aria-labelledby="about-story-title">
       <Container>
-        <div className="about-story">
-        <div>
-          <SectionHeading id="about-story-title" label={story.label} titleLines={story.titleLines} />
-          <Reveal delay={.06}>
-            <p className="about-lead">{story.lead}</p>
-            <p className="about-copy">{story.body}</p>
-          </Reveal>
+        <div className="about-editorial">
+          <div>
+            <SectionHeading id="about-story-title" label={story.label} titleLines={story.titleLines} />
+            <Reveal delay={.06}>
+              <p className="about-lead">{story.lead}</p>
+              <p className="about-copy">{story.body}</p>
+            </Reveal>
+          </div>
+          <MaskedFigure picture={story.picture} from="right" className="about-figure">
+            <figcaption>
+              <span className="about-tag">{story.caption.label}</span>
+              <span>{story.caption.text}</span>
+            </figcaption>
+          </MaskedFigure>
+        </div>
+
+        <div className="about-editorial is-reversed">
+          <MaskedFigure picture={story.purposePicture} from="left" />
           <div className="about-principles">
             {story.principles.map(({ title, text }, index) => (
-              <Reveal key={title} delay={.1 + index * .06} className="about-panel">
+              <Reveal key={title} delay={index * .14} className="about-principle">
+                <span aria-hidden="true" className="about-number">{number(index)}</span>
                 <h3 className="about-h3">{title}</h3>
                 <p className="about-copy">{text}</p>
               </Reveal>
@@ -25,18 +40,21 @@ export default function StorySection() {
           </div>
         </div>
 
-        <Reveal delay={.1}>
-          <figure className="about-figure">
-            <img src={story.image} alt={story.imageAlt} loading="lazy" decoding="async" width={2880} height={1620} />
-            <figcaption>
-              <span className="about-tag">{story.caption.label}</span>
-              <span>{story.caption.text}</span>
-            </figcaption>
-          </figure>
-        </Reveal>
+        <div className="about-values">
+          <Reveal>
+            <h3 id="about-values-title" className="about-tag">{story.valuesTitle}</h3>
+          </Reveal>
+          <ul className="about-value-list" aria-labelledby="about-values-title">
+            {story.values.map(({ title, text }, index) => (
+              <li key={title}>
+                <Reveal delay={index * .1}>
+                  <h4 className="about-h4">{title}</h4>
+                  <p className="about-copy">{text}</p>
+                </Reveal>
+              </li>
+            ))}
+          </ul>
         </div>
-
-        <HistoryTimeline />
       </Container>
     </section>
   )

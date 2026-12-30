@@ -3,7 +3,9 @@ import { socialProfiles } from '../../config/socialConfig'
 import { images as media } from '../../constants/images'
 import { platformLayers, regionalMarkets } from '../../data/zeta'
 import { transitions } from '../../theme/transitions'
+import { galleryItems } from '../Projects/Projects.data'
 import { sectors as solutionSectors } from '../Solutions/Solutions.data'
+import type { regionMap } from './regionMap.data'
 
 export const ease = transitions.reveal
 
@@ -23,6 +25,21 @@ export interface LinkItem {
   to: string
 }
 
+/** A picture with its description and its size in pixels. */
+export interface Picture {
+  src: string
+  alt: string
+  width: number
+  height: number
+}
+
+/** The year EMS gives for its start, in Dubai, and the year it began work in Egypt. */
+const established = 2010
+const inEgyptSince = 2016
+
+const officeCities = offices.map(({ place }) => place.split(',')[0])
+const listed = (names: readonly string[]) => `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
+
 export const hero = {
   eyebrow: 'About EMS',
   titleLines: ['Engineering the systems behind', 'buildings and infrastructure.'],
@@ -32,8 +49,8 @@ export const hero = {
   primary: { label: 'Talk to our team', to: '/contact' },
   secondary: { label: 'Explore our solutions', to: '/solutions' },
   facts: [
-    { label: 'Since', value: '2016' },
-    { label: 'Offices', value: offices.map(({ place }) => place.split(',')[0]).join(' · ') },
+    { label: 'Established', value: `${established} in Dubai · Egypt since ${inEgyptSince}` },
+    { label: 'Offices', value: officeCities.join(' · ') },
     { label: 'Core work', value: 'MEP · BMS · SCADA · IoT · AI' },
     { label: 'Technology Partners', value: 'Siemens · Oracle' },
   ],
@@ -43,20 +60,53 @@ export const story = {
   label: 'Who we are',
   titleLines: ['Built around engineering.', 'Driven by innovation.'],
   lead: 'EMS connects MEP engineering, automation, SCADA and digital operations to make modern infrastructure safer, more efficient and easier to understand.',
-  body: `Since 2016, EMS has engineered the systems behind buildings and infrastructure across ${regionalMarkets.slice(0, -1).join(', ')} and ${regionalMarkets[regionalMarkets.length - 1]}, and connects them on its ZETA platform.`,
+  body: `Established in Dubai in ${established} and at work in Egypt since ${inEgyptSince}, EMS engineers the systems behind buildings and infrastructure across ${listed(regionalMarkets)}, and connects them on its ZETA platform.`,
+  picture: { src: media.heroControlRoom05, alt: 'The words Engineering Management Systems on a control room wall, above two server racks', width: 2880, height: 1620 } satisfies Picture,
+  caption: { label: 'Integrated engineering', text: 'From physical systems to operational clarity.' },
   principles: [
     { title: 'Our Mission', text: 'Analyze customer needs without compromising satisfaction, delivering economical, fast and high-quality solutions through full-scope MEP works and modern technologies.' },
     { title: 'Our Vision', text: 'Be a distinctive and independent MEP provider delivering modern, highly professional services across complete MEP requirements and the latest technologies.' },
   ] satisfies TextItem[],
-  historyTitle: 'Our history',
-  history: [
-    { year: '2010', text: 'EMS starts in Dubai as a general contractor for diversified projects.' },
-    { year: '2016', text: 'EMS expands into Egypt as an MEP contracting firm, specializing in BMS and SCADA solutions.' },
-    { year: '2020', text: 'Siemens becomes an EMS technology partner for Building Management Systems (BMS) in Egypt.' },
-  ],
-  image: media.heroControlRoom05,
-  imageAlt: 'The words Engineering Management Systems on a control room wall, above two server racks',
-  caption: { label: 'Integrated engineering', text: 'From physical systems to operational clarity.' },
+  purposePicture: { src: media.heroControlRoom04, alt: 'Operator desk with two monitors and keyboards beneath a wall screen showing a building dashboard', width: 2880, height: 1620 } satisfies Picture,
+  valuesTitle: 'What guides us',
+  values: [
+    { title: 'Innovation', text: 'Apply technology where it creates meaningful operational value.' },
+    { title: 'Reliability', text: 'Engineer systems and relationships for dependable long-term performance.' },
+    { title: 'Excellence', text: 'Bring technical depth and disciplined execution to every stage.' },
+    { title: 'Partnership', text: 'Work alongside clients to understand the outcome behind every requirement.' },
+  ] satisfies TextItem[],
+}
+
+export type MapCity = keyof typeof regionMap.cities
+export type MapCountry = keyof typeof regionMap.countries
+
+/** What stands beside a date of the history: a photograph, or the map with one city marked on it. */
+export type HistoryPlate = { kind: 'picture', picture: Picture } | { kind: 'map', city: MapCity, alt: string }
+
+export interface HistoryEntry extends TextItem {
+  year: string
+  plate: HistoryPlate
+}
+
+/** The dates EMS gives for its history. The company's start, in Dubai, and its start in Egypt are two different years. */
+export const history = {
+  label: 'Our history',
+  titleLines: [`Established in ${established}.`, `In Egypt since ${inEgyptSince}.`],
+  intro: `EMS began in Dubai as a general contractor. Its work in Egypt, as an MEP contracting firm specializing in BMS and SCADA, dates from ${inEgyptSince}.`,
+  entries: [
+    {
+      year: String(established), title: 'Established in Dubai', text: 'EMS starts in Dubai as a general contractor for diversified projects.',
+      plate: { kind: 'map', city: 'Dubai', alt: 'Map of the Gulf with Dubai marked' },
+    },
+    {
+      year: String(inEgyptSince), title: 'Operations begin in Egypt', text: 'EMS expands into Egypt as an MEP contracting firm, specializing in BMS and SCADA solutions.',
+      plate: { kind: 'picture', picture: { src: media.serviceScadaStationDashboard, alt: 'EMS SCADA dashboard for the Choueifat sewage lifting station: its valves, sump levels and pumps around a 3D model of the site', width: 1600, height: 900 } },
+    },
+    {
+      year: '2020', title: 'Siemens technology partnership', text: 'Siemens becomes an EMS technology partner for Building Management Systems (BMS) in Egypt.',
+      plate: { kind: 'picture', picture: { src: media.bmsExpertiseCn05, alt: 'CN-05 Tower building management dashboard carrying the EMS and Siemens marks: energy, water tanks, chillers and occupancy around the tower', width: 1672, height: 941 } },
+    },
+  ] satisfies HistoryEntry[],
 }
 
 export const work = {
@@ -74,22 +124,28 @@ export const work = {
   sectors: solutionSectors.map(({ name, route }): LinkItem => ({ label: name, to: route })),
 }
 
-/** The countries EMS works in, in the order it reached them. Each step is shown with that country's office. */
-const growth = [
-  { country: 'Egypt', title: 'Established in Egypt', text: 'In Egypt since 2016 as an MEP contracting firm.' },
-  { country: 'Saudi Arabia', title: 'Expanded in Saudi Arabia', text: 'Expanded operations in Saudi Arabia to serve the wider regional market.' },
-  { country: 'Oman', title: 'Expanded in Oman', text: 'Expanded operations in Oman to support projects across the Sultanate.' },
+/** Where a city's name stands by its marker on the map: clear of the line that joins the offices. */
+export type NameSide = 'left' | 'below'
+
+/** The countries EMS works in, in the order it reached them. Each step is shown with that country's office, at its city on the map. */
+const growth: (TextItem & { country: MapCountry, city: MapCity, nameSide: NameSide })[] = [
+  { country: 'Egypt', city: 'New Cairo', nameSide: 'left', title: 'Established in Egypt', text: `In Egypt since ${inEgyptSince} as an MEP contracting firm.` },
+  { country: 'Saudi Arabia', city: 'Riyadh', nameSide: 'below', title: 'Expanded in Saudi Arabia', text: 'Expanded operations in Saudi Arabia to serve the wider regional market.' },
+  { country: 'Oman', city: 'Muscat', nameSide: 'below', title: 'Expanded in Oman', text: 'Expanded operations in Oman to support projects across the Sultanate.' },
 ]
 
 export interface PresenceStep extends TextItem {
-  country: string
+  country: MapCountry
+  city: MapCity
+  nameSide: NameSide
   office: Office
 }
 
 export const presence = {
   label: 'Where we work',
   titleLines: ['Three countries.', 'Three offices.'],
-  intro: `EMS began in Egypt and now works from offices in ${offices.map(({ place }) => place.split(',')[0]).join(', ').replace(/, ([^,]+)$/, ' and $1')}.`,
+  intro: `EMS works from offices in ${listed(officeCities)}. Select a country to see its office.`,
+  mapAlt: `Map of ${listed(regionalMarkets)}, with the EMS offices in ${listed(officeCities)} joined by a line`,
   steps: growth.flatMap((step): PresenceStep[] => {
     const office = offices.find(({ place }) => place.endsWith(step.country))
     return office ? [{ ...step, office }] : []
@@ -106,13 +162,34 @@ export const approach = {
     { title: 'Connect', text: 'Integrate compatible field devices, systems, networks, and platforms.' },
     { title: 'Evolve', text: 'Support operational visibility, modernization, and future integration opportunities.' },
   ] satisfies TextItem[],
-  valuesTitle: 'What guides us',
-  values: [
-    { title: 'Innovation', text: 'Apply technology where it creates meaningful operational value.' },
-    { title: 'Reliability', text: 'Engineer systems and relationships for dependable long-term performance.' },
-    { title: 'Excellence', text: 'Bring technical depth and disciplined execution to every stage.' },
-    { title: 'Partnership', text: 'Work alongside clients to understand the outcome behind every requirement.' },
-  ] satisfies TextItem[],
+}
+
+export interface EvidenceStat {
+  value: number
+  label: string
+}
+
+/** The EMS dashboards the Projects page shows, by the same names, descriptions and links. */
+const dashboards = ['suez-medical-complex', 'park-lane', 'cn-05-tower', 'investors-ext']
+
+/**
+ * EMS at work. The figures are only those this site itself shows to be true: the years since the company's start, and counts of the
+ * countries, solutions and sectors listed on this page. Counts of projects, clients or staff belong here once EMS supplies them.
+ */
+export const evidence = {
+  label: 'In operation',
+  titleLines: ['Engineering you can see', 'at work.'],
+  intro: 'Operating dashboards from EMS projects across hospitals, compounds, towers and water infrastructure.',
+  stats: [
+    { value: new Date().getFullYear() - established, label: `Years since EMS was established in ${established}` },
+    { value: regionalMarkets.length, label: `Countries: ${listed(regionalMarkets)}` },
+    { value: platformLayers.length, label: 'Solution areas, from BMS to robotics' },
+    { value: solutionSectors.length, label: 'Sectors served' },
+  ] satisfies EvidenceStat[],
+  dashboardsTitle: 'Project dashboards',
+  dashboards: galleryItems.filter(({ id }) => dashboards.includes(id)),
+  /** The dashboard pictures' size in pixels: they are fitted to one 16:9 frame. */
+  dashboardSize: { width: 1672, height: 941 },
 }
 
 export const leadership = {
@@ -151,11 +228,18 @@ export const technology = {
   ],
 }
 
+/** The closing band, which the Projects and Solutions pages show too. */
 export const closing = {
   title: "Let's Engineer What's Next.",
   text: 'Discover how EMS can support your next engineering, automation, or intelligent infrastructure project.',
   primary: { label: 'Contact EMS', to: '/contact' },
   secondary: { label: 'Explore Our Projects', to: '/projects' },
+}
+
+/** How the closing band reads on the About page itself. */
+export const aboutClosing = {
+  eyebrow: 'Your next project',
+  primaryLabel: 'Talk to Our Engineering Team',
 }
 
 const founderProfiles: LeadershipLinkId[] = ['linkedin', 'facebook']
@@ -168,7 +252,7 @@ export const organizationSchema = {
   url: 'https://www.ems-me.com',
   logo: `https://www.ems-me.com${media.emsLogo}`,
   email: 'info@ems-me.com',
-  foundingDate: '2016',
+  foundingDate: String(established),
   areaServed: regionalMarkets,
   sameAs: socialProfiles.flatMap(({ platform, href }) => platform !== 'email' && href ? [href] : []),
   founder: { '@type': 'Person', honorificPrefix: leadership.honorific, name: leadership.name, jobTitle: leadership.role, sameAs: leadership.links.filter(({ id }) => founderProfiles.includes(id)).map(({ href }) => href) },

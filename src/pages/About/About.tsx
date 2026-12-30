@@ -1,10 +1,12 @@
 import { useEffect } from 'react'
 import PageBackground from '../../components/common/PageBackground'
 import './About.css'
-import { organizationSchema, pageMeta } from './About.data'
+import { aboutClosing, organizationSchema, pageMeta } from './About.data'
 import ApproachSection from './components/ApproachSection'
 import ClosingSection from './components/ClosingSection'
+import EvidenceSection from './components/EvidenceSection'
 import HeroSection from './components/HeroSection'
+import HistorySection from './components/HistorySection'
 import LeadershipSection from './components/LeadershipSection'
 import PresenceSection from './components/PresenceSection'
 import StorySection from './components/StorySection'
@@ -54,12 +56,14 @@ export default function About() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }} />
       <HeroSection />
       <StorySection />
-      <WorkSection />
+      <HistorySection />
       <PresenceSection />
+      <WorkSection />
       <ApproachSection />
-      <LeadershipSection />
+      <EvidenceSection />
       <TechnologySection />
-      <ClosingSection />
+      <LeadershipSection />
+      <ClosingSection eyebrow={aboutClosing.eyebrow} primaryLabel={aboutClosing.primaryLabel} />
     </div>
   )
 }

@@ -58,7 +58,7 @@ function InterviewPlayer() {
 
 export default function LeadershipSection() {
   return (
-    <section className="about-section" aria-labelledby="about-leadership-title">
+    <section className="about-section about-band" aria-labelledby="about-leadership-title">
       <Container>
         <SectionHeading id="about-leadership-title" label={leadership.label} titleLines={leadership.titleLines} />
 
