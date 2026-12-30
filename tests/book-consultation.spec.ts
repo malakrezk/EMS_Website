@@ -71,7 +71,7 @@ test('the Contact page leads to the booking page from its opening and from its e
 
   // In the form's foot the send button and the way to the booking page share one row, at its two ends.
   const send = form.getByRole('button', { name: 'Start the Conversation' })
-  const instead = form.getByRole('link', { name: 'Book a Consultation Instead' })
+  const instead = form.getByRole('link', { name: 'Book Live Consultation Instead' })
   await expect(instead).toHaveAttribute('href', '/book-consultation')
   await expect(instead.locator('svg')).toHaveCount(1)
   await instead.scrollIntoViewIfNeeded()

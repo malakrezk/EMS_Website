@@ -67,7 +67,7 @@ export const enquiry = {
   text: 'Tell us about your facility, the systems you run and what you want to achieve. The EMS engineering team will review your enquiry and help you find the right next step.',
   emailNote: 'Prefer email? Write to us at',
   /** The other way on from the form, beside its send button: the booking page. */
-  booking: { label: 'Book a Consultation Instead', to: '/book-consultation' },
+  booking: { label: 'Book Live Consultation Instead', to: '/book-consultation' },
   image: { src: images.heroControlRoom05, width: 2880, height: 1620, alt: 'The EMS showroom: equipment racks beside a wall screen showing a station dashboard' },
   formTitle: 'Project enquiry form',
   submit: 'Start the Conversation',
