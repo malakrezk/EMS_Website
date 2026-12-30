@@ -1,8 +1,17 @@
-/* The page a consultation request is managed from: one panel, below the fixed header. The colours, the calendar and the request's details
-   are shared with the booking page (src/components/booking/Booking.css). */
-.booking-page.booking-manage { min-height: 72svh; padding-top: 8.5rem; padding-bottom: clamp(4.5rem, 8vw, 7rem); }
-.booking-page.booking-manage::before { position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse 50% 42% at 50% 12%, rgba(41, 155, 240, .1), transparent 72%); content: ''; pointer-events: none; }
-.booking-page .booking-manage-panel { display: grid; max-width: 54rem; justify-items: center; gap: 1.1rem; margin-inline: auto; padding: clamp(1.5rem, 3.2vw, 2.75rem); border: 1px solid var(--bk-border); border-radius: 1.125rem; background: var(--bk-panel); box-shadow: 0 30px 70px -40px rgba(0, 0, 0, .8); text-align: center; }
+/* The page a consultation request is managed from: one panel of glass, below the fixed header. The colours, the glass, the calendar and
+   the request's details are shared with the booking page (src/components/booking/Booking.css). */
+.booking-page.booking-manage { isolation: isolate; min-height: 72svh; padding-top: 8.5rem; padding-bottom: clamp(4.5rem, 8vw, 7rem); }
+/* Light behind the glass, as on the booking page. */
+.booking-page.booking-manage::before {
+  position: absolute; inset: 0; z-index: -1; content: ''; pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 7rem, #000 calc(100% - 7rem), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 7rem, #000 calc(100% - 7rem), transparent);
+  background:
+    radial-gradient(34rem 24rem at 22% 18%, rgba(35, 199, 255, .2), transparent 72%),
+    radial-gradient(36rem 28rem at 78% 34%, rgba(41, 155, 240, .24), transparent 72%),
+    radial-gradient(28rem 22rem at 46% 86%, rgba(64, 110, 255, .14), transparent 72%);
+}
+.booking-page .booking-manage-panel { display: grid; max-width: 54rem; justify-items: center; gap: 1.1rem; margin-inline: auto; padding: clamp(1.5rem, 3.2vw, 2.75rem); text-align: center; }
 .booking-page .booking-manage-panel:focus { outline: none; }
 .booking-page .booking-manage-picker { width: 100%; margin-top: .5rem; padding-top: 1.5rem; border-top: 1px solid var(--bk-line); text-align: left; }
 

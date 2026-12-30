@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { HiOutlineArrowRight } from 'react-icons/hi2'
 import { useSearchParams } from 'react-router-dom'
-import { findOffice, findService, isRequestable } from '../../../api/_lib/consultationRules.js'
+import { findOffice, findService, isRequestable, officePlace } from '../../../api/_lib/consultationRules.js'
 import '../../components/booking/Booking.css'
 import SchedulePicker from '../../components/booking/SchedulePicker'
 import { formatLongDay, formatTimeRange, useNow, zoneLabel } from '../../components/booking/bookingTime'
@@ -28,7 +28,6 @@ export default function ManageConsultation() {
   const now = useNow()
   const [view, setView] = useState<View>(token ? 'loading' : 'link')
   const [booking, setBooking] = useState<ManagedConsultation>()
-  const [timeZone, setTimeZone] = useState('')
   const [start, setStart] = useState<number | null>(null)
   const [alert, setAlert] = useState<string>()
   const [failed, setFailed] = useState(false)
@@ -46,7 +45,6 @@ export default function ManageConsultation() {
     viewConsultation(token).then(found => {
       if (!current) return
       setBooking(found)
-      setTimeZone(found.timeZone)
       setView(found.past ? 'past' : wantsNewTime ? 'choosing' : 'ready')
     }, (error: unknown) => {
       if (current) setView(error instanceof ConsultationError ? error.problem : 'failed')
@@ -89,17 +87,18 @@ export default function ManageConsultation() {
       setAlert(copy.missing)
       return
     }
-    void send(() => rescheduleConsultation(token, start, timeZone), 'rescheduled')
+    void send(() => rescheduleConsultation(token, start), 'rescheduled')
   }
 
+  // Every time is told on the clock of the office the consultation is held at.
   const office = booking && findOffice(booking.officeId)
   const shownStart = view === 'rescheduled' && start !== null ? start : booking?.start
-  const shownZone = view === 'rescheduled' ? timeZone : booking?.timeZone
+  const shownZone = office?.timeZone
   const details = booking && shownStart !== undefined && shownZone && (
     <dl className="booking-sent-details">
       <div className="is-reference"><dt>Reference</dt><dd>{booking.reference}</dd></div>
       <div><dt>Service</dt><dd>{findService(booking.serviceId)?.label}</dd></div>
-      {office && <div><dt>Office</dt><dd>{office.city}, {office.country}</dd></div>}
+      {office && <div><dt>Where</dt><dd>{officePlace(office)}</dd></div>}
       <div><dt>Requested date</dt><dd>{formatLongDay(shownStart, shownZone)}</dd></div>
       <div><dt>Requested time</dt><dd>{formatTimeRange(shownStart, booking.duration, shownZone)}, {zoneLabel(shownZone, shownStart)}</dd></div>
     </dl>
@@ -119,7 +118,7 @@ export default function ManageConsultation() {
   return (
     <div className="booking-page booking-manage">
       <Container>
-        <div ref={panel} tabIndex={-1} className="booking-manage-panel" aria-busy={view === 'loading' || sending}>
+        <div ref={panel} tabIndex={-1} className="booking-manage-panel booking-glass" aria-busy={view === 'loading' || sending}>
           <p className="booking-tag">{copy.eyebrow}</p>
 
           {view === 'loading' && <p role="status" className="booking-copy">{copy.loading}</p>}
@@ -161,11 +160,9 @@ export default function ManageConsultation() {
               <SchedulePicker
                 officeId={booking.officeId}
                 duration={booking.duration}
-                timeZone={timeZone}
                 start={start}
                 now={now}
                 taken={booking.start}
-                onTimeZoneChange={setTimeZone}
                 onStartChange={chosen => { setStart(chosen); setAlert(undefined) }}
               />
             </div>

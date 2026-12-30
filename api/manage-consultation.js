@@ -1,6 +1,6 @@
 import { readBody } from './send-contact.js'
 import { openBooking, sendCancellationEmails, sendRescheduleEmails } from './_lib/consultationMail.js'
-import { isRequestable, isTimeZone } from './_lib/consultationRules.js'
+import { isRequestable } from './_lib/consultationRules.js'
 
 /**
  * Acts on the link in a customer's acknowledgement email: shows the request it was made for, cancels it, or asks for
@@ -33,8 +33,8 @@ export default async function handler(req, res) {
   if (!booking) return answer(400, { error: 'This link is not valid.', code: 'link' })
 
   const now = Date.now()
-  const { reference, serviceId, officeId, start, duration, timeZone } = booking
-  const shown = { reference, serviceId, officeId, start: new Date(start).toISOString(), duration, timeZone, past: start <= now }
+  const { reference, serviceId, officeId, start, duration } = booking
+  const shown = { reference, serviceId, officeId, start: new Date(start).toISOString(), duration, past: start <= now }
   if (action === 'view') return answer(200, { success: true, booking: shown })
   // Once the time has come there is nothing left to cancel or to move.
   if (start <= now) return answer(409, { error: 'The requested time has passed.', code: 'past' })
@@ -46,9 +46,9 @@ export default async function handler(req, res) {
     }
 
     const next = typeof body.start === 'string' && body.start.length <= 40 ? Date.parse(body.start) : NaN
-    if (!isTimeZone(body.timeZone) || !Number.isInteger(next)) return answer(400, { error: 'Missing or invalid request.', code: 'details' })
+    if (!Number.isInteger(next)) return answer(400, { error: 'Missing or invalid request.', code: 'details' })
     if (next === start || !isRequestable(officeId, next, duration, now)) return answer(409, { error: 'That time can no longer be requested.', code: 'time' })
-    const { acknowledged } = await sendRescheduleEmails(booking, next, body.timeZone, now)
+    const { acknowledged } = await sendRescheduleEmails(booking, next, now)
     return answer(200, { success: true, acknowledged, start: new Date(next).toISOString() })
   } catch (error) {
     console.error('Failed to send consultation change:', error)

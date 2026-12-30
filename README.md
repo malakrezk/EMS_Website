@@ -61,8 +61,12 @@ calendar, so a booking is a request: the page and both emails say that the time 
 and no meeting link is made. The acknowledgement carries links to `/book-consultation/manage`, which posts to
 `/api/manage-consultation` to cancel the request or ask for another time; each link holds the request encrypted.
 
-- The services, offices, working days and hours, length, notice and how far ahead a time may be are all in
+- Consultations are held at the New Cairo office, Sunday to Thursday from 10:00 to 17:00 Cairo time, for 30 minutes or an
+  hour. The page shows every time on the office's clock, whatever the visitor's own time zone.
+- The services, the office, working days and hours, lengths, notice and how far ahead a time may be are all in
   `api/_lib/consultationRules.js`. The calendar and the server both read them from there.
+- A visitor may name a service of their own instead of choosing one. Those words reach the EMS team only; the
+  acknowledgement to the customer calls it "Other service", so the form cannot be used to mail typed text to a stranger.
 - `CONSULTATION_SECRET` (optional) is the key the links are sealed with. Without it the key is derived from `SMTP_PASS`,
   so changing that password ends the links already sent.
 - `SITE_URL` (optional) is the address the links in emails point to; it defaults to `https://www.ems-me.com`.

@@ -1,4 +1,4 @@
-import type { ConsultationOffice } from '../../api/_lib/consultationRules.js'
+import { findOffice, type ConsultationOffice } from '../../api/_lib/consultationRules.js'
 
 /** A consultation request as the booking page sends it to api/send-consultation.js. */
 export interface ConsultationRequest {
@@ -9,15 +9,16 @@ export interface ConsultationRequest {
   email: string
   phone: string
   country: string
+  /** Empty when none was given. */
   message: string
   serviceId: string
+  /** The service in the customer's own words, when they chose to name it themselves; empty otherwise. */
+  otherService: string
   officeId: ConsultationOffice['id']
   /** The requested start, as an ISO date in UTC. */
   start: string
   /** In minutes. */
   duration: number
-  /** The time zone the customer chose the time in. */
-  timeZone: string
   /** Left empty by people: a field that only software fills in. */
   website: string
 }
@@ -37,7 +38,6 @@ export interface ManagedConsultation {
   /** The requested start, in milliseconds. */
   start: number
   duration: number
-  timeZone: string
   /** Whether the requested time has already come. */
   past: boolean
 }
@@ -82,11 +82,11 @@ export async function requestConsultation(payload: ConsultationRequest): Promise
 export async function viewConsultation(token: string): Promise<ManagedConsultation> {
   const { booking } = await post('/api/manage-consultation', { action: 'view', token })
   if (!isRecord(booking)) throw new ConsultationError('failed')
-  const { reference, serviceId, officeId, start, duration, timeZone, past } = booking
+  const { reference, serviceId, officeId, start, duration, past } = booking
   const startsAt = typeof start === 'string' ? Date.parse(start) : NaN
-  if (typeof reference !== 'string' || typeof serviceId !== 'string' || (officeId !== 'egypt' && officeId !== 'saudi-arabia' && officeId !== 'oman')
-    || !Number.isInteger(startsAt) || typeof duration !== 'number' || typeof timeZone !== 'string') throw new ConsultationError('failed')
-  return { reference, serviceId, officeId, start: startsAt, duration, timeZone, past: past === true }
+  const office = typeof officeId === 'string' ? findOffice(officeId) : undefined
+  if (typeof reference !== 'string' || typeof serviceId !== 'string' || !office || !Number.isInteger(startsAt) || typeof duration !== 'number') throw new ConsultationError('failed')
+  return { reference, serviceId, officeId: office.id, start: startsAt, duration, past: past === true }
 }
 
 /** Tells the EMS team that the customer withdraws the request. Resolves with whether the customer was emailed as well. */
@@ -96,7 +96,7 @@ export async function cancelConsultation(token: string): Promise<{ acknowledged:
 }
 
 /** Asks the EMS team for another time. Resolves with whether the customer was emailed as well. */
-export async function rescheduleConsultation(token: string, start: number, timeZone: string): Promise<{ acknowledged: boolean }> {
-  const result = await post('/api/manage-consultation', { action: 'reschedule', token, start: new Date(start).toISOString(), timeZone })
+export async function rescheduleConsultation(token: string, start: number): Promise<{ acknowledged: boolean }> {
+  const result = await post('/api/manage-consultation', { action: 'reschedule', token, start: new Date(start).toISOString() })
   return { acknowledged: result.acknowledged === true }
 }
