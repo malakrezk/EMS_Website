@@ -25,6 +25,8 @@ export const hero = {
   lead: 'Connect with our engineering experts across Egypt, Saudi Arabia, and Oman to bring your next project to life.',
   primary: { label: 'Discuss Your Project', href: `#${sectionIds.enquiry}` },
   secondary: { label: 'Explore Our Offices', href: `#${sectionIds.presence}` },
+  /** The way to the booking page (src/pages/BookConsultation), beside the button that leads to the enquiry form. */
+  booking: { label: 'Book a Consultation', to: '/book-consultation' },
   image: {
     src: images.heroControlRoom02,
     /** The same picture at 1280px, for smaller screens. */
@@ -65,6 +67,7 @@ export const enquiry = {
   titleLines: ["Let's Build", 'Something Intelligent.'],
   text: 'Tell us about your facility, the systems you run and what you want to achieve. The EMS engineering team will review your enquiry and help you find the right next step.',
   emailNote: 'Prefer email? Write to us at',
+  bookingNote: { before: 'Prefer to talk it through first?', label: 'Book a consultation', to: '/book-consultation' },
   image: { src: images.heroControlRoom05, width: 2880, height: 1620, alt: 'The EMS showroom: equipment racks beside a wall screen showing a station dashboard' },
   formTitle: 'Project enquiry form',
   submit: 'Start the Conversation',

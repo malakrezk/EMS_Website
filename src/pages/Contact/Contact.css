@@ -63,6 +63,17 @@
 .contact-page .contact-hero-lead { max-width: 37rem; margin-top: 1.7rem; color: rgba(226, 236, 247, .92); font-size: clamp(1.05rem, 1rem + .4vw, 1.3rem); line-height: 1.65; }
 .contact-page .contact-hero-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2.2rem; }
 .contact-page .contact-hero-action { display: flex; }
+/* The way to the booking page: an outline button with a cyan edge. On hover the edge brightens and one line of light crosses it. */
+.contact-page .contact-book { position: relative; overflow: hidden; border-color: rgba(35, 199, 255, .5); background-color: rgba(35, 199, 255, .06); }
+.contact-page .contact-book::before { position: absolute; inset: 0; background: linear-gradient(105deg, transparent 32%, rgba(140, 228, 255, .24) 50%, transparent 68%); content: ''; pointer-events: none; transform: translateX(-110%); transition: transform .8s var(--ct-ease); }
+.contact-page .contact-book svg { color: var(--paint-cyan); transition: transform .45s var(--ct-ease); }
+.contact-page .contact-book:is(:hover, :focus-visible) { border-color: rgba(140, 228, 255, .95); background-color: rgba(35, 199, 255, .12); box-shadow: 0 12px 32px -14px rgba(35, 199, 255, .55); }
+.contact-page .contact-book:is(:hover, :focus-visible)::before { transform: translateX(110%); }
+.contact-page .contact-book:is(:hover, :focus-visible) svg { transform: scale(1.12) rotate(-4deg); }
+@media (prefers-reduced-motion: reduce) {
+  .contact-page .contact-book::before { display: none; }
+  .contact-page .contact-book svg { transition: none; }
+}
 
 /* ---------- Regional presence: the map ---------- */
 .contact-page .contact-presence::before { position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse 52% 46% at 32% 58%, rgba(41, 155, 240, .1), transparent 72%); content: ''; pointer-events: none; }

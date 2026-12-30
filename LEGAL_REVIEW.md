@@ -25,6 +25,7 @@ Checked in the source, and in Chrome against a production build.
 | Question | Finding |
 | --- | --- |
 | Contact form | On `/contact`. It posts to `/api/send-contact`, which emails the message to info@ems-me.com through Gmail (`smtp.gmail.com`). The website stores nothing. |
+| Consultation request form | On `/book-consultation`. It posts to `/api/send-consultation`, which emails the request to info@ems-me.com and an acknowledgement to the address the customer gave, both through Gmail. The acknowledgement's links (`/book-consultation/manage`) carry the request encrypted (AES-256-GCM, key from a server environment variable) and post to `/api/manage-consultation`, which emails a cancellation or a new time the same way. The website stores nothing. |
 | Quotation and order forms | On `/cart` and in the "Request Price" window. Both post to `/api/send-order`, which emails the request through Gmail (`smtp.gmail.com`). |
 | Customer accounts, payments, database | None. |
 | Shopping cart | Local storage, `ems-store-cart`. |

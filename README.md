@@ -53,6 +53,22 @@ requests now display an error and preserve the cart, rather than claiming succes
 The Contact form posts to `/api/send-contact`, which emails the message to `info@ems-me.com`
 from the same `SMTP_USER` account; it does not use `RECIPIENT_EMAIL`.
 
+### Consultation requests
+
+`/book-consultation` posts to `/api/send-consultation`, which emails the request to `info@ems-me.com` and an
+acknowledgement to the customer, from the same `SMTP_USER` account. The website has no database and is connected to no
+calendar, so a booking is a request: the page and both emails say that the time awaits confirmation by the EMS team,
+and no meeting link is made. The acknowledgement carries links to `/book-consultation/manage`, which posts to
+`/api/manage-consultation` to cancel the request or ask for another time; each link holds the request encrypted.
+
+- The services, offices, working days and hours, length, notice and how far ahead a time may be are all in
+  `api/_lib/consultationRules.js`. The calendar and the server both read them from there.
+- `CONSULTATION_SECRET` (optional) is the key the links are sealed with. Without it the key is derived from `SMTP_PASS`,
+  so changing that password ends the links already sent.
+- `SITE_URL` (optional) is the address the links in emails point to; it defaults to `https://www.ems-me.com`.
+- Times already requested are not known to the website, so two customers can ask for the same time. Connecting a
+  calendar (Google or Microsoft 365) or a database is what would change a request into a confirmed booking.
+
 ## Project structure
 
 ### BMS day-to-night hero

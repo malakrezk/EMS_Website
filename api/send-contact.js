@@ -1,14 +1,14 @@
 import { createTransporter } from './send-order.js'
 
 /** Where messages from the Contact page arrive. */
-const CONTACT_EMAIL = 'info@ems-me.com'
+export const CONTACT_EMAIL = 'info@ems-me.com'
 
 /** The form's required fields and the most each may hold. The form on the Contact page carries the same limits (Contact.data.ts). */
 const FIELD_LIMITS = { name: 120, email: 254, phone: 40, service: 80, message: 5000 }
 /** Fields that may be empty or left out: a visitor without a company, or a copy of the page from before these were asked for. */
 const OPTIONAL_LIMITS = { company: 120, country: 80 }
 
-async function readBody(req) {
+export async function readBody(req) {
   if (req.body) return typeof req.body === 'string' ? JSON.parse(req.body) : req.body
   let raw = ''
   for await (const chunk of req) raw += chunk
@@ -34,17 +34,17 @@ function readFields(body) {
   return /^[^\s@,;<>"]+@[^\s@,;<>"]+$/.test(fields.email) ? fields : null
 }
 
-const escapeHtml = (value) => value.replace(/[&<>"']/g, (character) => `&#${character.charCodeAt(0)};`)
+export const escapeHtml = (value) => value.replace(/[&<>"']/g, (character) => `&#${character.charCodeAt(0)};`)
 
 /** Colours text in a way that survives Gmail's dark mode, as the order email does. */
-const color = (value) => `color: ${value} !important; -webkit-text-fill-color: ${value} !important;`
-const LIGHT = color('#E0F2FE')
-const MUTED = color('#8FA4BD')
-const ACCENT = color('#38BDF8')
-const MONO = "font-family: 'Courier New', Courier, monospace; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 2px;"
-const CANVAS = 'background-color: #040D1A; background: linear-gradient(180deg, #040D1A 0%, #071426 100%);'
-const PANEL = 'background-color: #061324; background: linear-gradient(180deg, #071528 0%, #051020 100%); border: 1px solid #132D4E; border-radius: 14px; overflow: hidden; table-layout: fixed;'
-const TABLE = 'role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"'
+export const color = (value) => `color: ${value} !important; -webkit-text-fill-color: ${value} !important;`
+export const LIGHT = color('#E0F2FE')
+export const MUTED = color('#8FA4BD')
+export const ACCENT = color('#38BDF8')
+export const MONO = "font-family: 'Courier New', Courier, monospace; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 2px;"
+export const CANVAS = 'background-color: #040D1A; background: linear-gradient(180deg, #040D1A 0%, #071426 100%);'
+export const PANEL = 'background-color: #061324; background: linear-gradient(180deg, #071528 0%, #051020 100%); border: 1px solid #132D4E; border-radius: 14px; overflow: hidden; table-layout: fixed;'
+export const TABLE = 'role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"'
 
 /**
  * The contact message in the design of the order email (buildHtmlEmail in send-order.js).

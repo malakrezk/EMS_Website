@@ -1,10 +1,10 @@
-import { HiOutlineArrowDown, HiOutlineMapPin } from 'react-icons/hi2'
+import { HiOutlineArrowDown, HiOutlineCalendarDays, HiOutlineMapPin } from 'react-icons/hi2'
 import { Link } from 'react-router-dom'
 import Container from '../../../components/layout/Container'
 import { hero } from '../Contact.data'
 
 /**
- * The page's opening: the heading over the EMS showroom, with the two ways on, to the enquiry form and to the offices. Its entrance and
+ * The page's opening: the heading over the EMS showroom, with the ways on: to the enquiry form, to the booking page and to the offices. Its entrance and
  * what it does with the scroll are in contactMotion.ts.
  */
 export default function HeroSection() {
@@ -49,6 +49,7 @@ export default function HeroSection() {
           <p className="contact-hero-lead">{hero.lead}</p>
           <div className="contact-hero-actions">
             <span className="contact-hero-action"><a href={hero.primary.href} className="btn-primary">{hero.primary.label}<HiOutlineArrowDown aria-hidden="true" /></a></span>
+            <span className="contact-hero-action"><Link to={hero.booking.to} className="btn-outline contact-book">{hero.booking.label}<HiOutlineCalendarDays aria-hidden="true" /></Link></span>
             <span className="contact-hero-action"><a href={hero.secondary.href} className="btn-outline">{hero.secondary.label}<HiOutlineMapPin aria-hidden="true" /></a></span>
           </div>
         </div>
