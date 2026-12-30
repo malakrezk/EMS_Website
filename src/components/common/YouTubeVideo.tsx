@@ -4,6 +4,23 @@ import { cn } from '../../utils/cn'
 import ExternalVideoGate from '../consent/ExternalVideoGate'
 import './YouTubeVideo.css'
 
+/** YouTube's privacy-enhanced address for its player. */
+const PLAYER_ORIGIN = 'https://www.youtube-nocookie.com'
+
+/** Asks YouTube's player, in its frame, to do something: its own way of being told from the page it stands on. */
+const tell = (frame: HTMLIFrameElement, func: string, args: unknown[] = []) =>
+  frame.contentWindow?.postMessage(JSON.stringify({ event: 'command', func, args }), PLAYER_ORIGIN)
+
+/**
+ * The visitor pressed play, so the video plays with its sound on. YouTube keeps a visitor's last mute in their browser and would start
+ * muted again; the player is told otherwise.
+ */
+function playWithSound(frame: HTMLIFrameElement) {
+  tell(frame, 'unMute')
+  tell(frame, 'setVolume', [100])
+  tell(frame, 'playVideo')
+}
+
 interface YouTubeVideoProps {
   /** The video's id on YouTube: the part after "watch?v=". */
   videoId: string
@@ -15,6 +32,8 @@ interface YouTubeVideoProps {
   hint: string
   /** The player's own title, once it has loaded. */
   frameTitle: string
+  /** Where the play button stands on the picture: in its corner with the hint beside it, or alone in its centre. */
+  control?: 'corner' | 'centre'
   className?: string
 }
 
@@ -23,18 +42,31 @@ interface YouTubeVideoProps {
  * YouTube. Play brings the video itself, which does come from YouTube: for a visitor who has not allowed external media, the request for
  * that permission (ExternalVideoGate) stands in the video's place until they give it.
  */
-export default function YouTubeVideo({ videoId, poster, playLabel, hint, frameTitle, className }: YouTubeVideoProps) {
+export default function YouTubeVideo({ videoId, poster, playLabel, hint, frameTitle, control = 'corner', className }: YouTubeVideoProps) {
   const [started, setStarted] = useState(false)
   const playerRef = useRef<HTMLDivElement>(null)
+  const frameRef = useRef<HTMLIFrameElement>(null)
 
   // The play button is gone once pressed, so focus carries on to the video, or to the request for permission standing in for it.
   useEffect(() => {
     if (started) playerRef.current?.querySelector<HTMLElement>('iframe, button')?.focus({ preventScroll: true })
   }, [started])
 
+  // The player says when it is ready to be told anything; it is asked to say so as its frame loads (below), and then told to play aloud.
+  useEffect(() => {
+    if (!started) return
+    const onMessage = (event: MessageEvent) => {
+      const frame = frameRef.current
+      if (!frame || event.origin !== PLAYER_ORIGIN || event.source !== frame.contentWindow || typeof event.data !== 'string') return
+      if (/"event":"onReady"/.test(event.data)) playWithSound(frame)
+    }
+    window.addEventListener('message', onMessage)
+    return () => window.removeEventListener('message', onMessage)
+  }, [started])
+
   if (!started) {
     return (
-      <div className={cn('youtube-video', className)}>
+      <div className={cn('youtube-video', control === 'centre' && 'is-centred', className)}>
         <button type="button" onClick={() => setStarted(true)} className="youtube-video-poster" aria-label={playLabel}>
           <img src={poster} alt="" loading="lazy" decoding="async" width={1280} height={720} />
           <span aria-hidden="true" className="youtube-video-control">
@@ -50,10 +82,16 @@ export default function YouTubeVideo({ videoId, poster, playLabel, hint, frameTi
       <ExternalVideoGate>
         <div className={cn('youtube-video', className)}>
           <iframe
+            ref={frameRef}
             title={frameTitle}
-            src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0`}
-            allow="autoplay; encrypted-media; picture-in-picture"
+            src={`${PLAYER_ORIGIN}/embed/${videoId}?autoplay=1&rel=0&playsinline=1&enablejsapi=1&origin=${encodeURIComponent(window.location.origin)}`}
+            allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
             allowFullScreen
+            onLoad={event => {
+              const frame = event.currentTarget
+              frame.contentWindow?.postMessage(JSON.stringify({ event: 'listening', id: videoId, channel: 'widget' }), PLAYER_ORIGIN)
+              playWithSound(frame)
+            }}
           />
         </div>
       </ExternalVideoGate>

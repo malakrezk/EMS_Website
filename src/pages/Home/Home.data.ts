@@ -43,6 +43,35 @@ export const homeCaseStudies = homeCaseStudyOrder
 
 export const ease = transitions.reveal
 
+/**
+ * The founder, as the "Our leadership" block presents him (components/FounderSection). The biography keeps to what the website already
+ * said of him; the profiles are his own, where the buttons led before.
+ */
+export const founder = {
+  eyebrow: 'Our Leadership',
+  title: 'The Vision Behind EMS.',
+  name: 'Eng. Ahmed El-Zayat',
+  role: 'Founder & Chief Executive Officer',
+  portrait: { src: images.ahmedElzayat, alt: 'Eng. Ahmed El-Zayat, CEO and Founder of EMS', width: 718, height: 952 },
+  biography: 'With over 15 years of experience in IoT and AI technologies, he has led EMS to become a pioneer in smart infrastructure, with a vision to transform how organizations operate through innovative technology integration.',
+  profiles: [
+    { id: 'facebook', label: 'Facebook', href: 'https://www.facebook.com/share/1LkNgGndZa/?mibextid=wwXIfr' },
+    { id: 'linkedin', label: 'LinkedIn', href: 'https://eg.linkedin.com/in/ahmed-elzayat-a8325b41' },
+  ],
+  /**
+   * The video itself is config/interviewConfig. Its publisher, EMS's channel, titles it as an episode of a programme in which he discusses
+   * the effect of artificial intelligence on improving our lives; it runs eleven minutes, in Arabic. Nothing says it was broadcast on
+   * television, so the page does not say so either.
+   */
+  interview: {
+    label: 'Featured Interview',
+    title: 'How Artificial Intelligence Is Improving Our Lives',
+    facts: ['11 min', 'In Arabic'],
+  },
+} as const
+
+export type FounderProfileId = typeof founder.profiles[number]['id']
+
 /** The button under each project's video: every project leads to the Contact page, to discuss the visitor's own. */
 export const homeCaseStudyCta = { label: 'Discuss your project', to: '/contact' }
 
