@@ -48,7 +48,36 @@ test('the About page claims only what EMS has confirmed', async ({ page }) => {
   const main = page.locator('main')
   await expect(page.getByRole('heading', { name: 'Eng. Ahmed El-Zayat' })).toBeVisible()
   await expect(page.getByRole('img', { name: 'Ahmed El-Zayat, Founder & CEO of EMS' })).toBeVisible()
+  // The partners' logos are fetched as their section comes near.
+  await page.locator('#about-technology-title').scrollIntoViewIfNeeded()
   await expect(page.getByRole('img', { name: 'Siemens' })).toBeVisible()
   await expect(page.getByRole('img', { name: 'Oracle' })).toBeVisible()
   for (const absent of ['Certified', 'vendor partner', 'Elzayat', 'AWS', 'Cisco', 'Python', 'Technology platforms', 'Connected layers']) await expect(main).not.toContainText(absent)
+})
+
+test('the About page shows its technology partners on the ring the Home page shows them on', async ({ page }) => {
+  const section = page.locator('section[aria-labelledby="about-technology-title"]')
+  await section.scrollIntoViewIfNeeded()
+  // With reduced motion (the project's default here) the ring stands still as one card per partner.
+  await expect(section.locator('.partners-ring-card:not([aria-hidden="true"])')).toHaveCount(2)
+  for (const name of ['Siemens', 'Oracle']) {
+    const logo = section.getByAltText(`${name} logo`)
+    await expect(logo).toHaveAttribute('src', `/${name.toLowerCase()}.png`)
+    await expect.poll(() => logo.evaluate(image => image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0)).toBe(true)
+  }
+  // Under the ring, what each partner stands for in EMS's work, and nothing about what EMS sells.
+  await expect(section.locator('.about-brand')).toHaveText([/Siemens\s*Industrial automation & control/, /Oracle\s*Databases & enterprise data/])
+  await expect(section).not.toContainText('supplies')
+  await expect(section.getByRole('link')).toHaveCount(0)
+  // A short section: its heading and text are a step smaller than the other sections'.
+  const size = (selector: string) => page.locator(selector).first().evaluate(element => parseFloat(getComputedStyle(element).fontSize))
+  expect(await size('#about-technology-title')).toBeLessThan(await size('#about-story-title'))
+  expect(await size('#about-technology-title')).toBeGreaterThanOrEqual(26)
+  for (const text of ['.about-technology .about-head-intro', '.about-technology .about-brand .about-copy']) expect(await size(text)).toBeGreaterThanOrEqual(15)
+  // With motion the ring turns, as on the Home page, and stays within the page.
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const ring = section.locator('.partners-ring-track')
+  await expect(ring.locator('.partners-ring-card')).toHaveCount(8)
+  await expect(ring).toHaveCSS('animation-name', 'partnersRingTurn')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 })

@@ -132,6 +132,8 @@ export const leadership = {
   ],
   interview: {
     youtubeId: '_xLHsVvXjvE',
+    /** The video's preview picture, copied from EMS's own channel so that showing it asks nothing of YouTube. */
+    poster: media.aboutInterviewPoster,
     eyebrow: 'Featured interview',
     title: 'Artificial intelligence and the future of daily life',
   },
@@ -147,7 +149,6 @@ export const technology = {
     { id: 'siemens', name: 'Siemens', logo: media.siemens, domain: 'Industrial automation & control' },
     { id: 'oracle', name: 'Oracle', logo: media.oracle, domain: 'Databases & enterprise data' },
   ],
-  store: { text: 'EMS also supplies Siemens automation products, priced by quotation.', label: 'Browse products', to: '/store' },
 }
 
 export const closing = {
