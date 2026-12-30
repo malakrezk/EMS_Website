@@ -102,14 +102,14 @@
 .about-page .about-breadcrumb { display: flex; align-items: center; gap: .7rem; margin-bottom: 2rem; color: var(--ab-soft); font-family: "Space Grotesk", sans-serif; font-size: .72rem; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; }
 .about-page .about-breadcrumb a:hover { color: var(--paint-white-short); }
 .about-page .about-breadcrumb [aria-current] { color: var(--paint-cyan); }
-.about-page .about-hero-title { margin-top: 1.25rem; font-family: "Playfair Display", Georgia, serif; font-size: clamp(2.1rem, 1.15rem + 3.1vw, 3.75rem); font-weight: 400; line-height: 1.1; letter-spacing: -.025em; text-wrap: balance; }
+.about-page .about-hero-title { margin-top: 1.25rem; font-family: "Playfair Display", Georgia, serif; font-size: clamp(1.85rem, 1.1rem + 2.4vw, 3.1rem); font-weight: 400; line-height: 1.1; letter-spacing: -.025em; text-wrap: balance; }
 /* Each line of the headline stands in a mask of its own, to rise out of it; the mask reaches below the line for the letters' tails. */
 .about-page .about-hero-line { display: block; overflow: hidden; margin-bottom: -.18em; padding-bottom: .18em; }
 .about-page .about-hero-line-text { display: block; }
 .about-page .about-hero-title .is-accent { color: var(--paint-accent); }
 /* The coloured line is painted with a band of light in its colour, which passes along it once after the line has risen. */
 .about-page .about-hero-title .is-accent .about-hero-line-text { background: linear-gradient(100deg, var(--paint-accent) 0 40%, #d6f4ff 50%, var(--paint-accent) 60% 100%) 0 0 / 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
-.about-page .about-hero-lead { max-width: 40rem; margin-top: 1.6rem; color: rgba(226, 236, 247, .92); font-size: clamp(1.05rem, 1rem + .4vw, 1.3rem); line-height: 1.65; }
+.about-page .about-hero-lead { max-width: 36rem; margin-top: 2.2rem; color: rgba(226, 236, 247, .92); font-size: clamp(.975rem, .93rem + .25vw, 1.125rem); line-height: 1.7; }
 .about-page .about-hero-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2.1rem; }
 .about-page .about-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid rgba(222, 234, 246, .2); }
 .about-page .about-fact { display: grid; align-content: start; gap: .45rem; padding: 1.25rem 1rem 1.4rem 0; }
