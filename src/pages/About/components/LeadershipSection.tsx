@@ -52,7 +52,7 @@ export default function LeadershipSection() {
           <Reveal className="about-profile">
             <img src={leadership.portrait} alt={`${leadership.name}, ${leadership.role} of EMS`} loading="lazy" decoding="async" width={718} height={952} className="about-portrait" />
             <div className="about-profile-body">
-              <h3 className="about-profile-name">{leadership.name}</h3>
+              <h3 className="about-profile-name">{leadership.honorific} {leadership.name}</h3>
               <p className="about-tag">{leadership.role}</p>
               <p className="about-copy">{leadership.biography}</p>
               <p className="about-quote">{leadership.vision}</p>

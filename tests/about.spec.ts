@@ -31,7 +31,7 @@ test('the About page dates the history EMS gives', async ({ page }) => {
   const history = page.getByRole('list', { name: 'Our history' }).getByRole('listitem')
   await expect(history.locator('.about-history-year')).toHaveText(['2010', '2016', '2020'])
   await expect(history.nth(0)).toContainText('Dubai')
-  await expect(history.nth(2)).toContainText('Siemens')
+  await expect(history.nth(2)).toContainText('Siemens becomes an EMS technology partner')
   await expect(page.locator('main')).toContainText('over 15 years of experience')
 })
 
@@ -46,9 +46,9 @@ test('the About page links to every solution and sector', async ({ page }) => {
 
 test('the About page claims only what EMS has confirmed', async ({ page }) => {
   const main = page.locator('main')
-  await expect(page.getByRole('heading', { name: 'Ahmed Elzayat' })).toBeVisible()
-  await expect(page.getByRole('img', { name: 'Ahmed Elzayat, Founder & CEO of EMS' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Eng. Ahmed El-Zayat' })).toBeVisible()
+  await expect(page.getByRole('img', { name: 'Ahmed El-Zayat, Founder & CEO of EMS' })).toBeVisible()
   await expect(page.getByRole('img', { name: 'Siemens' })).toBeVisible()
   await expect(page.getByRole('img', { name: 'Oracle' })).toBeVisible()
-  for (const absent of ['Certified', 'AWS', 'Cisco', 'Python', 'Technology platforms', 'Connected layers']) await expect(main).not.toContainText(absent)
+  for (const absent of ['Certified', 'vendor partner', 'Elzayat', 'AWS', 'Cisco', 'Python', 'Technology platforms', 'Connected layers']) await expect(main).not.toContainText(absent)
 })

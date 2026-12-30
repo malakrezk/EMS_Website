@@ -52,7 +52,7 @@ export const story = {
   history: [
     { year: '2010', text: 'EMS starts in Dubai as a general contractor for diversified projects.' },
     { year: '2016', text: 'EMS expands into Egypt as an MEP contracting firm, specializing in BMS and SCADA solutions.' },
-    { year: '2020', text: 'EMS becomes the official vendor partner for Siemens in the BMS business line in Egypt.' },
+    { year: '2020', text: 'Siemens becomes an EMS technology partner for Building Management Systems (BMS) in Egypt.' },
   ],
   image: media.heroControlRoom05,
   imageAlt: 'The words Engineering Management Systems on a control room wall, above two server racks',
@@ -118,7 +118,9 @@ export const approach = {
 export const leadership = {
   label: 'Leadership',
   titleLines: ['Led by its founder.'],
-  name: 'Ahmed Elzayat',
+  /** Shown before the name where it is a heading. */
+  honorific: 'Eng.',
+  name: 'Ahmed El-Zayat',
   role: 'Founder & CEO',
   portrait: media.ahmedElzayat,
   biography: 'A mechanical power engineer and business leader with over 15 years of experience across Egypt and GCC markets, connecting rigorous engineering delivery with intelligent automation and digital transformation.',
@@ -168,5 +170,5 @@ export const organizationSchema = {
   foundingDate: '2016',
   areaServed: regionalMarkets,
   sameAs: socialProfiles.flatMap(({ platform, href }) => platform !== 'email' && href ? [href] : []),
-  founder: { '@type': 'Person', name: leadership.name, jobTitle: leadership.role, sameAs: leadership.links.filter(({ id }) => founderProfiles.includes(id)).map(({ href }) => href) },
+  founder: { '@type': 'Person', honorificPrefix: leadership.honorific, name: leadership.name, jobTitle: leadership.role, sameAs: leadership.links.filter(({ id }) => founderProfiles.includes(id)).map(({ href }) => href) },
 }
