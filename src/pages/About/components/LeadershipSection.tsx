@@ -10,6 +10,8 @@ import SectionHeading from './SectionHeading'
 
 const linkIcons: Record<LeadershipLinkId, IconType> = { profile: HiOutlineArrowUpRight, linkedin: FaLinkedinIn, facebook: FaFacebookF }
 const { interview } = leadership
+/** The founder as EMS writes his name: with his title, wherever the name is shown or read aloud. */
+const founderName = `${leadership.honorific} ${leadership.name}`
 
 /**
  * The interview. Its preview picture is the website's own copy, so it is there for every visitor and showing it asks nothing of YouTube.
@@ -43,7 +45,7 @@ function InterviewPlayer() {
       <ExternalVideoGate>
         <div className="about-video">
           <iframe
-            title={`${leadership.name} featured interview: ${interview.title}`}
+            title={`${founderName} featured interview: ${interview.title}`}
             src={`https://www.youtube-nocookie.com/embed/${interview.youtubeId}?autoplay=1&rel=0`}
             allow="autoplay; encrypted-media; picture-in-picture"
             allowFullScreen
@@ -62,13 +64,13 @@ export default function LeadershipSection() {
 
         <div className="about-leadership">
           <Reveal className="about-profile">
-            <img src={leadership.portrait} alt={`${leadership.name}, ${leadership.role} of EMS`} loading="lazy" decoding="async" width={718} height={952} className="about-portrait" />
+            <img src={leadership.portrait} alt={`${founderName}, ${leadership.role} of EMS`} loading="lazy" decoding="async" width={718} height={952} className="about-portrait" />
             <div className="about-profile-body">
-              <h3 className="about-profile-name">{leadership.honorific} {leadership.name}</h3>
+              <h3 className="about-profile-name">{founderName}</h3>
               <p className="about-tag">{leadership.role}</p>
               <p className="about-copy">{leadership.biography}</p>
               <p className="about-quote">{leadership.vision}</p>
-              <ul className="about-profile-links" aria-label={`${leadership.name} profiles`}>
+              <ul className="about-profile-links" aria-label={`${founderName} profiles`}>
                 {leadership.links.map(({ id, label, href }) => {
                   const Icon = linkIcons[id]
                   return (

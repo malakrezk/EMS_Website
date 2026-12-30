@@ -47,7 +47,7 @@ test('the About page links to every solution and sector', async ({ page }) => {
 test('the About page claims only what EMS has confirmed', async ({ page }) => {
   const main = page.locator('main')
   await expect(page.getByRole('heading', { name: 'Eng. Ahmed El-Zayat' })).toBeVisible()
-  await expect(page.getByRole('img', { name: 'Ahmed El-Zayat, Founder & CEO of EMS' })).toBeVisible()
+  await expect(page.getByRole('img', { name: 'Eng. Ahmed El-Zayat, Founder & CEO of EMS' })).toBeVisible()
   // The partners' logos are fetched as their section comes near.
   await page.locator('#about-technology-title').scrollIntoViewIfNeeded()
   await expect(page.getByRole('img', { name: 'Siemens' })).toBeVisible()
