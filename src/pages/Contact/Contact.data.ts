@@ -12,7 +12,7 @@ export const pageMeta = {
 export const contactEmail = 'info@ems-me.com'
 
 /** The page's sections, by the ids its buttons lead to. "contact" is the form's, the address the old page gave it. */
-export const sectionIds = { presence: 'presence', offices: 'offices', enquiry: 'contact' } as const
+export const sectionIds = { presence: 'presence', enquiry: 'contact' } as const
 
 export const hero = {
   crumb: 'Contact',
@@ -52,14 +52,6 @@ export const connections: readonly { from: OfficeId; to: OfficeId; lift: number 
   { from: 'saudi-arabia', to: 'oman', lift: .24 },
   { from: 'egypt', to: 'oman', lift: .3 },
 ]
-
-export const officesSection = {
-  eyebrow: 'Where to find us',
-  titleLines: ['Our Regional Offices.'],
-  intro: 'Visit or call the office nearest to your project.',
-  listLabel: 'Our offices',
-  directions: 'Get directions',
-}
 
 export const enquiry = {
   eyebrow: 'Project enquiry',

@@ -22,10 +22,6 @@
 .contact-page .contact-h3 { color: var(--paint-white-short); font-family: "Playfair Display", Georgia, serif; font-size: clamp(1.4rem, 1.2rem + .7vw, 1.875rem); font-weight: 400; line-height: 1.2; letter-spacing: -.015em; }
 .contact-page .contact-copy { color: var(--ct-text); font-size: clamp(.95rem, .9rem + .2vw, 1.0625rem); line-height: 1.75; }
 .contact-page .contact-tag { display: block; color: var(--paint-cyan); font-family: "Space Grotesk", sans-serif; font-size: .72rem; font-weight: 500; line-height: 1.5; letter-spacing: .2em; text-transform: uppercase; }
-.contact-page .contact-text-link { display: inline-flex; min-height: 44px; align-items: center; gap: .5rem; color: var(--paint-cyan); font-size: .95rem; font-weight: 600; }
-.contact-page .contact-text-link svg { width: 1rem; height: 1rem; transition: transform .4s var(--ct-ease); }
-.contact-page .contact-text-link:is(:hover, :focus-visible) { color: var(--paint-white-short); }
-.contact-page .contact-text-link:is(:hover, :focus-visible) svg { transform: translate(3px, -3px); }
 
 /* ---------- Sections ---------- */
 /* A section that a button leads to stops clear of the fixed header. */
@@ -160,32 +156,9 @@
 .contact-page .contact-panel-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
 .contact-page .contact-panel-actions > a { flex: 1 1 11rem; }
 
-/* ---------- Our regional offices ---------- */
-.contact-page .contact-offices { border-block: 1px solid var(--ct-line); background: rgba(255, 255, 255, .018); }
-.contact-page .contact-office-list { display: grid; gap: 1.25rem; }
-.contact-page .contact-office-list > li { display: grid; }
-/* An office: a quiet panel with the outline of its country behind its words. Under the pointer its edge turns cyan, a line is drawn along
-   its top and the outline is traced. */
-.contact-page .contact-office { position: relative; isolation: isolate; display: grid; align-content: start; overflow: hidden; padding: clamp(1.4rem, 2.2vw, 1.9rem); border: 1px solid var(--ct-line); border-radius: 1rem; background: var(--ct-panel); transition: border-color .45s ease, background-color .45s ease; }
-.contact-page .contact-office::before { position: absolute; top: -1px; right: 0; left: 0; height: 2px; background: linear-gradient(90deg, var(--paint-cyan), rgba(35, 199, 255, 0)); content: ''; transform: scaleX(0); transform-origin: left; transition: transform .7s var(--ct-ease); }
-.contact-page .contact-office:is(:hover, :focus-within) { border-color: var(--ct-border); background: rgba(35, 199, 255, .035); }
-.contact-page .contact-office:is(:hover, :focus-within)::before { transform: scaleX(1); }
-.contact-page .contact-office-shape { position: absolute; top: .75rem; right: .75rem; z-index: -1; width: 8.25rem; height: 8.25rem; overflow: visible; fill: rgba(35, 199, 255, .05); stroke: rgba(140, 196, 255, .34); stroke-linejoin: round; stroke-width: calc(var(--unit) * 1px); }
-.contact-page .contact-office-shape circle { fill: var(--paint-cyan); stroke: rgba(35, 199, 255, .3); stroke-width: calc(var(--unit) * 5px); }
-.contact-page .contact-office-trace { fill: none; stroke: var(--paint-cyan); stroke-dasharray: 1; stroke-dashoffset: 1; stroke-width: calc(var(--unit) * 1.4px); transition: stroke-dashoffset 1.6s cubic-bezier(.4, 0, .2, 1); }
-.contact-page .contact-office:is(:hover, :focus-within) .contact-office-trace { stroke-dashoffset: 0; }
-.contact-page .contact-office-index { color: var(--paint-cyan); font-family: "Space Grotesk", sans-serif; font-size: .8rem; font-weight: 500; letter-spacing: .14em; }
-.contact-page .contact-office-flag { width: 42px; height: 28px; margin-top: 1.5rem; border-radius: 4px; object-fit: cover; box-shadow: 0 0 0 1px rgba(255, 255, 255, .14); }
-.contact-page .contact-office .contact-h3 { margin-top: 1.1rem; }
-.contact-page .contact-office-city { margin-top: .2rem; color: var(--paint-cyan); font-family: "Space Grotesk", sans-serif; font-size: .75rem; font-weight: 500; letter-spacing: .2em; text-transform: uppercase; }
-.contact-page .contact-office-address { margin-top: 1.25rem; padding-top: 1.1rem; border-top: 1px solid var(--ct-line); color: var(--ct-text); font-size: .975rem; font-style: normal; line-height: 1.65; }
-.contact-page .contact-office-phones { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin-top: .6rem; }
-.contact-page .contact-office-phones a { display: inline-flex; min-height: 2.75rem; align-items: center; gap: .5rem; color: var(--paint-white-short); font-size: 1rem; font-weight: 500; }
-.contact-page .contact-office-phones a svg { width: 1rem; height: 1rem; flex-shrink: 0; color: var(--paint-cyan); }
-.contact-page .contact-office-phones a:is(:hover, :focus-visible) { color: var(--paint-cyan); }
-.contact-page .contact-office .contact-text-link { justify-self: start; margin-top: .35rem; }
-
 /* ---------- Project enquiry ---------- */
+/* A hairline marks where the map and its office end and the form begins. */
+.contact-page .contact-enquiry { border-top: 1px solid var(--ct-line); }
 /* The page's last section. A breath of the footer's own blue rises at its foot, so that the wordmark's glow seems to start inside the page. */
 .contact-page .contact-enquiry::after { position: absolute; right: 0; bottom: 0; left: 0; z-index: -1; height: 22rem; background: radial-gradient(ellipse 46% 100% at 50% 100%, color-mix(in srgb, var(--paint-electric) 13%, transparent), transparent 72%); content: ''; pointer-events: none; }
 .contact-page .contact-enquiry::before { position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse 46% 52% at 82% 34%, rgba(35, 199, 255, .075), transparent 72%); content: ''; pointer-events: none; }
@@ -267,10 +240,6 @@
   .contact-page .contact-field.is-wide { grid-column: 1 / -1; }
 }
 
-@screen md {
-  .contact-page .contact-office-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-
 @screen lg {
   .contact-page .contact-head.has-intro { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); align-items: end; gap: 4rem; }
   .contact-page .contact-head.has-intro .contact-head-intro { justify-self: end; }
@@ -298,10 +267,5 @@
   /* The map reaches the edges of the screen, where its fading edges lose nothing. */
   .contact-page .contact-map { margin-inline: -.875rem; }
   .contact-page .contact-map-label { font-size: .6rem; letter-spacing: .12em; }
-  .contact-page .contact-office-shape { width: 6.5rem; height: 6.5rem; }
 }
 
-/* Without a pointer that hovers there is nothing to trace or lift. */
-@media (hover: none) {
-  .contact-page .contact-office-trace { transition: none; }
-}

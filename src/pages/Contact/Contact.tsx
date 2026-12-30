@@ -5,7 +5,6 @@ import { pageMeta } from './Contact.data'
 import { createContactMotion } from './components/contactMotion'
 import EnquirySection from './components/EnquirySection'
 import HeroSection from './components/HeroSection'
-import OfficesSection from './components/OfficesSection'
 import PresenceSection from './components/PresenceSection'
 
 export default function Contact() {
@@ -18,7 +17,6 @@ export default function Contact() {
     <div ref={page} className="contact-page">
       <HeroSection />
       <PresenceSection />
-      <OfficesSection />
       <EnquirySection />
     </div>
   )

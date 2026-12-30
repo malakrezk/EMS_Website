@@ -126,33 +126,38 @@ test('every email address on the Contact page is the one its form sends to', asy
 })
 
 for (const width of [1440, 768, 390]) {
-  test(`the Contact page lists the same three offices as the footer at ${width}px`, async ({ page }) => {
+  test(`the Contact page shows the same three offices as the footer, one at a time, at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/contact', { waitUntil: 'domcontentloaded' })
-    const list = page.getByRole('main').getByRole('list', { name: 'Our offices' })
-    await list.scrollIntoViewIfNeeded()
-    await expect(list.getByRole('listitem')).toHaveCount(3)
+    const tabs = page.getByRole('main').getByRole('tablist', { name: 'Choose an office' })
+    await tabs.scrollIntoViewIfNeeded()
+    await expect(tabs.getByRole('tab')).toHaveCount(3)
+    const panel = page.getByRole('main').getByRole('tabpanel')
     for (const [country, city, address, tel, flag] of [
       ['Egypt', 'New Cairo', 'Bayram El-Tunsi St., El Nargis 2, Fifth Settlement', '+201202542095', '/flags/egypt.svg'],
       ['Saudi Arabia', 'Riyadh', 'Ibn Katheer, King Abdulaziz Dist.', '+966534305367', '/flags/saudi-arabia.svg'],
       ['Oman', 'Muscat', '18 November Street, Authaiba', '+966534305367', '/flags/oman.svg'],
     ]) {
-      // The page heads each office with its country, the footer with its city and country; the rest is told the same way.
-      const offices = [
-        list.getByRole('listitem').filter({ has: page.getByRole('heading', { name: country, exact: true }) }),
-        page.locator('.site-footer-offices').getByRole('listitem').filter({ has: page.getByRole('heading', { name: `${city}, ${country}`, exact: true }) }),
-      ]
-      for (const office of offices) {
-        await expect(office.getByText(address, { exact: true })).toBeVisible()
-        await expect(office.locator(`a[href="tel:${tel}"]`)).toBeVisible()
+      // The panel heads the chosen office with its city and names its country under it; the footer heads each with both.
+      await tabs.getByRole('tab', { name: country, exact: true }).click()
+      await expect(panel.getByRole('heading', { name: city, exact: true })).toBeVisible()
+      await expect(panel.getByText(country, { exact: true })).toBeVisible()
+      await expect(panel.locator('address')).toContainText(address)
+      const inFooter = page.locator('.site-footer-offices').getByRole('listitem').filter({ has: page.getByRole('heading', { name: `${city}, ${country}`, exact: true }) })
+      await expect(inFooter.getByText(address, { exact: true })).toBeVisible()
+      for (const office of [panel, inFooter]) {
+        await expect(office.locator(`a[href="tel:${tel}"]`).first()).toBeVisible()
         await expect(office.locator('img')).toHaveAttribute('src', flag)
       }
-      await expect(offices[0].getByText(city, { exact: true })).toBeVisible()
-      // The way there is a search for the written address, in a new tab.
-      const directions = offices[0].getByRole('link', { name: /^Get directions/ })
+      // The way there is on the panel: a search for the written address, in a new tab.
+      const directions = panel.getByRole('link', { name: /^Get Directions/ })
+      await expect(directions).toBeVisible()
       await expect(directions).toHaveAttribute('target', '_blank')
       expect(new URL(await directions.getAttribute('href') ?? '').searchParams.get('query')).toBe(`${address}, ${city}, ${country}`)
     }
+    // Both of the Egyptian office's numbers are still given, now that the panel is the only place the page lists them.
+    await tabs.getByRole('tab', { name: 'Egypt', exact: true }).click()
+    await expect(panel.locator('.contact-panel-numbers a')).toHaveCount(2)
     await expect(page.locator('body')).not.toContainText('Villa 17')
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   })

@@ -166,20 +166,23 @@ test('the page runs from the enquiry form straight into the footer, which is unc
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   // The sections, in order: nothing stands between the form and the footer.
   expect(await page.locator('.contact-page > section').evaluateAll(sections => sections.map(section => section.getAttribute('aria-labelledby'))))
-    .toEqual(['contact-hero-title', 'contact-presence-title', 'contact-offices-title', 'contact-enquiry-title'])
+    .toEqual(['contact-hero-title', 'contact-presence-title', 'contact-enquiry-title'])
+  // The offices are told once, on the map's panel: the separate block that listed them again is gone.
+  await expect(page.getByRole('heading', { name: 'Our Regional Offices.' })).toHaveCount(0)
+  await expect(page.getByRole('main').getByRole('list', { name: 'Our offices' })).toHaveCount(0)
   const footer = page.locator('footer')
   await expect(footer.getByRole('navigation', { name: 'Navigate' }).getByRole('link')).toHaveText(['Home', 'Solutions', 'Sectors', 'Products', 'About'])
   await expect(footer.getByRole('navigation', { name: 'Legal' }).getByRole('link')).toHaveText(['Privacy Policy', 'Terms of Use', 'Cookie Policy'])
-  // Beyond EMS's own site, the page links only to the map search and to the one account EMS has confirmed.
+  // Beyond EMS's own site, the page links only to the map search and to the two accounts EMS has confirmed, both in the footer.
   const outbound = await page.locator('a[href^="http"]').evaluateAll(links => [...new Set(links.map(link => new URL((link as HTMLAnchorElement).href).hostname))])
-  expect(outbound.sort()).toEqual(['www.ems-me.com', 'www.google.com', 'www.linkedin.com'])
+  expect(outbound.sort()).toEqual(['www.ems-me.com', 'www.google.com', 'www.linkedin.com', 'www.youtube.com'])
 })
 
 test('with reduced motion the Contact page stands complete, and nothing pulses', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/contact', { waitUntil: 'domcontentloaded' })
-  for (const selector of ['.contact-hero-title .contact-line-inner', '.contact-hero-lead', '.contact-hero-action', '.contact-h2 .contact-line-inner', '.contact-office', '.contact-enquiry-panel', '.contact-map-art']) {
+  for (const selector of ['.contact-hero-title .contact-line-inner', '.contact-hero-lead', '.contact-hero-action', '.contact-h2 .contact-line-inner', '.contact-office-panel', '.contact-enquiry-panel', '.contact-map-art']) {
     for (const element of await page.locator(selector).all()) {
       expect(await element.evaluate(node => { const style = getComputedStyle(node); return [style.opacity, style.visibility, style.transform, style.clipPath] }), selector).toEqual(['1', 'visible', 'none', 'none'])
     }
@@ -225,7 +228,7 @@ test('with motion the entrances finish, leaving every part of the page in place'
   for (let top = 0; top < height; top += 450) { await page.evaluate(y => window.scrollTo({ top: y, behavior: 'instant' }), top); await page.waitForTimeout(250) }
   // The scroll is the visitor's own: nothing holds or moves the page.
   expect(await page.evaluate(() => Math.abs(document.documentElement.scrollHeight - innerHeight - scrollY))).toBeLessThan(450)
-  for (const selector of ['.contact-h2 .contact-line-inner', '.contact-office-list > li', '.contact-enquiry-panel', '.contact-tabs', '.contact-office-panel']) {
+  for (const selector of ['.contact-h2 .contact-line-inner', '.contact-enquiry-panel', '.contact-tabs', '.contact-office-panel']) {
     for (const element of await page.locator(selector).all()) {
       await expect.poll(() => element.evaluate(node => { const style = getComputedStyle(node); return [style.opacity, style.visibility, new DOMMatrix(style.transform).isIdentity] }), { message: selector, timeout: 8000 }).toEqual(['1', 'visible', true])
     }
