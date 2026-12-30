@@ -262,3 +262,123 @@ test('the About page opens and closes as designed', async ({ page }) => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   }
 })
+
+test('the About page says who EMS is in two lines, one picture and three facts', async ({ page }) => {
+  const section = page.locator('#about-story')
+  await section.scrollIntoViewIfNeeded()
+  await expect(section.locator('.about-eyebrow')).toHaveText('Who we are')
+  await expect(page.locator('#about-story-title')).toHaveText(/Driven by Engineering\.\s+Defined by Innovation\./)
+  await expect(section.locator('.about-story-lead')).toHaveText('We integrate engineering, automation and digital intelligence to create smarter, safer and more efficient infrastructure.')
+  // The heading stands in two masked lines; with reduced motion (the project's default here) both are in place at once.
+  const lines = section.locator('.about-story-line')
+  await expect(lines).toHaveCount(2)
+  for (const line of await lines.all()) await expect(line).toHaveCSS('overflow', 'hidden')
+  expect(await section.locator('.about-story-line-text').evaluateAll(all => all.map(line => getComputedStyle(line).transform))).toEqual(['none', 'none'])
+  // The long paragraphs and the words laid over the picture are gone from here.
+  for (const absent of ['Built around engineering', 'EMS connects MEP engineering', 'Integrated engineering', 'From physical systems to operational clarity']) await expect(section).not.toContainText(absent)
+
+  // One picture: an EMS project's own screen, seen whole, in a plain hairline frame with nothing written over it.
+  const picture = section.getByRole('img')
+  await expect(picture).toHaveCount(1)
+  await expect(picture).toHaveAttribute('alt', /^EMS operating dashboard for the Park Lane development/)
+  await expect.poll(() => picture.evaluate(image => image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0)).toBe(true)
+  await expect(section.locator('figcaption')).toHaveCount(0)
+  const frame = await section.locator('.about-story-figure').evaluate(figure => {
+    const { width, height } = figure.getBoundingClientRect()
+    const style = getComputedStyle(figure)
+    return { ratio: width / height, radius: parseFloat(style.borderRadius), shadow: style.boxShadow, covered: getComputedStyle(figure, '::after').content }
+  })
+  expect(frame.ratio).toBeCloseTo(1672 / 941, 1)
+  expect(frame.radius).toBeLessThanOrEqual(4)
+  expect(frame).toMatchObject({ shadow: 'none', covered: 'none' })
+
+  // Three facts, each of which the page bears out further down: the first year of the history, the offices on the map, and ZETA.
+  const facts = section.locator('.about-highlight')
+  await expect(facts.locator('dt')).toHaveText(['Established', 'Regional Offices', 'Connected Operations'])
+  await expect(facts.locator('dd')).toHaveText([/2010/, /03/, 'ZETA'])
+  // To a screen reader each figure is the figure itself; the count is only for the eye.
+  await expect(facts.locator('dd .sr-only')).toHaveText(['2010', '3'])
+  await expect(facts.locator('dd [aria-hidden="true"]')).toHaveText(['2010', '03'])
+  await expect(page.getByRole('list', { name: 'Our history' }).locator('.about-history-year').first()).toHaveText('2010')
+  await expect(page.locator('.about-route-step')).toHaveCount(3)
+  await expect(page.locator('main')).toContainText('ZETA brings live systems, data, dashboards and digital context into one clear operating environment.')
+
+  // The company's mission, vision and values still stand in the section.
+  await expect(section.locator('.about-principle h3')).toHaveText(['Our Mission', 'Our Vision'])
+  await expect(section.locator('.about-value-list h4')).toHaveText(['Innovation', 'Reliability', 'Excellence', 'Partnership'])
+
+  // The facts stand abreast at every width, parted by hairlines and not set in cards, and nothing runs past its column or the screen.
+  for (const width of [1440, 768, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 })
+    const row = await facts.evaluateAll(all => all.map(fact => {
+      const style = getComputedStyle(fact)
+      return {
+        top: Math.round(fact.getBoundingClientRect().top),
+        card: style.backgroundColor !== 'rgba(0, 0, 0, 0)' || style.boxShadow !== 'none' || parseFloat(style.borderTopWidth) > 0,
+        divider: getComputedStyle(fact, '::before').content === 'none' ? 0 : parseFloat(getComputedStyle(fact, '::before').width),
+        fits: [...fact.querySelectorAll('dt, dd')].every(part => part.scrollWidth <= part.clientWidth + 1),
+      }
+    }))
+    expect(new Set(row.map(fact => fact.top)).size, `one row at ${width}px`).toBe(1)
+    expect(row.map(fact => fact.card)).toEqual([false, false, false])
+    expect(row.map(fact => fact.divider)).toEqual([0, 1, 1])
+    expect(row.map(fact => fact.fits), `fits at ${width}px`).toEqual([true, true, true])
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  }
+
+  // "Discover Our Story" leads, by keyboard too, to the history below; its first line stops clear of the fixed header, on a phone as well.
+  const link = section.getByRole('link', { name: 'Discover Our Story' })
+  await expect(link).toHaveAttribute('href', '#about-history')
+  expect((await link.boundingBox())?.height).toBeGreaterThanOrEqual(44)
+  await link.focus()
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL(/\/about#about-history$/)
+  const history = page.locator('#about-history')
+  await expect(history).toHaveAttribute('aria-labelledby', 'about-history-title')
+  await expect.poll(() => history.evaluate(target => Math.abs(target.getBoundingClientRect().top - 40))).toBeLessThanOrEqual(2)
+  const clearance = await history.evaluate(target => (target.querySelector('.about-eyebrow') as Element).getBoundingClientRect().top - (document.querySelector('header') as Element).getBoundingClientRect().bottom)
+  expect(clearance).toBeGreaterThan(8)
+})
+
+test('with motion, who EMS is arrives in turn and can be reached before it does', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.reload({ waitUntil: 'domcontentloaded' })
+  const section = page.locator('#about-story')
+  const facts = section.locator('.about-highlight')
+  await expect(facts).toHaveCount(3)
+  /** How far each line of the heading still has to rise, in pixels. */
+  const sunk = () => section.locator('.about-story-line-text').evaluateAll(all => all.map(line => new DOMMatrix(getComputedStyle(line).transform).m42))
+  const covering = () => section.locator('.about-story-figure').evaluate(figure => getComputedStyle(figure).clipPath)
+
+  // Below the first screen nothing of it shows yet: the lines wait under their masks, the picture is covered, the figures have not counted.
+  for (const depth of await sunk()) expect(depth).toBeGreaterThan(20)
+  expect(await covering()).toMatch(/^inset\(0(%|px)? 0(%|px)? 0(%|px)? 100%\)$/)
+  await expect(facts.locator('dd [aria-hidden="true"]')).toHaveText(['2000', '00'])
+  await expect(facts.locator('dd .sr-only')).toHaveText(['2010', '3'])
+
+  // What has not arrived is only unseen, not removed: the link takes the keyboard's focus, and that brings the section into view.
+  const link = section.getByRole('link', { name: 'Discover Our Story' })
+  await link.focus()
+  await expect(link).toBeFocused()
+  await section.evaluate(target => target.scrollIntoView({ behavior: 'instant', block: 'start' }))
+
+  // Then the lines rise into place, the mask draws back from the picture, and the figures count up, once, to what they are.
+  await expect.poll(async () => (await sunk()).every(depth => Math.abs(depth) < .5), { timeout: 8000 }).toBe(true)
+  await expect.poll(covering, { timeout: 8000 }).toMatch(/^(none|inset\(0(%|px)?( 0(%|px)?){0,3}\))$/)
+  await expect(facts.locator('dd [aria-hidden="true"]')).toHaveText(['2010', '03'], { timeout: 8000 })
+  for (const part of ['.about-story-lead', '.about-story-more']) await expect(section.locator(part)).toHaveCSS('opacity', '1')
+  for (const fact of await facts.all()) await expect(fact).toHaveCSS('opacity', '1')
+
+  // The picture travels against the page by a few pixels only, and is never scaled.
+  for (const top of [0, 200, 500]) {
+    await section.evaluate((target, by) => window.scrollTo({ top: target.getBoundingClientRect().top + scrollY + by, behavior: 'instant' }), top)
+    const drift = await section.locator('.about-story-picture').evaluate(picture => new DOMMatrix(getComputedStyle(picture).transform))
+    expect(Math.abs(drift.m42)).toBeLessThanOrEqual(14.5)
+    expect([drift.a, drift.d, drift.m41]).toEqual([1, 1, 0])
+  }
+  // Scrolling away and back does not start the count again.
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+  await section.evaluate(target => target.scrollIntoView({ behavior: 'instant', block: 'start' }))
+  await expect(facts.locator('dd [aria-hidden="true"]')).toHaveText(['2010', '03'])
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+})

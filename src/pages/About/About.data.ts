@@ -56,18 +56,35 @@ export const hero = {
   ],
 }
 
+/** The history section's id, which the "Who we are" section's link leads to. */
+export const historyId = 'about-history'
+
+/** A figure the section counts up to, or a name it simply shows. */
+export type StoryHighlight =
+  | { label: string, value: number, /** Where the count begins: a year is counted from near itself, not from nought. */ countFrom?: number, /** The fewest digits shown, as in "03". */ digits?: number }
+  | { label: string, word: string }
+
 export const story = {
   label: 'Who we are',
-  titleLines: ['Built around engineering.', 'Driven by innovation.'],
-  lead: 'EMS connects MEP engineering, automation, SCADA and digital operations to make modern infrastructure safer, more efficient and easier to understand.',
-  body: `Established in Dubai in ${established} and at work in Egypt since ${inEgyptSince}, EMS engineers the systems behind buildings and infrastructure across ${listed(regionalMarkets)}, and connects them on its ZETA platform.`,
-  picture: { src: media.heroControlRoom05, alt: 'The words Engineering Management Systems on a control room wall, above two server racks', width: 2880, height: 1620 } satisfies Picture,
-  caption: { label: 'Integrated engineering', text: 'From physical systems to operational clarity.' },
+  titleLines: ['Driven by Engineering.', 'Defined by Innovation.'],
+  lead: 'We integrate engineering, automation and digital intelligence to create smarter, safer and more efficient infrastructure.',
+  /** The way on to the company's history, further down this page. */
+  link: { label: 'Discover Our Story', to: `#${historyId}` },
+  /**
+   * A real EMS project screen, the one the Projects page shows for Park Lane: a whole development with its energy, occupancy, parking and
+   * building systems on one display. EMS has supplied no photograph of its engineers, a site or a control room.
+   */
+  picture: { src: media.bmsExpertiseParkLane, alt: 'EMS operating dashboard for the Park Lane development: its buildings at night, with occupancy, energy use, operating costs, carbon footprint, parking and the state of each building system', width: 1672, height: 941 } satisfies Picture,
+  /** Each is told again, with its detail, further down the page: the year in the history, the offices on the map, ZETA under "What we do". */
+  highlights: [
+    { label: 'Established', value: established, countFrom: established - 10 },
+    { label: 'Regional Offices', value: offices.length, digits: 2 },
+    { label: 'Connected Operations', word: 'ZETA' },
+  ] satisfies StoryHighlight[],
   principles: [
     { title: 'Our Mission', text: 'Analyze customer needs without compromising satisfaction, delivering economical, fast and high-quality solutions through full-scope MEP works and modern technologies.' },
     { title: 'Our Vision', text: 'Be a distinctive and independent MEP provider delivering modern, highly professional services across complete MEP requirements and the latest technologies.' },
   ] satisfies TextItem[],
-  purposePicture: { src: media.heroControlRoom04, alt: 'Operator desk with two monitors and keyboards beneath a wall screen showing a building dashboard', width: 2880, height: 1620 } satisfies Picture,
   valuesTitle: 'What guides us',
   values: [
     { title: 'Innovation', text: 'Apply technology where it creates meaningful operational value.' },

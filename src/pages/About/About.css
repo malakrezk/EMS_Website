@@ -71,7 +71,6 @@
 .about-page .about-h4 { color: var(--paint-white-short); font-size: 1rem; font-weight: 600; line-height: 1.4; }
 .about-page .about-lead { max-width: 38rem; margin-top: 1.75rem; color: rgba(235, 243, 252, .94); font-size: clamp(1.1rem, 1rem + .45vw, 1.35rem); line-height: 1.65; }
 .about-page .about-copy { color: var(--ab-text); font-size: clamp(.95rem, .9rem + .2vw, 1.0625rem); line-height: 1.75; }
-.about-page .about-lead + .about-copy { max-width: 38rem; margin-top: 1.1rem; }
 .about-page .about-tag { display: block; color: var(--paint-cyan); font-family: "Space Grotesk", sans-serif; font-size: .75rem; font-weight: 500; line-height: 1.5; letter-spacing: .2em; text-transform: uppercase; }
 .about-page .about-text-link { display: inline-flex; min-height: 44px; align-items: center; gap: .5rem; color: var(--paint-cyan); font-size: .95rem; font-weight: 600; }
 .about-page .about-text-link:hover { gap: .8rem; color: var(--paint-white-short); }
@@ -81,7 +80,8 @@
 .about-page .about-chip:hover { border-color: var(--paint-cyan); background: rgba(35, 199, 255, .08); color: var(--paint-white-short); }
 
 /* Sections */
-.about-page .about-section { position: relative; padding-block: clamp(4rem, 7.5vw, 7rem); }
+/* A section that a link on the page leads to stops a little below the top, so that its first line clears the fixed header. */
+.about-page .about-section { position: relative; padding-block: clamp(4rem, 7.5vw, 7rem); scroll-margin-top: 2.5rem; }
 .about-page .about-band { border-block: 1px solid var(--ab-line); background: rgba(255, 255, 255, .02); }
 .about-page .about-head { display: grid; gap: 1.5rem; }
 .about-page .about-head-intro { max-width: 30rem; color: var(--ab-text); font-size: clamp(1rem, .95rem + .25vw, 1.125rem); line-height: 1.75; }
@@ -123,18 +123,31 @@
 @keyframes about-hero-light { from { transform: translate3d(-3%, 2%, 0); } to { transform: translate3d(4%, -3%, 0) scale(1.08); } }
 @keyframes about-hero-sheen { from { background-position: 100% 0; } to { background-position: 0 0; } }
 
-/* Who we are. Two rows of words beside a picture, changing sides (StorySection); under them the values, in one ruled row. */
-.about-page .about-editorial { display: grid; gap: 2.5rem; }
-.about-page .about-editorial + .about-editorial { margin-top: clamp(3.5rem, 7vw, 6.5rem); }
+/* Who we are (StorySection). Two lines and a sentence beside one picture, and under them three facts in a ruled row, parted by thin
+   upright lines. Each line of the heading stands in a mask of its own, to rise out of it. Below come the mission and vision, side by side,
+   and the values in one ruled row. */
+.about-page .about-story { display: grid; gap: 2.75rem; }
+.about-page .about-story-line { overflow: hidden; margin-bottom: -.18em; padding-bottom: .18em; }
+.about-page .about-story-line-text { display: block; }
+.about-page .about-story-lead { max-width: 29rem; margin-top: 1.6rem; color: var(--ab-text); font-size: clamp(1rem, .96rem + .22vw, 1.125rem); line-height: 1.75; }
+.about-page .about-story-more { margin-top: 1.35rem; }
+.about-page .about-story-link { display: inline-flex; min-height: 44px; align-items: center; gap: .7rem; color: rgba(235, 243, 252, .92); font-family: "Space Grotesk", sans-serif; font-size: .74rem; font-weight: 500; letter-spacing: .2em; text-decoration: underline 1px rgba(160, 200, 240, .4); text-transform: uppercase; text-underline-offset: .6em; transition: color .3s ease, text-decoration-color .3s ease; }
+.about-page .about-story-link svg { width: 14px; height: 14px; flex-shrink: 0; color: var(--paint-cyan); transition: transform .4s cubic-bezier(.22, 1, .36, 1); }
+.about-page .about-story-link:hover { color: var(--paint-white-short); text-decoration-color: var(--paint-cyan); }
+.about-page .about-story-link:hover svg { transform: translate3d(0, 3px, 0); }
+.about-page .about-highlights { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: clamp(2.75rem, 5vw, 4.5rem); border-top: 1px solid var(--ab-line); }
+.about-page .about-highlight { position: relative; display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: .6rem; padding: 1.5rem .75rem 0 0; }
+.about-page .about-highlight + .about-highlight { padding-left: clamp(.75rem, 2.5vw, 2.25rem); }
+.about-page .about-highlight + .about-highlight::before { position: absolute; top: 1.5rem; bottom: 0; left: 0; width: 1px; background: var(--ab-line); content: ''; }
+.about-page .about-highlight dd { color: var(--paint-white-short); font-family: "Playfair Display", Georgia, serif; font-size: clamp(1.7rem, 1.1rem + 2.6vw, 3.1rem); font-variant-numeric: lining-nums tabular-nums; line-height: 1; letter-spacing: -.015em; }
+.about-page .about-highlight dt { color: var(--ab-soft); font-family: "Space Grotesk", sans-serif; font-size: .7rem; font-weight: 500; line-height: 1.5; letter-spacing: .2em; text-transform: uppercase; }
 /* A picture that a mask draws back from (MaskedFigure). It stands a little taller than its frame, to drift in it as the page is scrolled. */
 .about-page .about-masked { position: relative; margin: 0; overflow: hidden; border-radius: 16px; background: var(--paint-panel); aspect-ratio: 4 / 3; }
 .about-page .about-masked img { position: absolute; top: -5%; left: 0; width: 100%; height: 110%; object-fit: cover; }
 .about-page .about-masked.is-still img { top: 0; height: 100%; }
-.about-page .about-figure img { object-position: 0 30%; }
-/* The right edge fades out, where the wall's small print would be cut off mid-word. */
-.about-page .about-figure::after { position: absolute; inset: 0; background: linear-gradient(90deg, transparent 62%, rgba(3, 13, 29, .82) 100%), linear-gradient(0deg, rgba(3, 13, 29, .9), rgba(3, 13, 29, .05) 48%); content: ''; }
-.about-page .about-figure figcaption { position: absolute; right: 1.5rem; bottom: 1.5rem; left: 1.5rem; z-index: 1; display: grid; gap: .3rem; padding-left: 1rem; border-left: 1px solid var(--paint-cyan); color: rgba(235, 243, 252, .92); font-size: .95rem; line-height: 1.5; }
-.about-page .about-principles { display: grid; align-content: center; gap: 2.25rem; }
+/* The "Who we are" picture is a project's screen, seen whole: in its own proportions, squarely framed by a hairline, without shadow or glow. */
+.about-page .about-story-figure { border: 1px solid var(--ab-line); border-radius: 3px; aspect-ratio: 1672 / 941; }
+.about-page .about-principles { display: grid; gap: 2.25rem; margin-top: clamp(3rem, 5.5vw, 5rem); }
 .about-page .about-principle { padding-top: 1.6rem; border-top: 1px solid var(--ab-line); }
 .about-page .about-principle .about-number { margin-bottom: .85rem; }
 .about-page .about-principle .about-copy { max-width: 34rem; margin-top: .7rem; }
@@ -350,6 +363,7 @@
   /* Side by side the steps are equally tall: each one's text takes what room is left, so that the pictures stand on one line. */
   .about-page .about-history-step { grid-template-rows: auto auto auto minmax(0, 1fr) auto; align-content: stretch; }
   .about-page .about-history-plate { margin: 1.4rem 2rem 0 0; }
+  .about-page .about-principles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(2.5rem, 6vw, 6rem); }
   .about-page .about-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .about-page .about-stat:nth-child(n) { padding: 1.75rem 1.5rem 2rem; }
   .about-page .about-stat:first-child { padding-left: 0; }
@@ -366,8 +380,7 @@
 @screen lg {
   .about-page .about-head.has-intro { grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); align-items: end; gap: 3rem; }
   .about-page .about-head.has-intro .about-head-intro { justify-self: end; }
-  .about-page .about-editorial { grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); align-items: center; gap: clamp(3rem, 6vw, 6rem); }
-  .about-page .about-editorial.is-reversed { grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); }
+  .about-page .about-story { grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr); align-items: center; gap: clamp(3rem, 5vw, 5rem); }
   .about-page .about-presence { grid-template-columns: minmax(0, 1.5fr) minmax(0, .82fr); align-items: center; gap: clamp(2rem, 4vw, 4.5rem); }
   /* The dashboards stand in two columns, the second a step lower than the first. */
   .about-page .about-proof { gap: 3.5rem clamp(2rem, 4vw, 3.5rem); }
@@ -395,7 +408,8 @@
 @screen phone-down {
   .about-page .about-breadcrumb { margin-bottom: 1.5rem; }
   .about-page .about-fact { padding-right: .75rem; }
-  .about-page .about-figure figcaption { right: 1.1rem; bottom: 1.1rem; left: 1.1rem; }
+  /* Three facts abreast on a narrow screen: their labels are set closer, so that the longest stays on one line. */
+  .about-page .about-highlight dt { font-size: .6rem; letter-spacing: .1em; }
   /* On a phone the map is small: its lines are drawn thicker, to stay visible, and its names smaller. */
   .about-page .about-map-link { stroke-width: 3; }
   .about-page .about-map-halo { stroke-width: 11; }
@@ -410,5 +424,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .about-page .about-video-poster img, .about-page .about-solution, .about-page .about-solution-arrow { transition: none !important; }
+  .about-page .about-video-poster img, .about-page .about-solution, .about-page .about-solution-arrow, .about-page .about-story-link, .about-page .about-story-link svg { transition: none !important; }
 }
