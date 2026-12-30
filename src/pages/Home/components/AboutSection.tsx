@@ -3,12 +3,10 @@ import { useRef, type CSSProperties, type PointerEvent } from 'react'
 import { HiOutlineArrowUpRight } from 'react-icons/hi2'
 import { Link } from 'react-router-dom'
 import Container from '../../../components/layout/Container'
-import { founderInterview } from '../../../config/interviewConfig'
-import { images } from '../../../constants/images'
 import '../Home.css'
 import PartnersRing from '../../../components/common/PartnersRing'
-import YouTubeVideo from '../../../components/common/YouTubeVideo'
 import { aboutMilestones, ease, featuredPartners, partnersIntro } from '../Home.data'
+import FounderSection from './FounderSection'
 
 const lastMilestone = aboutMilestones.length - 1
 
@@ -82,39 +80,7 @@ export default function AboutSection() {
           ))}
         </div>
 
-        <h3 className="home-reveal home-founder-heading">Meet the visionary behind EMS&apos;s innovative smart infrastructure solutions.</h3>
-
-        <motion.div initial={reducedMotion ? false : { opacity: 0, y: 28 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-60px' }} transition={{ duration: .75, ease }} className="mx-auto mt-10 grid max-w-[1450px] items-center gap-12 lg:grid-cols-[.92fr_1.08fr] lg:gap-16">
-          <section className="px-2 sm:px-4">
-            <div className="relative w-fit">
-              <img src={images.ahmedElzayat} alt="Eng. Ahmed El-Zayat, CEO and Founder of EMS" loading="lazy" className="h-52 w-52 rounded-full border-4 border-paint-primary/35 object-cover object-top shadow-[0_20px_55px_rgba(0,0,0,.35)] sm:h-56 sm:w-56" />
-              <span className="absolute -bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-paint-primary/40 bg-paint-primary px-4 py-2 text-[11px] font-bold uppercase tracking-[.08em] text-paint-navy shadow-lg">CEO &amp; Founder</span>
-            </div>
-            <h3 className="home-founder-name mt-9 font-serif font-medium text-white">Eng. Ahmed El-Zayat</h3>
-            <p className="home-founder-bio mt-4 max-w-2xl">With over 15 years of experience in IoT and AI technologies, Eng. Ahmed El-Zayat has led EMS to become a pioneer in smart infrastructure solutions. His vision is to transform how organizations operate through innovative technology integration.</p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <a href="https://www.facebook.com/share/1LkNgGndZa/?mibextid=wwXIfr" target="_blank" rel="noreferrer" className="brand-gradient-button rounded-lg px-5 py-3 text-sm font-semibold">View Facebook Profile</a>
-              <a href="https://eg.linkedin.com/in/ahmed-elzayat-a8325b41" target="_blank" rel="noreferrer" className="rounded-lg border border-paint-primary px-5 py-3 text-sm font-semibold text-paint-primary transition hover:bg-paint-primary hover:text-paint-navy">Connect on LinkedIn</a>
-            </div>
-          </section>
-
-          <section className="overflow-hidden rounded-2xl bg-white/[.035]">
-            <div className="p-6 sm:px-7 sm:py-6">
-              <h3 className="home-podcast-title font-serif font-medium text-white">Featured Podcast</h3>
-              <p className="home-podcast-text mt-2">Eng. Ahmed El-Zayat discusses the significance of Artificial Intelligence in enhancing and improving our daily lives in a special podcast episode.</p>
-            </div>
-            <div className="overflow-hidden bg-paint-blue-09">
-              {/* The episode on EMS's YouTube channel, the same video the About page shows. Nothing is asked of YouTube until play is pressed. */}
-              <YouTubeVideo
-                videoId={founderInterview.youtubeId}
-                poster={founderInterview.poster}
-                playLabel="Play the featured podcast: Eng. Ahmed El-Zayat on artificial intelligence"
-                hint="Play episode"
-                frameTitle="Eng. Ahmed El-Zayat featured podcast about artificial intelligence"
-              />
-            </div>
-          </section>
-        </motion.div>
+        <FounderSection />
 
         <section id="home-partners" aria-labelledby="home-partners-title">
           <div className="text-center">

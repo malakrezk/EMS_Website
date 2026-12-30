@@ -13,6 +13,21 @@
 .youtube-video-poster:hover .youtube-video-play, .youtube-video-poster:focus-visible .youtube-video-play { border-color: var(--paint-cyan); background: var(--paint-cyan); color: var(--paint-navy); }
 .youtube-video-hint { color: var(--paint-white-short); font-family: "Space Grotesk", sans-serif; font-size: .75rem; font-weight: 500; letter-spacing: .2em; text-transform: uppercase; }
 
+/* The play button alone, in the centre of the picture (control="centre"): the picture is veiled evenly, and under the pointer or the
+   keyboard's focus the button fills with light while a ring leaves it. */
+.youtube-video.is-centred .youtube-video-poster::after { background: linear-gradient(0deg, rgba(3, 13, 29, .5), rgba(3, 13, 29, .14) 60%); }
+.youtube-video.is-centred .youtube-video-control { inset: 0; justify-content: center; }
+.youtube-video.is-centred .youtube-video-hint { display: none; }
+.youtube-video.is-centred .youtube-video-play { position: relative; width: clamp(3.25rem, 15%, 4.5rem); height: auto; aspect-ratio: 1; border-color: rgba(245, 249, 255, .6); background: rgba(3, 13, 29, .4); }
+.youtube-video.is-centred .youtube-video-play svg { width: 32%; height: 32%; margin-left: 5%; }
+.youtube-video.is-centred .youtube-video-play::after { position: absolute; inset: -1px; border: 1px solid var(--paint-cyan); border-radius: 50%; opacity: 0; content: ''; }
+@media (prefers-reduced-motion: no-preference) {
+  .youtube-video.is-centred .youtube-video-play { transition: background-color .4s ease, border-color .4s ease, color .4s ease, transform .5s cubic-bezier(.22, 1, .36, 1); }
+  .youtube-video.is-centred .youtube-video-poster:is(:hover, :focus-visible) .youtube-video-play { transform: scale(1.06); }
+  .youtube-video.is-centred .youtube-video-poster:is(:hover, :focus-visible) .youtube-video-play::after { animation: youtube-video-ring 1.5s cubic-bezier(.22, 1, .36, 1) infinite; }
+}
+@keyframes youtube-video-ring { from { opacity: .85; transform: scale(1); } to { opacity: 0; transform: scale(1.6); } }
+
 @media (prefers-reduced-motion: reduce) {
   .youtube-video-poster img { transition: none; }
 }
