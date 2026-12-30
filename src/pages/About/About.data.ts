@@ -48,6 +48,12 @@ export const story = {
     { title: 'Our Mission', text: 'Analyze customer needs without compromising satisfaction, delivering economical, fast and high-quality solutions through full-scope MEP works and modern technologies.' },
     { title: 'Our Vision', text: 'Be a distinctive and independent MEP provider delivering modern, highly professional services across complete MEP requirements and the latest technologies.' },
   ] satisfies TextItem[],
+  historyTitle: 'Our history',
+  history: [
+    { year: '2010', text: 'EMS starts in Dubai as a general contractor for diversified projects.' },
+    { year: '2016', text: 'EMS expands into Egypt as an MEP contracting firm, specializing in BMS and SCADA solutions.' },
+    { year: '2020', text: 'EMS becomes the official vendor partner for Siemens in the BMS business line in Egypt.' },
+  ],
   image: media.heroControlRoom05,
   imageAlt: 'The words Engineering Management Systems on a control room wall, above two server racks',
   caption: { label: 'Integrated engineering', text: 'From physical systems to operational clarity.' },
@@ -68,9 +74,9 @@ export const work = {
   sectors: solutionSectors.map(({ name, route }): LinkItem => ({ label: name, to: route })),
 }
 
-/** How EMS grew, in order, as the homepage tells it. Each step is shown with that country's office. */
+/** The countries EMS works in, in the order it reached them. Each step is shown with that country's office. */
 const growth = [
-  { country: 'Egypt', title: 'Founded in Egypt', text: 'Established as an MEP contracting company in Egypt.' },
+  { country: 'Egypt', title: 'Established in Egypt', text: 'In Egypt since 2016 as an MEP contracting firm.' },
   { country: 'Saudi Arabia', title: 'Expanded in Saudi Arabia', text: 'Expanded operations in Saudi Arabia to serve the wider regional market.' },
   { country: 'Oman', title: 'Expanded in Oman', text: 'Expanded operations in Oman to support projects across the Sultanate.' },
 ]
@@ -115,7 +121,7 @@ export const leadership = {
   name: 'Ahmed Elzayat',
   role: 'Founder & CEO',
   portrait: media.ahmedElzayat,
-  biography: 'A mechanical power engineer and business leader with two decades of experience across Egypt and GCC markets, connecting rigorous engineering delivery with intelligent automation and digital transformation.',
+  biography: 'A mechanical power engineer and business leader with over 15 years of experience across Egypt and GCC markets, connecting rigorous engineering delivery with intelligent automation and digital transformation.',
   vision: 'His vision is to transform how organizations operate through innovative technology integration.',
   links: [
     { id: 'profile', label: 'Enterprise profile', href: 'https://enterpriseam.com/egypt/2024/10/31/my-morning-routine-ahmed-elzayat-founder-and-ceo-of-engineering-management-systems/' },

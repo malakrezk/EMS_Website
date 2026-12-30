@@ -6,7 +6,8 @@ import SectionHeading from './SectionHeading'
 export default function StorySection() {
   return (
     <section id="about-story" className="about-section" aria-labelledby="about-story-title">
-      <Container className="about-story">
+      <Container>
+        <div className="about-story">
         <div>
           <SectionHeading id="about-story-title" label={story.label} titleLines={story.titleLines} />
           <Reveal delay={.06}>
@@ -31,6 +32,19 @@ export default function StorySection() {
               <span>{story.caption.text}</span>
             </figcaption>
           </figure>
+        </Reveal>
+        </div>
+
+        <Reveal className="about-history">
+          <h3 id="about-history-title" className="about-tag">{story.historyTitle}</h3>
+          <ol className="about-history-list" aria-labelledby="about-history-title">
+            {story.history.map(({ year, text }) => (
+              <li key={year}>
+                <span className="about-history-year">{year}</span>
+                <p className="about-copy">{text}</p>
+              </li>
+            ))}
+          </ol>
         </Reveal>
       </Container>
     </section>

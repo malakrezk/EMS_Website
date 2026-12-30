@@ -23,8 +23,16 @@ test('the About page uses the site heading typeface', async ({ page }) => {
 
 test('the About page names the three offices in the order EMS grew', async ({ page }) => {
   const steps = page.locator('.about-route-step')
-  await expect(steps.locator('h3')).toHaveText(['Founded in Egypt', 'Expanded in Saudi Arabia', 'Expanded in Oman'])
+  await expect(steps.locator('h3')).toHaveText(['Established in Egypt', 'Expanded in Saudi Arabia', 'Expanded in Oman'])
   await expect(steps.locator('.about-address-place')).toHaveText(['New Cairo, Egypt', 'Riyadh, Saudi Arabia', 'Muscat, Oman'])
+})
+
+test('the About page dates the history EMS gives', async ({ page }) => {
+  const history = page.getByRole('list', { name: 'Our history' }).getByRole('listitem')
+  await expect(history.locator('.about-history-year')).toHaveText(['2010', '2016', '2020'])
+  await expect(history.nth(0)).toContainText('Dubai')
+  await expect(history.nth(2)).toContainText('Siemens')
+  await expect(page.locator('main')).toContainText('over 15 years of experience')
 })
 
 test('the About page links to every solution and sector', async ({ page }) => {
