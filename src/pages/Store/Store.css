@@ -146,7 +146,8 @@
   .store-stage-art { animation: store-stage-rise 1s cubic-bezier(.22, 1, .36, 1) both; animation-delay: calc(.25s + var(--order) * .15s); }
   .store-stage-piece.is-dock .store-stage-art { animation-name: store-stage-dock; }
   .store-stage-piece.is-fade .store-stage-art { animation-name: store-stage-back; animation-duration: 1.3s; }
-  .store-stage-art::after { animation: store-stage-sheen 1.5s cubic-bezier(.4, 0, .2, 1) both; animation-delay: calc(1.45s + var(--order) * .12s); }
+  /* Filled backwards only: once the light has passed, its layer goes back to nothing and is no longer drawn. */
+  .store-stage-art::after { animation: store-stage-sheen 1.5s cubic-bezier(.4, 0, .2, 1) backwards; animation-delay: calc(1.45s + var(--order) * .12s); }
   /* Once in place each piece rises and falls a few pixels, the nearer ones a little more, each from its own point in the cycle. */
   .store-stage-piece button { animation: store-stage-float calc(7s + var(--depth) * 1.6s) ease-in-out calc(2.4s - var(--drift) * 1s) infinite alternate both; }
 }
