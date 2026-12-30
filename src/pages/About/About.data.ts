@@ -183,8 +183,10 @@ export interface EvidenceStat {
   label: string
 }
 
-/** The EMS dashboards the Projects page shows, by the same names, descriptions and links. */
+/** The EMS dashboards the Projects page shows, by the same names and descriptions. */
 const dashboards = ['suez-medical-complex', 'park-lane', 'cn-05-tower', 'investors-ext']
+/** The Sectors page (the navigation's "Sectors"), which shows every sector together: each dashboard's link leads there, not to its sector's own page. */
+const sectorsPage = '/projects'
 
 /**
  * EMS at work. The figures are only those this site itself shows to be true: the years since the company's start, and counts of the
@@ -201,7 +203,7 @@ export const evidence = {
     { value: solutionSectors.length, label: 'Sectors served' },
   ] satisfies EvidenceStat[],
   dashboardsTitle: 'Project dashboards',
-  dashboards: galleryItems.filter(({ id }) => dashboards.includes(id)),
+  dashboards: galleryItems.filter(({ id }) => dashboards.includes(id)).map(item => ({ ...item, to: sectorsPage })),
   /** The dashboard pictures' size in pixels: they are fitted to one 16:9 frame. */
   dashboardSize: { width: 1672, height: 941 },
 }
