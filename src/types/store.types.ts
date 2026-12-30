@@ -7,6 +7,10 @@ export interface Product {
   stock: string
   price: number | null
   image: string
+  /** Further photographs of the product, shown after `image` in its gallery. */
+  gallery?: string[]
+  /** Where the manufacturer's datasheet for the product is served from, once the file is held in `public/`. */
+  datasheet?: string
 }
 
 export interface CartItem extends Pick<Product, 'id' | 'name' | 'partNumber' | 'price' | 'image'> {

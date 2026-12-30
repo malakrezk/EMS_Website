@@ -1,0 +1,271 @@
+/* Contact. Every rule hangs off .contact-page. The page stands on the inner pages' navy and fine grid (index.css), with one soft light to
+   a section; colours come from src/theme/colors.ts. Its entrances are set from components/contactMotion.ts, so nothing here hides
+   anything: without the script, or with reduced motion, the page stands complete. */
+.contact-page {
+  --ct-text: rgba(222, 234, 246, .84);
+  --ct-soft: rgba(222, 234, 246, .62);
+  --ct-line: rgba(160, 200, 240, .15);
+  --ct-border: rgba(56, 189, 248, .22);
+  --ct-panel: rgba(255, 255, 255, .03);
+  --ct-ease: cubic-bezier(.22, 1, .36, 1);
+  position: relative;
+  color: var(--paint-white-short);
+}
+
+/* ---------- Type ---------- */
+.contact-page .contact-eyebrow { gap: .75rem; color: var(--paint-cyan); }
+.contact-page .contact-eyebrow-rule { display: inline-block; width: 2.25rem; height: 1px; flex-shrink: 0; background: currentColor; }
+/* A line of a heading and its mask. The mask reaches a little below the line, for the tails of letters such as g and y. */
+.contact-page .contact-line { display: block; overflow: hidden; margin-bottom: -.16em; padding-bottom: .16em; }
+.contact-page .contact-line-inner { display: block; }
+.contact-page .contact-h2 { margin-top: 1.15rem; color: var(--paint-white-short); font-family: "Playfair Display", Georgia, serif; font-size: clamp(2rem, 3.4vw, 3.25rem); font-weight: 400; line-height: 1.14; letter-spacing: -.025em; }
+.contact-page .contact-h3 { color: var(--paint-white-short); font-family: "Playfair Display", Georgia, serif; font-size: clamp(1.4rem, 1.2rem + .7vw, 1.875rem); font-weight: 400; line-height: 1.2; letter-spacing: -.015em; }
+.contact-page .contact-copy { color: var(--ct-text); font-size: clamp(.95rem, .9rem + .2vw, 1.0625rem); line-height: 1.75; }
+.contact-page .contact-tag { display: block; color: var(--paint-cyan); font-family: "Space Grotesk", sans-serif; font-size: .72rem; font-weight: 500; line-height: 1.5; letter-spacing: .2em; text-transform: uppercase; }
+
+/* ---------- Sections ---------- */
+/* A section that a button leads to stops clear of the fixed header. */
+.contact-page .contact-section { position: relative; padding-block: clamp(4.5rem, 8vw, 7.5rem); scroll-margin-top: 4.25rem; }
+.contact-page .contact-head { display: grid; gap: 1.4rem; margin-bottom: clamp(2.5rem, 4.5vw, 4rem); }
+.contact-page .contact-head-intro { max-width: 32rem; color: var(--ct-text); font-size: clamp(1rem, .95rem + .25vw, 1.125rem); line-height: 1.75; }
+
+/* ---------- Hero ---------- */
+.contact-page .contact-hero { position: relative; isolation: isolate; overflow: hidden; background: var(--paint-navy); }
+.contact-page .contact-hero-media { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+/* Taller than the hero, so that the picture has room to travel as the page scrolls. */
+.contact-page .contact-hero-parallax { position: absolute; inset: -6% 0 -10%; }
+.contact-page .contact-hero-image { width: 100%; height: 100%; object-fit: cover; object-position: 62% center; }
+/* The picture is a bright room: navy lies over it from the left, where the words are, and from the foot, where the next section begins. */
+.contact-page .contact-hero-shade {
+  position: absolute; inset: 0;
+  background:
+    linear-gradient(90deg, rgba(1, 11, 31, .95) 0%, rgba(1, 11, 31, .84) 36%, rgba(1, 11, 31, .42) 70%, rgba(1, 11, 31, .5) 100%),
+    linear-gradient(0deg, var(--paint-navy) 0%, rgba(1, 11, 31, .78) 15%, rgba(1, 11, 31, 0) 46%, rgba(1, 11, 31, .58) 100%);
+}
+/* One soft light from the upper right, the colour of the room's own. */
+.contact-page .contact-hero-light { position: absolute; top: -22%; right: -10%; width: min(64vw, 60rem); aspect-ratio: 1; background: radial-gradient(closest-side, rgba(35, 199, 255, .2), rgba(41, 155, 240, .08) 55%, transparent); mix-blend-mode: screen; pointer-events: none; }
+.contact-page .contact-hero-inner { display: flex; min-height: max(38rem, min(100svh, 56rem)); flex-direction: column; padding-top: 7.5rem; padding-bottom: clamp(3.5rem, 7vw, 5.5rem); }
+.contact-page .contact-hero-copy { margin-block: auto; }
+.contact-page .contact-breadcrumb { display: flex; align-items: center; gap: .7rem; margin-bottom: 2rem; color: var(--ct-soft); font-family: "Space Grotesk", sans-serif; font-size: .72rem; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; }
+.contact-page .contact-breadcrumb a:hover { color: var(--paint-white-short); }
+.contact-page .contact-breadcrumb [aria-current] { color: var(--paint-cyan); }
+/* Each of the heading's two lines stays one line down to the narrowest phone. */
+.contact-page .contact-hero-title { margin-top: 1.25rem; font-family: "Playfair Display", Georgia, serif; font-size: min(7.6vw, clamp(2.5rem, 1.35rem + 4.3vw, 5.25rem)); font-weight: 400; line-height: 1.1; letter-spacing: -.028em; }
+.contact-page .contact-hero-title .contact-line { margin-bottom: -.2em; padding-bottom: .2em; }
+.contact-page .contact-hero-accent { position: relative; display: inline-block; color: color-mix(in srgb, var(--paint-cyan) 76%, #fff); }
+/* The line of light under the last words: it runs in from the left and ends in a bright point. */
+.contact-page .contact-hero-accent-line { position: absolute; right: 0; bottom: -.06em; left: 0; overflow: hidden; height: max(2px, .035em); border-radius: 2px; }
+.contact-page .contact-hero-accent-line > span { display: block; height: 100%; background: linear-gradient(90deg, rgba(35, 199, 255, 0), rgba(35, 199, 255, .85) 55%, #e4f8ff); }
+.contact-page .contact-hero-lead { max-width: 37rem; margin-top: 1.7rem; color: rgba(226, 236, 247, .92); font-size: clamp(1.05rem, 1rem + .4vw, 1.3rem); line-height: 1.65; }
+.contact-page .contact-hero-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2.2rem; }
+.contact-page .contact-hero-action { display: flex; }
+/* The way to the booking page: an outline button with a cyan edge. On hover the edge brightens and one line of light crosses it. */
+.contact-page .contact-book { position: relative; overflow: hidden; border-color: rgba(35, 199, 255, .5); background-color: rgba(35, 199, 255, .06); }
+.contact-page .contact-book::before { position: absolute; inset: 0; background: linear-gradient(105deg, transparent 32%, rgba(140, 228, 255, .24) 50%, transparent 68%); content: ''; pointer-events: none; transform: translateX(-110%); transition: transform .8s var(--ct-ease); }
+.contact-page .contact-book svg { color: var(--paint-cyan); transition: transform .45s var(--ct-ease); }
+.contact-page .contact-book:is(:hover, :focus-visible) { border-color: rgba(140, 228, 255, .95); background-color: rgba(35, 199, 255, .12); box-shadow: 0 12px 32px -14px rgba(35, 199, 255, .55); }
+.contact-page .contact-book:is(:hover, :focus-visible)::before { transform: translateX(110%); }
+.contact-page .contact-book:is(:hover, :focus-visible) svg { transform: scale(1.12) rotate(-4deg); }
+@media (prefers-reduced-motion: reduce) {
+  .contact-page .contact-book::before { display: none; }
+  .contact-page .contact-book svg { transition: none; }
+}
+
+/* ---------- Regional presence: the map ---------- */
+.contact-page .contact-presence::before { position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse 52% 46% at 32% 58%, rgba(41, 155, 240, .1), transparent 72%); content: ''; pointer-events: none; }
+.contact-page .contact-presence-stage { display: grid; gap: 1.5rem; }
+
+/* The countries, as tabs. A pane of light lies behind the chosen one and slides to the next. */
+.contact-page .contact-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; padding: .35rem; border: 1px solid var(--ct-line); border-radius: .875rem; background: var(--ct-panel); }
+.contact-page .contact-tab { position: relative; isolation: isolate; display: flex; min-height: 3rem; align-items: center; justify-content: center; gap: .55rem; padding: .5rem .6rem; border-radius: .625rem; color: var(--ct-text); font-size: .875rem; font-weight: 600; line-height: 1.25; transition: color .3s ease, background-color .3s ease; }
+.contact-page .contact-tab img { width: 24px; height: 16px; flex-shrink: 0; border-radius: 2px; object-fit: cover; box-shadow: 0 0 0 1px rgba(255, 255, 255, .14); }
+.contact-page .contact-tab:hover { background: rgba(255, 255, 255, .04); color: var(--paint-white-short); }
+.contact-page .contact-tab[aria-selected="true"] { color: var(--paint-white-short); }
+/* The radius holds the tab's corners against the site-wide button:focus-visible radius. */
+.contact-page .contact-tab:focus-visible { border-radius: .625rem; }
+.contact-page .contact-tab-light { position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: rgba(35, 199, 255, .14); box-shadow: inset 0 0 0 1px rgba(35, 199, 255, .5); }
+
+/* The map keeps the shape of its drawing. Its edges fade into the page instead of ending at a frame. */
+.contact-page .contact-map { position: relative; aspect-ratio: 1000 / 630; }
+.contact-page .contact-map-glow { position: absolute; inset: 4% 8%; background: radial-gradient(closest-side, rgba(35, 199, 255, .1), rgba(41, 155, 240, .05) 60%, transparent); pointer-events: none; }
+.contact-page .contact-map-art {
+  --fade-x: linear-gradient(90deg, transparent, #000 8%, #000 90%, transparent);
+  --fade-y: linear-gradient(180deg, transparent, #000 12%, #000 86%, transparent);
+  position: absolute; inset: 0;
+  -webkit-mask-image: var(--fade-x), var(--fade-y); -webkit-mask-composite: source-in;
+  mask-image: var(--fade-x), var(--fade-y); mask-composite: intersect;
+}
+.contact-page .contact-map-svg { display: block; width: 100%; height: 100%; }
+.contact-page .contact-map-grid { fill: none; stroke: rgba(140, 196, 255, .09); stroke-width: 1; }
+.contact-page .contact-map-land { fill: rgba(24, 66, 124, .3); stroke: rgba(140, 196, 255, .28); stroke-linejoin: round; stroke-width: .8; }
+.contact-page .contact-map-texture { pointer-events: none; }
+.contact-page #contact-map-dots circle { fill: rgba(150, 205, 255, .2); }
+.contact-page .contact-map-country { cursor: pointer; fill: rgba(35, 199, 255, .08); stroke: rgba(35, 199, 255, .5); stroke-linejoin: round; stroke-width: 1; transition: fill .5s ease, stroke .5s ease; }
+.contact-page .contact-map-country:hover { fill: rgba(35, 199, 255, .15); }
+.contact-page .contact-map-country.is-selected { fill: rgba(35, 199, 255, .25); stroke: rgba(140, 228, 255, .95); }
+/* A line between two offices. pathLength is 1 (RegionMap), so a dash of 1 is the whole line, which the entrance draws. */
+.contact-page .contact-map-link { fill: none; pointer-events: none; stroke: rgba(35, 199, 255, .36); stroke-dasharray: 1; stroke-linecap: round; stroke-width: 1.3; transition: stroke .5s ease; }
+.contact-page .contact-map-link.is-active { stroke: rgba(140, 228, 255, .9); }
+/* The glint: one short dash that runs the length of a lit line, out from the chosen office, once. */
+.contact-page .contact-map-glint { fill: none; pointer-events: none; opacity: 0; stroke: #fff; stroke-dasharray: .12 1.4; stroke-dashoffset: var(--to); stroke-linecap: round; stroke-width: 2.6; animation: contact-map-glint 1.5s cubic-bezier(.4, 0, .2, 1) both; }
+@keyframes contact-map-glint {
+  0% { opacity: 0; stroke-dashoffset: var(--from); }
+  12%, 86% { opacity: 1; }
+  100% { opacity: 0; stroke-dashoffset: var(--to); }
+}
+
+/* An office on the map: a point of light with its city under it, in a 44px circle for the finger. */
+.contact-page .contact-map-marker { position: absolute; z-index: 1; display: grid; width: 44px; height: 44px; place-items: center; border-radius: 50%; transform: translate(-50%, -50%); }
+.contact-page .contact-map-pin { position: relative; display: grid; width: 10px; height: 10px; place-items: center; }
+.contact-page .contact-map-dot { width: 100%; height: 100%; border-radius: 50%; background: radial-gradient(circle, #fff 0 30%, var(--paint-cyan) 42%); box-shadow: 0 0 0 3px rgba(35, 199, 255, .18), 0 0 14px rgba(35, 199, 255, .8); }
+.contact-page .contact-map-ring { position: absolute; inset: -9px; border: 1px solid rgba(140, 228, 255, .9); border-radius: 50%; opacity: 0; transform: scale(.4); transition: opacity .45s ease, transform .6s var(--ct-ease); }
+.contact-page .contact-map-marker.is-selected .contact-map-ring { opacity: 1; transform: none; }
+.contact-page .contact-map-pulse { position: absolute; inset: -3px; border: 1px solid rgba(35, 199, 255, .75); border-radius: 50%; opacity: 0; }
+/* Centred under its point by a box of no width, whose words spill evenly to both sides: no transform, which the entrance would overwrite. */
+.contact-page .contact-map-label { position: absolute; top: calc(50% + 15px); left: 50%; display: flex; width: 0; justify-content: center; color: rgba(222, 234, 246, .8); font-family: "Space Grotesk", sans-serif; font-size: .68rem; font-weight: 500; line-height: 1.2; letter-spacing: .16em; text-shadow: 0 1px 6px rgba(1, 11, 31, .95); text-transform: uppercase; white-space: nowrap; transition: color .3s ease; }
+.contact-page .contact-map-marker.is-selected .contact-map-label { color: var(--paint-white-short); }
+/* A slow ring leaves each point in turn, only while the map is on screen. */
+@media (prefers-reduced-motion: no-preference) {
+  .contact-page .contact-map.is-on-screen .contact-map-pulse { animation: contact-map-pulse 3.6s ease-out var(--delay, 0s) infinite; }
+}
+@keyframes contact-map-pulse {
+  0% { opacity: .75; transform: scale(1); }
+  60%, 100% { opacity: 0; transform: scale(3.4); }
+}
+
+/* The chosen office. */
+.contact-page .contact-office-panel { border: 1px solid var(--ct-border); border-radius: 1rem; background: linear-gradient(180deg, rgba(255, 255, 255, .045), rgba(255, 255, 255, .015)); }
+.contact-page .contact-panel-body { --pad: clamp(1.15rem, 1.9vw, 1.5rem); position: relative; display: grid; gap: 1.1rem; padding: var(--pad); }
+/* Each office arrives in the panel with a short rise, its parts one after another. */
+.contact-page .contact-panel-body > * { animation: contact-panel-in .6s var(--ct-ease) both; }
+.contact-page .contact-panel-body > :nth-child(3) { animation-delay: .07s; }
+.contact-page .contact-panel-body > :nth-child(4) { animation-delay: .14s; }
+@keyframes contact-panel-in { from { opacity: 0; transform: translateY(12px); } }
+.contact-page .contact-panel-count { position: absolute; top: var(--pad); right: var(--pad); color: var(--paint-cyan); font-family: "Space Grotesk", sans-serif; font-size: .8rem; font-weight: 500; letter-spacing: .14em; }
+.contact-page .contact-panel-count span { color: var(--ct-soft); }
+.contact-page .contact-panel-place { display: flex; align-items: center; gap: 1rem; padding-right: 4.5rem; }
+.contact-page .contact-panel-place img { width: 48px; height: 32px; flex-shrink: 0; border-radius: 4px; object-fit: cover; box-shadow: 0 0 0 1px rgba(255, 255, 255, .14); }
+.contact-page .contact-panel-country { margin-top: .15rem; color: var(--ct-soft); font-size: .95rem; }
+.contact-page .contact-panel-facts { display: grid; border-top: 1px solid var(--ct-line); }
+.contact-page .contact-panel-facts > div { display: grid; gap: .2rem; padding-block: .65rem; border-bottom: 1px solid var(--ct-line); }
+.contact-page .contact-panel-facts dd { color: var(--paint-white-short); font-size: 1rem; line-height: 1.5; }
+.contact-page .contact-panel-facts address { font-style: normal; }
+.contact-page .contact-panel-facts a { display: inline-flex; min-height: 2rem; align-items: center; }
+.contact-page .contact-panel-facts a:is(:hover, :focus-visible) { color: var(--paint-cyan); }
+.contact-page .contact-panel-numbers { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+.contact-page .contact-panel-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+.contact-page .contact-panel-actions > a { flex: 1 1 11rem; }
+
+/* ---------- Project enquiry ---------- */
+/* A hairline marks where the map and its office end and the form begins. */
+.contact-page .contact-enquiry { border-top: 1px solid var(--ct-line); }
+/* The page's last section. A breath of the footer's own blue rises at its foot, so that the wordmark's glow seems to start inside the page. */
+.contact-page .contact-enquiry::after { position: absolute; right: 0; bottom: 0; left: 0; z-index: -1; height: 22rem; background: radial-gradient(ellipse 46% 100% at 50% 100%, color-mix(in srgb, var(--paint-electric) 13%, transparent), transparent 72%); content: ''; pointer-events: none; }
+.contact-page .contact-enquiry::before { position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse 46% 52% at 82% 34%, rgba(35, 199, 255, .075), transparent 72%); content: ''; pointer-events: none; }
+.contact-page .contact-enquiry-grid { display: grid; gap: 2.5rem; }
+.contact-page .contact-enquiry-intro .contact-head { margin-bottom: 1.5rem; }
+.contact-page .contact-enquiry-text { max-width: 34rem; }
+.contact-page .contact-enquiry-email { margin-top: 1.1rem; color: var(--ct-soft); font-size: .95rem; line-height: 1.6; }
+.contact-page .contact-enquiry-email a { display: inline-flex; min-height: 1.75rem; align-items: center; color: var(--paint-cyan); font-weight: 600; }
+.contact-page .contact-enquiry-email a:is(:hover, :focus-visible) { color: var(--paint-white-short); }
+/* The picture is taller than its frame, so that it can drift inside it as the page scrolls. */
+.contact-page .contact-enquiry-figure { position: relative; overflow: hidden; margin: 2.25rem 0 0; border: 1px solid var(--ct-border); border-radius: 1rem; background: var(--paint-panel); aspect-ratio: 16 / 9; }
+.contact-page .contact-enquiry-figure img { position: absolute; top: -7%; left: 0; width: 100%; height: 114%; object-fit: cover; object-position: 30% 40%; }
+.contact-page .contact-enquiry-figure::after { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(1, 11, 31, .62), rgba(1, 11, 31, .08) 55%), linear-gradient(90deg, rgba(1, 11, 31, .25), transparent 40%); content: ''; }
+.contact-page .contact-enquiry-panel { border: 1px solid var(--ct-border); border-radius: 1.125rem; background: rgba(4, 19, 42, .7); box-shadow: 0 30px 70px -40px rgba(0, 0, 0, .8); }
+
+/* The form */
+.contact-page .contact-form,
+.contact-page .contact-sent { padding: clamp(1.25rem, 2.6vw, 2.25rem); }
+.contact-page .contact-fields { display: grid; gap: 1.35rem 1.25rem; }
+.contact-page .contact-field { display: grid; align-content: start; gap: .5rem; transition: opacity .3s ease; }
+.contact-page .contact-form[aria-busy="true"] .contact-field { opacity: .55; pointer-events: none; }
+.contact-page .contact-label { color: var(--ct-soft); font-family: "Space Grotesk", sans-serif; font-size: .72rem; font-weight: 500; line-height: 1.4; letter-spacing: .16em; text-transform: uppercase; transition: color .3s ease; }
+.contact-page .contact-optional { letter-spacing: .08em; opacity: .75; text-transform: none; }
+.contact-page .contact-field:focus-within .contact-label { color: var(--paint-cyan); }
+.contact-page .contact-control { position: relative; display: grid; }
+/* A control: a quiet field that brightens with focus, while a line of light is drawn along its foot. */
+.contact-page .contact-input { min-height: 3rem; padding: .8rem 1rem; border: 1px solid rgba(160, 200, 240, .2); border-radius: .625rem; background-color: rgba(1, 11, 31, .6); color: var(--paint-white-short); font-size: 1rem; line-height: 1.5; transition: border-color .3s ease, background-color .3s ease, box-shadow .3s ease; }
+.contact-page .contact-input::placeholder { color: rgba(175, 195, 219, .5); }
+.contact-page .contact-input:hover { border-color: rgba(160, 200, 240, .36); }
+.contact-page .contact-input:focus { border-color: rgba(35, 199, 255, .65); outline: none; background-color: rgba(4, 22, 48, .9); box-shadow: 0 0 0 4px rgba(35, 199, 255, .1); }
+/* The keyboard's own ring, with the field's corners kept against the site-wide focus radius. */
+.contact-page .contact-input:focus-visible { border-radius: .625rem; outline: 2px solid rgba(35, 199, 255, .6); outline-offset: 2px; }
+.contact-page textarea.contact-input { min-height: 9.5rem; resize: vertical; }
+.contact-page select.contact-input { padding-right: 2.75rem; appearance: none; cursor: pointer; }
+/* Until a service is chosen the list shows its prompt, in the colour of a placeholder. */
+.contact-page select.contact-input:invalid { color: rgba(175, 195, 219, .5); }
+.contact-page select.contact-input option { background: var(--paint-panel); color: var(--paint-white-short); }
+.contact-page .contact-select-arrow { position: absolute; top: 50%; right: 1rem; width: 1.05rem; height: 1.05rem; margin-top: -.525rem; color: var(--paint-cyan); pointer-events: none; transition: transform .3s var(--ct-ease); }
+.contact-page .contact-control:focus-within .contact-select-arrow { transform: rotate(180deg); }
+.contact-page .contact-control-line { position: absolute; right: .7rem; bottom: 0; left: .7rem; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--paint-cyan), #b9efff); pointer-events: none; transform: scaleX(0); transform-origin: left; transition: transform .55s var(--ct-ease); }
+.contact-page .contact-control:focus-within .contact-control-line { transform: scaleX(1); }
+.contact-page .contact-field.is-invalid .contact-input { border-color: rgba(252, 165, 165, .75); }
+.contact-page .contact-field.is-invalid .contact-control-line { background: #fca5a5; }
+.contact-page .contact-error { display: flex; align-items: flex-start; gap: .4rem; color: #fecaca; font-size: .875rem; line-height: 1.45; }
+.contact-page .contact-error svg { width: 1.05rem; height: 1.05rem; flex-shrink: 0; margin-top: .1rem; }
+.contact-page .contact-form-foot { display: grid; justify-items: start; gap: 1rem; margin-top: 1.75rem; padding-top: 1.5rem; border-top: 1px solid var(--ct-line); }
+.contact-page .contact-form-alert { color: #fecaca; font-size: .95rem; line-height: 1.6; }
+.contact-page .contact-form-alert a { color: var(--paint-white-short); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+/* The send button and the way to the booking page, at the two ends of one row. Where the form is too narrow for both, each takes a row
+   of its own (the foot measures itself, as the form is narrow on wide screens too, beside the text). */
+.contact-page .contact-form-foot { container-type: inline-size; }
+.contact-page .contact-form-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1rem; width: 100%; }
+@container (max-width: 33rem) {
+  .contact-page .contact-form-actions > * { flex: 1 1 100%; }
+}
+.contact-page .contact-submit { min-width: 15rem; }
+.contact-page .contact-submit:disabled { opacity: .8; }
+.contact-page .contact-submit svg { transition: transform .4s var(--ct-ease); }
+.contact-page .contact-submit:not(:disabled):is(:hover, :focus-visible) svg { transform: translateX(4px); }
+.contact-page .contact-spinner { width: 1rem; height: 1rem; border: 2px solid rgba(1, 11, 31, .3); border-top-color: var(--paint-navy); border-radius: 50%; animation: contact-spin .8s linear infinite; }
+@keyframes contact-spin { to { transform: rotate(360deg); } }
+.contact-page .contact-form-note { color: var(--ct-soft); font-size: .8125rem; line-height: 1.6; }
+.contact-page .contact-form-note a { color: var(--ct-text); text-decoration: underline; text-underline-offset: 3px; }
+.contact-page .contact-form-note a:is(:hover, :focus-visible) { color: var(--paint-cyan); }
+
+/* Sent: a ring and a tick are drawn, then the words. */
+.contact-page .contact-sent { display: grid; align-content: center; justify-items: center; gap: 1rem; text-align: center; }
+.contact-page .contact-sent:focus-visible { outline: none; }
+.contact-page .contact-sent-mark { width: 3.5rem; height: 3.5rem; fill: none; stroke: var(--paint-cyan); stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; }
+.contact-page .contact-sent-mark > * { stroke-dasharray: 1; animation: contact-draw .9s cubic-bezier(.4, 0, .2, 1) both; }
+.contact-page .contact-sent-mark path { animation-delay: .55s; animation-duration: .5s; }
+@keyframes contact-draw { from { stroke-dashoffset: 1; } }
+.contact-page .contact-sent .contact-copy { max-width: 28rem; }
+.contact-page .contact-sent > :is(h3, p, button) { animation: contact-panel-in .7s var(--ct-ease) .5s both; }
+
+/* ---------- Wider screens ---------- */
+@screen sm {
+  .contact-page .contact-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .contact-page .contact-field.is-wide { grid-column: 1 / -1; }
+}
+
+@screen lg {
+  .contact-page .contact-head.has-intro { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); align-items: end; gap: 4rem; }
+  .contact-page .contact-head.has-intro .contact-head-intro { justify-self: end; }
+  /* The map takes the left; the countries and the chosen office stand beside it. */
+  .contact-page .contact-presence-stage { grid-template: "map tabs" auto "map panel" 1fr / minmax(0, 1.6fr) minmax(21rem, 1fr); align-items: start; gap: 1.25rem clamp(2rem, 4vw, 4rem); }
+  .contact-page .contact-tabs { grid-area: tabs; }
+  .contact-page .contact-map { grid-area: map; align-self: center; }
+  .contact-page .contact-office-panel { grid-area: panel; }
+  .contact-page .contact-enquiry-grid { grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); align-items: start; gap: clamp(3rem, 6vw, 6rem); }
+}
+
+/* ---------- Smaller screens ---------- */
+@screen md-down {
+  .contact-page .contact-hero-action { width: 100%; }
+  .contact-page .contact-map-link { stroke-width: 2.2; }
+  .contact-page .contact-map-glint { stroke-width: 4; }
+  .contact-page .contact-map-country { stroke-width: 1.6; }
+  .contact-page .contact-submit { width: 100%; min-width: 0; }
+}
+
+@screen phone-down {
+  .contact-page .contact-hero-inner { min-height: max(34rem, min(100svh, 48rem)); padding-top: 6.5rem; }
+  /* Under its flag, a country's name has the room it needs. */
+  .contact-page .contact-tab { min-height: 3.75rem; flex-direction: column; gap: .4rem; padding-inline: .25rem; font-size: .8125rem; }
+  /* The map reaches the edges of the screen, where its fading edges lose nothing. */
+  .contact-page .contact-map { margin-inline: -.875rem; }
+  .contact-page .contact-map-label { font-size: .6rem; letter-spacing: .12em; }
+}
+

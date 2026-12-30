@@ -1,25 +1,28 @@
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { AnimatePresence } from 'framer-motion'
 import type { Product } from '../../types/store.types'
 import ProductCard from './ProductCard'
+import './ProductCatalog.css'
 
-export default function ProductGrid({ products, currentPage = 1 }: { products: Product[]; currentPage?: number }) {
-  const reducedMotion = useReducedMotion()
+interface ProductGridProps {
+  products: Product[]
+  /** The search in force, passed to the cards to mark the matching part of each order code. */
+  query?: string
+  onViewDetails: (product: Product) => void
+  /** Opens the quote list from a card that is on it. */
+  onOpenQuote?: () => void
+}
 
+/**
+ * The catalogue's cards. When a search, a category or a page changes what is shown, the cards that go fade out where they stand, the ones
+ * that stay glide to their new places and the new ones rise in.
+ */
+export default function ProductGrid({ products, query, onViewDetails, onOpenQuote }: ProductGridProps) {
   return (
-    <div className="relative min-h-[400px]">
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={currentPage}
-          initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -20 }}
-          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-          className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
-        >
-          {products.map((product, index) => (
-            <ProductCard key={product.id} product={product} index={index} />
-          ))}
-        </motion.div>
+    <div className="product-grid">
+      <AnimatePresence mode="popLayout">
+        {products.map((product, index) => (
+          <ProductCard key={product.id} product={product} index={index} query={query} onViewDetails={onViewDetails} onOpenQuote={onOpenQuote} />
+        ))}
       </AnimatePresence>
     </div>
   )

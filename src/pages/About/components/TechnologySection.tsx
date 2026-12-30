@@ -10,7 +10,7 @@ import SectionHeading from './SectionHeading'
  */
 export default function TechnologySection() {
   return (
-    <section className="about-section about-band about-technology" aria-labelledby="about-technology-title">
+    <section className="about-section about-technology" aria-labelledby="about-technology-title">
       <Container>
         <SectionHeading id="about-technology-title" label={technology.label} titleLines={technology.titleLines} intro={technology.intro} />
 

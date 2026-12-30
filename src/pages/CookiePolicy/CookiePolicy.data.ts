@@ -35,7 +35,7 @@ export const cookiePolicy: LegalDocument = {
       id: 'external-media',
       title: 'External media, with your permission',
       blocks: [
-        { type: 'text', text: 'The About page has an interview hosted by YouTube, a Google service. Until you allow external media, neither the video nor its preview picture is requested from YouTube.' },
+        { type: 'text', text: 'The Home and About pages show an interview hosted by YouTube, a Google service. Until you allow external media, neither the video nor its preview picture is requested from YouTube.' },
         {
           type: 'table',
           caption: 'Loaded only if you allow it',

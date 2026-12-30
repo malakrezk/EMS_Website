@@ -37,7 +37,8 @@ export const privacyPolicy: LegalDocument = {
           rows: [
             ['Quotation and order requests', 'Your first and last name, email address, phone number and delivery address, with the products, part numbers and quantities you ask for. On the cart page you can also add your company name and project notes. Each request carries a reference number and a date.'],
             ['Email and phone', 'Your contact details and whatever you tell us.'],
-            ['The Contact page form', 'Your name, email address, phone or WhatsApp number, the service you need and your message.'],
+            ['The Contact page form', 'Your name, email address, phone or WhatsApp number, the country your project is in, the service you need and your project description. You can also add your company name.'],
+            ['The consultation request page', 'Your name, company, email address, phone or WhatsApp number, the country your project is in, the service and office you choose, the date, time and time zone you ask for, and your project description. You can also add your job title. Each request carries a reference number. We email you an acknowledgement; its links hold your request in a sealed form, so that you can ask for another time or cancel.'],
             ['The cart', 'The products and quantities you choose. They are kept in your own browser and reach us only if you send a request.'],
             ['Visiting any page', 'Your IP address, browser type and the page requested. Our hosting provider, and the other providers listed below that supply parts of a page, receive these in order to deliver it.'],
           ],
@@ -80,14 +81,14 @@ export const privacyPolicy: LegalDocument = {
       id: 'service-providers',
       title: 'Who receives it',
       blocks: [
-        { type: 'text', text: 'We use the providers below to run the website. The website has no database of its own: quotation and order requests, and messages from the Contact page, are sent to us as emails.' },
+        { type: 'text', text: 'We use the providers below to run the website. The website has no database of its own: quotation and order requests, consultation requests, and messages from the Contact page, are sent to us as emails.' },
         {
           type: 'table',
           caption: 'Providers this website uses',
           columns: ['Provider', 'What it does', 'What it receives'],
           rows: [
             ['Vercel', 'Hosts the website and passes on requests and Contact page messages', 'IP address, browser details, and the contents of a request or message while it is being sent'],
-            ['Google (Gmail)', 'Sends the emails that carry requests and messages to our team', 'The contents of a request or message'],
+            ['Google (Gmail)', 'Sends the emails that carry requests and messages to our team, and our acknowledgement of a consultation request to you', 'The contents of a request or message'],
             ['Google Fonts', 'Supplies the website’s typefaces', 'IP address and browser details'],
             ['Unsplash', 'Supplies some of the photographs', 'IP address and browser details'],
             ['YouTube (Google)', 'Plays videos, only with your permission', 'IP address, browser details and what you watch'],

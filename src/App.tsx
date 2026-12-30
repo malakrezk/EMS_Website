@@ -3,6 +3,7 @@ import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import Layout from './components/layout/Layout'
 const About = lazy(() => import('./pages/About'))
 const BMS = lazy(() => import('./pages/BMS'))
+const BookConsultation = lazy(() => import('./pages/BookConsultation'))
 const Cart = lazy(() => import('./pages/Cart'))
 const Contact = lazy(() => import('./pages/Contact'))
 const CookiePolicy = lazy(() => import('./pages/CookiePolicy'))
@@ -10,6 +11,7 @@ const DigitalTwin = lazy(() => import('./pages/DigitalTwin'))
 const Home = lazy(() => import('./pages/Home'))
 const IndustryDetails = lazy(() => import('./pages/IndustryDetails'))
 const IoT = lazy(() => import('./pages/IoT'))
+const ManageConsultation = lazy(() => import('./pages/ManageConsultation'))
 const MobileApp = lazy(() => import('./pages/MobileApp'))
 const NotFound = lazy(() => import('./pages/NotFound'))
 const Partners = lazy(() => import('./pages/Partners'))
@@ -49,6 +51,8 @@ export default function App() {
     <Route path="/store" element={<Store />} />
     <Route path="/cart" element={<Cart />} />
     <Route path="/contact" element={<Contact />} />
+    <Route path="/book-consultation" element={<BookConsultation />} />
+    <Route path="/book-consultation/manage" element={<ManageConsultation />} />
     <Route path="/privacy-policy" element={<PrivacyPolicy />} />
     <Route path="/terms-of-use" element={<TermsOfUse />} />
     <Route path="/cookie-policy" element={<CookiePolicy />} />

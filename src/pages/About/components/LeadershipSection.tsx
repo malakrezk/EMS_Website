@@ -1,8 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
 import type { IconType } from 'react-icons'
 import { FaFacebookF, FaLinkedinIn } from 'react-icons/fa6'
-import { HiOutlineArrowUpRight, HiPlay } from 'react-icons/hi2'
-import ExternalVideoGate from '../../../components/consent/ExternalVideoGate'
+import { HiOutlineArrowUpRight } from 'react-icons/hi2'
+import YouTubeVideo from '../../../components/common/YouTubeVideo'
 import Container from '../../../components/layout/Container'
 import Reveal from '../../../components/ui/Reveal'
 import { leadership, type LeadershipLinkId } from '../About.data'
@@ -13,52 +12,9 @@ const { interview } = leadership
 /** The founder as EMS writes his name: with his title, wherever the name is shown or read aloud. */
 const founderName = `${leadership.honorific} ${leadership.name}`
 
-/**
- * The interview. Its preview picture is the website's own copy, so it is there for every visitor and showing it asks nothing of YouTube.
- * Play brings the video itself, which does come from YouTube: for a visitor who has not allowed external media, the request for that
- * permission (ExternalVideoGate) stands in the video's place until they give it.
- */
-function InterviewPlayer() {
-  const [started, setStarted] = useState(false)
-  const playerRef = useRef<HTMLDivElement>(null)
-
-  // The play button is gone once pressed, so focus carries on to the video, or to the request for permission standing in for it.
-  useEffect(() => {
-    if (started) playerRef.current?.querySelector<HTMLElement>('iframe, button')?.focus({ preventScroll: true })
-  }, [started])
-
-  if (!started) {
-    return (
-      <div className="about-video">
-        <button type="button" onClick={() => setStarted(true)} className="about-video-poster" aria-label={`Play interview: ${interview.title}`}>
-          <img src={interview.poster} alt="" loading="lazy" decoding="async" width={1280} height={720} />
-          <span aria-hidden="true" className="about-video-control">
-            <span className="about-video-play"><HiPlay /></span>
-            <span className="about-video-hint">Play interview</span>
-          </span>
-        </button>
-      </div>
-    )
-  }
-  return (
-    <div ref={playerRef} className="contents">
-      <ExternalVideoGate>
-        <div className="about-video">
-          <iframe
-            title={`${founderName} featured interview: ${interview.title}`}
-            src={`https://www.youtube-nocookie.com/embed/${interview.youtubeId}?autoplay=1&rel=0`}
-            allow="autoplay; encrypted-media; picture-in-picture"
-            allowFullScreen
-          />
-        </div>
-      </ExternalVideoGate>
-    </div>
-  )
-}
-
 export default function LeadershipSection() {
   return (
-    <section className="about-section" aria-labelledby="about-leadership-title">
+    <section className="about-section about-band" aria-labelledby="about-leadership-title">
       <Container>
         <SectionHeading id="about-leadership-title" label={leadership.label} titleLines={leadership.titleLines} />
 
@@ -87,7 +43,15 @@ export default function LeadershipSection() {
 
           <Reveal delay={.1}>
             <figure className="about-interview">
-              <InterviewPlayer />
+              {/* The same video as the Home page's featured podcast (components/common/YouTubeVideo). */}
+              <YouTubeVideo
+                videoId={interview.youtubeId}
+                poster={interview.poster}
+                playLabel={`Play interview: ${interview.title}`}
+                hint="Play interview"
+                frameTitle={`${founderName} featured interview: ${interview.title}`}
+                className="about-video"
+              />
               <figcaption>
                 <span className="about-tag">{interview.eyebrow}</span>
                 <span className="about-interview-title">{interview.title}</span>

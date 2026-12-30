@@ -1,0 +1,284 @@
+/* The Products page: its hero and stage, the catalogue's head and tools, the quotation drawer and the button that leads to it.
+   Everything that moves here moves by transform and opacity, and only for visitors who have not turned motion down; without motion
+   every element simply stands where its animation would have left it. */
+
+/* ---- Hero -------------------------------------------------------------------------------------------------------------------------
+   Short on purpose: the catalogue's search and categories start inside the first screen. */
+.store-hero { position: relative; display: grid; align-items: center; gap: 1rem; padding: 6.25rem 0 1.25rem; }
+.store-hero-copy { position: relative; z-index: 1; min-width: 0; }
+.store-hero-crumbs {
+  display: flex; align-items: center; gap: .5rem; font-family: "JetBrains Mono", monospace; font-size: 11px; letter-spacing: .18em;
+  text-transform: uppercase; color: theme('colors.slate.400');
+}
+.store-hero-title {
+  margin-top: 1.1rem; font-family: "Playfair Display", Georgia, serif; font-size: clamp(1.6rem, 8.4vw, 2.7rem); font-weight: 500;
+  line-height: 1.06; letter-spacing: -.02em; color: var(--paint-neutral-14);
+}
+.store-hero-line { display: block; padding-bottom: .1em; overflow: hidden; overflow: clip; white-space: nowrap; }
+.store-hero-line > span { display: inline-block; }
+.store-hero-line.is-accent > span {
+  background: linear-gradient(100deg, var(--paint-blue-40) 12%, var(--paint-teal-02) 100%); -webkit-background-clip: text; background-clip: text;
+  color: transparent; -webkit-text-fill-color: transparent;
+}
+.store-hero-text { max-width: 31rem; margin-top: 1rem; font-size: clamp(1rem, 1.3vw, 1.15rem); line-height: 1.6; color: theme('colors.slate.300'); }
+.store-hero-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.25rem; }
+.store-hero-action {
+  display: inline-flex; height: 48px; flex: 1 1 auto; align-items: center; justify-content: center; gap: .5rem; padding-inline: .9rem;
+  border-radius: .625rem; font-size: .8rem; font-weight: 700; white-space: nowrap;
+}
+.store-hero-action:focus-visible { border-radius: .625rem; }
+.store-hero-action svg { width: 1rem; height: 1rem; transition: transform .3s ease; }
+.store-hero-action:hover svg { transform: translateY(2px); }
+.store-hero-secondary { border: 1px solid rgba(255, 255, 255, .25); color: #fff; transition: border-color .3s ease, background-color .3s ease, color .3s ease, transform .3s ease; }
+.store-hero-secondary:hover { border-color: var(--paint-accent); background: rgba(50, 169, 245, .08); color: var(--paint-accent); transform: translateY(-2px); }
+.store-hero-partner { display: flex; width: fit-content; align-items: center; gap: .5rem; margin-top: 1.1rem; font-size: 11px; font-weight: 600; color: var(--paint-muted); }
+/* On a phone the stage is held narrower than the screen, which keeps the hero short enough for the catalogue to start on the first screen. */
+.store-hero-stage { position: relative; width: min(100%, 19.5rem); min-width: 0; margin-inline: auto; transform-origin: 50% 60%; }
+
+@screen sm {
+  .store-hero { padding-top: 8rem; }
+  .store-hero-action { flex: none; padding-inline: 1.4rem; }
+  .store-hero-partner { font-size: 12px; }
+}
+/* From a tablet up the words and the hardware stand side by side, which keeps the hero short enough for the catalogue to follow at once. */
+@screen md {
+  .store-hero { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; padding-bottom: 1.5rem; }
+  .store-hero-stage { width: 100%; }
+  .store-hero-actions { margin-top: 1.5rem; }
+  .store-hero-partner { margin-top: 1.4rem; }
+  .store-hero-title { font-size: clamp(1.9rem, 4.1vw, 3.7rem); }
+  .store-hero-action { padding-inline: 1.05rem; }
+}
+@screen lg {
+  .store-hero { grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); gap: 2rem; padding: 8.25rem 0 2.5rem; }
+  .store-hero-title { margin-top: 1.4rem; }
+  .store-hero-action { padding-inline: 1.4rem; }
+  .store-hero-text { margin-top: 1.25rem; }
+  .store-hero-actions { margin-top: 1.9rem; }
+  .store-hero-partner { margin-top: 1.75rem; }
+  .store-hero-stage { max-width: 41rem; margin-left: auto; }
+}
+@screen compact-desktop {
+  .store-hero { padding-top: 7rem; padding-bottom: 1.5rem; }
+  .store-hero-stage { max-width: 34rem; }
+}
+
+/* On this page the shared background's bright streaks and discs on the right are turned well down, so the hardware is lit by its own
+   stage and not by a glow behind it. */
+.store-page .projects-bg-streak { opacity: .3; }
+.store-page .projects-bg-bokeh.bokeh-4, .store-page .projects-bg-bokeh.bokeh-5 { opacity: .35; }
+
+/* ---- The stage ----------------------------------------------------------------------------------------------------------------------
+   Each piece is placed by its own measures (--left, --bottom, --height as shares of the stage, --aspect from its photograph) and shifted
+   against the pointer by its depth. The entrance and the light run on the art inside, so they never fight the pointer's shift. */
+.store-stage { --look-x: 0; --look-y: 0; position: relative; width: 100%; aspect-ratio: 1.3; }
+/* Studio light in place of a glow: a soft key light from the upper left behind the panel, a fainter fill behind the controller, and a
+   narrow pool on the floor where the hardware stands. All three end well inside the stage, so nothing spills to the screen's edge. */
+.store-stage-light {
+  position: absolute; inset: -4% 2% 14% 0; pointer-events: none;
+  background:
+    radial-gradient(44% 46% at 30% 36%, rgba(168, 220, 255, .13), transparent 72%),
+    radial-gradient(34% 40% at 72% 44%, rgba(35, 199, 255, .08), transparent 74%);
+  filter: blur(10px);
+}
+.store-stage-floor {
+  position: absolute; right: 2%; bottom: 0; left: 2%; height: 20%; pointer-events: none;
+  background: radial-gradient(46% 90% at 52% 34%, rgba(120, 205, 255, .13), rgba(34, 174, 239, .04) 55%, transparent 74%);
+}
+.store-stage-floor::before {
+  content: ""; position: absolute; top: 34%; right: 6%; left: 6%; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(143, 214, 255, .38) 32%, rgba(143, 214, 255, .38) 68%, transparent);
+}
+.store-stage-pieces { position: absolute; inset: 0; }
+.store-stage-piece {
+  position: absolute; bottom: calc(var(--bottom) * 1%); left: calc(var(--left) * 1%); height: calc(var(--height) * 1%); aspect-ratio: var(--aspect);
+  transform: translate3d(calc(var(--look-x) * var(--depth) * -12px), calc(var(--look-y) * var(--depth) * -8px), 0);
+}
+/* The shadow each piece stands on: dark and tight where it touches the floor, soft and wide around that. */
+.store-stage-piece::before {
+  content: ""; position: absolute; right: -9%; bottom: -3%; left: -9%; height: 10%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(0, 3, 12, .92), rgba(0, 4, 15, .5) 46%, transparent); filter: blur(4px);
+}
+.store-stage-piece.is-framed::before { content: none; }
+.store-stage-piece button { position: relative; display: block; width: 100%; height: 100%; cursor: pointer; }
+.store-stage-piece button:focus-visible { border-radius: 10px; outline-offset: 2px; }
+.store-stage-art { position: relative; display: block; width: 100%; height: 100%; }
+.store-stage-art img {
+  display: block; width: 100%; height: 100%; object-fit: contain;
+  /* A hairline of cyan along the cut-out's edge, as a light behind the hardware would leave, then the shadow it throws on what stands
+     behind it. The photograph itself is only given a touch more contrast. */
+  filter: contrast(1.05) drop-shadow(0 0 .6px rgba(150, 228, 255, .75)) drop-shadow(0 0 9px rgba(35, 199, 255, .13)) drop-shadow(-10px 22px 22px rgba(0, 4, 15, .62));
+  transition: transform .6s cubic-bezier(.22, 1, .36, 1);
+}
+/* A panel photographed square-on with its own white ground: the ground is trimmed at the panel's edge, and the panel stands further back. */
+.store-stage-piece.is-framed .store-stage-art { filter: drop-shadow(0 0 .6px rgba(150, 228, 255, .6)) drop-shadow(0 0 14px rgba(35, 199, 255, .1)) drop-shadow(0 26px 30px rgba(0, 4, 15, .6)); }
+.store-stage-piece.is-framed .store-stage-art img { clip-path: inset(.7% 1.5% 1.5% 1.6% round 1.8%); filter: brightness(.8) saturate(.9) contrast(1.04); }
+/* The light that passes over each piece once it has arrived, held to the piece's own outline by its photograph. */
+.store-stage-art::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background: linear-gradient(105deg, transparent 40%, rgba(200, 242, 255, .6) 50%, transparent 60%) 130% 0 / 320% 100% no-repeat;
+  -webkit-mask: var(--photo) center / contain no-repeat; mask: var(--photo) center / contain no-repeat; mix-blend-mode: screen;
+}
+.store-stage-piece.is-framed .store-stage-art::after { clip-path: inset(.7% 1.5% 1.5% 1.6% round 1.8%); }
+.store-stage-tag {
+  position: absolute; bottom: calc(100% + .4rem); left: 50%; z-index: 2; display: grid; gap: .15rem; padding: .45rem .7rem; border: 1px solid rgba(66, 199, 255, .4);
+  border-radius: 9px; background: rgba(4, 15, 34, .92); box-shadow: 0 12px 28px rgba(0, 0, 0, .45);
+  font-family: "JetBrains Mono", monospace; font-size: 10px; line-height: 1.3; letter-spacing: .04em; text-align: left; white-space: nowrap; color: var(--paint-blue-66);
+  opacity: 0; transform: translate(-50%, 6px); transition: opacity .25s ease, transform .35s cubic-bezier(.22, 1, .36, 1); pointer-events: none;
+}
+.store-stage-tag b { font-family: "Inter", sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 0; color: #fff; }
+.store-stage-piece.is-framed .store-stage-tag { bottom: auto; top: 8%; }
+.store-stage-piece button:focus-visible .store-stage-tag { opacity: 1; transform: translate(-50%, 0); }
+@media (hover: hover) {
+  .store-stage-piece button:hover .store-stage-tag { opacity: 1; transform: translate(-50%, 0); }
+  .store-stage-piece button:hover .store-stage-art img { transform: translateY(-5px); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .store-hero-line > span { animation: store-hero-line .95s cubic-bezier(.22, 1, .36, 1) both; }
+  .store-hero-line.is-accent > span { animation-delay: .12s; }
+  .store-hero-rise { animation: store-hero-rise .8s cubic-bezier(.22, 1, .36, 1) both; }
+  .store-hero-text { animation-delay: .28s; }
+  .store-hero-actions { animation-delay: .38s; }
+  .store-hero-partner { animation-delay: .48s; }
+  .store-stage-light, .store-stage-floor { animation: store-stage-fade 1.4s ease-out both; }
+  .store-stage-piece::before { animation: store-stage-fade .8s ease-out both; animation-delay: calc(.55s + var(--order) * .15s); }
+  .store-stage-art { animation: store-stage-rise 1s cubic-bezier(.22, 1, .36, 1) both; animation-delay: calc(.25s + var(--order) * .15s); }
+  .store-stage-piece.is-dock .store-stage-art { animation-name: store-stage-dock; }
+  .store-stage-piece.is-fade .store-stage-art { animation-name: store-stage-back; animation-duration: 1.3s; }
+  /* Filled backwards only: once the light has passed, its layer goes back to nothing and is no longer drawn. */
+  .store-stage-art::after { animation: store-stage-sheen 1.5s cubic-bezier(.4, 0, .2, 1) backwards; animation-delay: calc(1.45s + var(--order) * .12s); }
+  /* Once in place each piece rises and falls a few pixels, the nearer ones a little more, each from its own point in the cycle. */
+  .store-stage-piece button { animation: store-stage-float calc(7s + var(--depth) * 1.6s) ease-in-out calc(2.4s - var(--drift) * 1s) infinite alternate both; }
+}
+@keyframes store-hero-line { from { opacity: 0; transform: translateY(105%); } }
+@keyframes store-hero-rise { from { opacity: 0; transform: translateY(16px); } }
+@keyframes store-stage-fade { from { opacity: 0; } }
+@keyframes store-stage-rise { from { opacity: 0; transform: translateY(34px) scale(.97); } }
+@keyframes store-stage-dock { from { opacity: 0; transform: translateX(13%); } }
+@keyframes store-stage-back { from { opacity: 0; transform: translateY(12px) scale(.96); } }
+@keyframes store-stage-float { from { transform: translate3d(0, calc(var(--depth) * 2px + 1.5px), 0); } to { transform: translate3d(0, calc(var(--depth) * -2px - 1.5px), 0); } }
+@keyframes store-stage-sheen { 0% { opacity: 1; background-position: 130% 0; } 100% { opacity: 1; background-position: -40% 0; } }
+
+/* ---- Catalogue head and tools ------------------------------------------------------------------------------------------------------ */
+.store-catalog { position: relative; padding-top: 1.75rem; scroll-margin-top: 5.5rem; }
+/* The line the hero hands over on. */
+.store-catalog::before {
+  content: ""; position: absolute; top: 0; right: 0; left: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(66, 199, 255, .5) 28%, rgba(43, 199, 190, .4) 72%, transparent);
+}
+.store-eyebrow { font-family: "JetBrains Mono", monospace; font-size: 10px; font-weight: 700; letter-spacing: .26em; text-transform: uppercase; color: var(--paint-accent); }
+.store-catalog-status { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1rem; min-height: 40px; margin-block: 2rem 1.5rem; }
+.store-catalog-tools { display: flex; align-items: center; gap: 1rem; margin-left: auto; }
+.store-empty { padding: 3rem 1.5rem; border: 1px solid rgba(143, 185, 214, .14); border-radius: 16px; background: rgba(7, 24, 46, .8); text-align: center; }
+.store-empty-action {
+  display: inline-flex; min-height: 44px; align-items: center; padding-inline: 1.25rem; border: 1px solid rgba(255, 255, 255, .25); border-radius: 10px;
+  font-size: 13px; font-weight: 700; color: #fff; transition: border-color .3s ease, background-color .3s ease, color .3s ease;
+}
+.store-empty-action:hover { border-color: var(--paint-accent); background: rgba(50, 169, 245, .08); color: var(--paint-blue-60); }
+.store-empty-action.is-quiet { border-color: transparent; color: var(--paint-blue-48); }
+.store-empty-action:focus-visible { border-radius: 10px; }
+
+/* A phone's browser zooms into a field whose text is smaller than 16px. */
+@screen phone-down {
+  .store-search-input { font-size: 16px; }
+  .store-search-input::placeholder { font-size: 14px; }
+}
+@screen md {
+  .store-catalog { padding-top: 2.25rem; }
+}
+/* ---- The way to the quote list, in the catalogue's toolbar while the list holds something ------------------------------------------------ */
+.store-quote-link {
+  display: inline-flex; height: 40px; align-items: center; gap: .45rem; padding-inline: .7rem; border: 1px solid rgba(66, 199, 255, .45); border-radius: 10px;
+  background: rgba(35, 199, 255, .1); font-size: 12px; font-weight: 700; white-space: nowrap; color: #fff; transition: background-color .25s ease, border-color .25s ease;
+}
+.store-quote-link:hover { border-color: var(--paint-cyan); background: rgba(35, 199, 255, .2); }
+.store-quote-link:focus-visible { border-radius: 10px; }
+.store-quote-link svg { width: 1.1rem; height: 1.1rem; flex: none; color: var(--paint-cyan); }
+.store-quote-link-text { display: none; }
+.store-quote-link-count {
+  display: grid; min-width: 18px; height: 18px; place-items: center; padding-inline: 4px; border-radius: 999px;
+  background: var(--paint-cyan); font-size: 10px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; color: var(--paint-navy);
+}
+@screen sm { .store-quote-link-text { display: inline; } }
+@media (prefers-reduced-motion: no-preference) { .store-quote-link-count { animation: quote-pop .5s cubic-bezier(.3, 1.7, .5, 1); } }
+@keyframes quote-pop { from { transform: scale(.4); } }
+
+/* ---- The quotation drawer ---------------------------------------------------------------------------------------------------------- */
+.quote-overlay {
+  position: fixed; inset: 0; z-index: 100; display: flex; justify-content: flex-end; background: rgba(1, 8, 22, .74);
+  -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+}
+.quote-drawer {
+  display: flex; width: 100%; max-width: 31rem; height: 100%; flex-direction: column; border-left: 1px solid rgba(143, 185, 214, .2); outline: none; color: #fff;
+  background: linear-gradient(180deg, var(--paint-blue-26) 0, var(--paint-panel) 15rem, var(--paint-blue-08) 100%); box-shadow: -30px 0 80px rgba(0, 0, 0, .5);
+}
+.quote-drawer-head { position: relative; flex: none; padding: 1.25rem 4rem 1rem 1.25rem; border-bottom: 1px solid rgba(255, 255, 255, .08); }
+.quote-drawer-close {
+  position: absolute; top: .9rem; right: .9rem; display: grid; width: 2.75rem; height: 2.75rem; place-items: center; border: 1px solid rgba(255, 255, 255, .14);
+  border-radius: 50%; color: #fff; transition: background-color .25s ease, border-color .25s ease;
+}
+.quote-drawer-close:hover { border-color: rgba(66, 199, 255, .6); background: rgba(255, 255, 255, .08); }
+.quote-drawer-close:focus-visible { border-radius: 50%; }
+.quote-drawer-close svg { width: 1.25rem; height: 1.25rem; }
+.quote-drawer-title { margin-top: .45rem; outline: none; font-family: "Playfair Display", Georgia, serif; font-size: 1.5rem; font-weight: 500; line-height: 1.2; }
+.quote-steps { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; margin-top: .9rem; font-size: 11.5px; font-weight: 600; color: theme('colors.slate.500'); }
+.quote-steps li { display: flex; align-items: center; gap: .45rem; transition: color .3s ease; }
+.quote-steps li span {
+  display: grid; width: 1.35rem; height: 1.35rem; place-items: center; border: 1px solid currentColor; border-radius: 50%; font-size: 10px; font-weight: 700;
+  transition: background-color .3s ease, border-color .3s ease, color .3s ease;
+}
+.quote-steps li.is-done { color: var(--paint-blue-66); }
+.quote-steps li[aria-current="step"] { color: #fff; }
+.quote-steps li[aria-current="step"] span { border-color: var(--paint-cyan); background: var(--paint-cyan); color: var(--paint-navy); }
+.quote-drawer-view { display: flex; min-height: 0; flex: 1; flex-direction: column; }
+.quote-drawer-body { min-height: 0; flex: 1; padding: 1.25rem; overflow-y: auto; overscroll-behavior: contain; }
+.quote-drawer-foot {
+  display: grid; flex: none; gap: .8rem; padding: 1rem 1.25rem max(1rem, env(safe-area-inset-bottom)); border-top: 1px solid rgba(255, 255, 255, .08);
+  background: rgba(4, 15, 34, .88);
+}
+.quote-total { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; font-size: 12.5px; color: var(--paint-muted); }
+.quote-total strong { font-family: "JetBrains Mono", monospace; font-size: 14px; font-weight: 700; color: var(--paint-blue-60); }
+.quote-action { display: inline-flex; width: 100%; min-height: 48px; align-items: center; justify-content: center; gap: .5rem; padding: .7rem 1.25rem; border-radius: 11px; font-size: 13.5px; font-weight: 700; }
+.quote-action:focus-visible { border-radius: 11px; }
+.quote-action:disabled { opacity: .75; }
+.quote-action svg { width: 1.05rem; height: 1.05rem; }
+.quote-error { padding: .7rem .85rem; border: 1px solid rgba(252, 165, 165, .35); border-radius: 10px; background: rgba(127, 29, 29, .28); font-size: 13px; line-height: 1.5; color: theme('colors.red.200'); }
+.quote-note { margin-top: 1rem; font-size: 12px; line-height: 1.6; color: theme('colors.slate.400'); }
+.quote-back { display: inline-flex; align-items: center; gap: .4rem; font-size: 12px; font-weight: 700; color: var(--paint-blue-48); transition: color .25s ease; }
+.quote-back:hover { color: #fff; }
+.quote-back svg { width: 1rem; height: 1rem; }
+
+.quote-items { display: grid; gap: .65rem; }
+.quote-item {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .6rem .8rem; padding: .7rem; border: 1px solid rgba(143, 185, 214, .16);
+  border-radius: 13px; background: rgba(4, 15, 34, .55);
+}
+.quote-item-photo { width: 3.5rem; height: 3.5rem; padding: 4px; border-radius: 9px; }
+.quote-item-name { display: block; overflow: hidden; font-size: 14px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; color: #fff; }
+.quote-item-code { display: block; margin-top: .15rem; font-family: "JetBrains Mono", monospace; font-size: 11px; color: var(--paint-blue-66); overflow-wrap: anywhere; }
+.quote-item-remove { display: grid; width: 2rem; height: 2rem; place-items: center; border-radius: 8px; color: theme('colors.slate.400'); transition: background-color .2s ease, color .2s ease; }
+.quote-item-remove:hover { background: rgba(248, 113, 113, .14); color: theme('colors.red.300'); }
+.quote-item-remove svg { width: 1.1rem; height: 1.1rem; }
+.quote-item-quantity { grid-column: 2 / -1; justify-self: end; height: 2.5rem; }
+.quote-list-foot { display: flex; justify-content: space-between; gap: 1rem; margin-top: .9rem; }
+
+.quote-empty, .quote-sent { padding-block: 1.5rem; text-align: center; }
+.quote-empty-mark, .quote-sent-mark { display: inline-grid; width: 4rem; height: 4rem; place-items: center; border-radius: 50%; }
+.quote-empty-mark { border: 1px solid rgba(50, 169, 245, .3); background: rgba(50, 169, 245, .1); color: var(--paint-blue-49); }
+.quote-sent-mark { background: rgba(16, 185, 129, .18); color: theme('colors.emerald.400'); }
+.quote-empty-mark svg, .quote-sent-mark svg { width: 2rem; height: 2rem; }
+.quote-sent-facts { display: grid; margin-top: 1.25rem; overflow: hidden; border: 1px solid rgba(143, 185, 214, .16); border-radius: 13px; text-align: left; }
+.quote-sent-facts > div { display: flex; justify-content: space-between; gap: 1rem; padding: .6rem .9rem; font-size: 12.5px; }
+.quote-sent-facts > div:nth-child(odd) { background: rgba(255, 255, 255, .035); }
+.quote-sent-facts dt { color: theme('colors.slate.400'); }
+.quote-sent-facts dd { font-weight: 600; color: #fff; overflow-wrap: anywhere; text-align: right; }
+.quote-sent-items { display: grid; gap: .5rem; margin-top: 1rem; text-align: left; }
+.quote-sent-items li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .6rem .9rem; border: 1px solid rgba(143, 185, 214, .12); border-radius: 11px; }
+.quote-sent-items strong { flex: none; font-family: "JetBrains Mono", monospace; font-size: 13px; color: var(--paint-blue-60); }
+@media (prefers-reduced-motion: no-preference) { .quote-sent-mark { animation: quote-pop .6s cubic-bezier(.3, 1.6, .5, 1); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .store-hero-action svg, .store-hero-secondary, .store-stage-art img, .store-stage-tag, .store-quote-link { transition: none; }
+  .store-hero-secondary:hover, .store-hero-action:hover svg, .store-stage-piece button:hover .store-stage-art img { transform: none; }
+}

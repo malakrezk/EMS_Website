@@ -14,6 +14,7 @@ export const socialProfiles: SocialProfile[] = [
   { platform: 'linkedin', label: 'LinkedIn', href: 'https://www.linkedin.com/company/engineering-management-system-ems/' },
   { platform: 'facebook', label: 'Facebook' },
   { platform: 'instagram', label: 'Instagram' },
-  { platform: 'youtube', label: 'YouTube' },
+  // EMS's channel: the one that publishes the founder's interview EMS gave (30 December 2026), as YouTube itself names it.
+  { platform: 'youtube', label: 'YouTube', href: 'https://www.youtube.com/@EMS-Technology' },
   { platform: 'email', label: 'Email', href: 'mailto:info@ems-me.com' },
 ]

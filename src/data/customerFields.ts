@@ -14,5 +14,6 @@ export const quoteFields = {
   lastName: { id: "modal-lastName", label: "Last Name", type: "text", placeholder: "e.g. Smith", required: true },
   email: { id: "modal-email", label: "Email Address", type: "email", placeholder: "name@company.com", required: true },
   phone: { id: "modal-phone", label: "Phone Number", type: "tel", placeholder: "+20 1xx xxx xxxx", required: true },
+  company: { id: "modal-company", label: "Company / Organization", type: "text", placeholder: "Company name", required: false, hint: "(Optional)" },
   address: { id: "modal-address", label: "Address / Delivery Location", type: "text", placeholder: "Company name, Street address, City, Country", required: true }
 } satisfies Record<string, CustomerFieldDefinition>

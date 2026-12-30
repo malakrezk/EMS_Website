@@ -253,7 +253,7 @@ test.describe('on a first visit', () => {
       expect(reject).toEqual(accept)
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
       // The page behind still answers: a product can be added to the cart without choosing first.
-      await page.getByRole('button', { name: 'Add to Cart', exact: true }).first().click()
+      await page.getByRole('button', { name: 'Add to Quote', exact: true }).first().click()
       await expect(page.locator('header').getByRole('link', { name: /Open cart with/ })).toBeVisible()
       await expect(banner(page)).toBeVisible()
     })

@@ -1,0 +1,18 @@
+/* A video hosted by YouTube (YouTubeVideo): the website's own preview picture under a play button, and after play the player itself.
+   The page that shows it frames it: a border or rounded corners come from the class it passes. */
+.youtube-video { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #000; }
+.youtube-video iframe { display: block; width: 100%; height: 100%; border: 0; }
+.youtube-video-poster { position: absolute; inset: 0; display: block; width: 100%; height: 100%; cursor: pointer; }
+.youtube-video-poster:focus-visible { outline-offset: -4px; }
+.youtube-video-poster img { width: 100%; height: 100%; object-fit: cover; filter: brightness(.82); transition: transform 1.2s cubic-bezier(.22, 1, .36, 1), filter .8s ease; }
+.youtube-video-poster::after { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(3, 13, 29, .78), transparent 45%); content: ''; }
+.youtube-video-poster:hover img { filter: brightness(.95); transform: scale(1.03); }
+.youtube-video-control { position: absolute; bottom: clamp(1rem, 2.5vw, 1.75rem); left: clamp(1rem, 2.5vw, 1.75rem); z-index: 1; display: inline-flex; align-items: center; gap: .875rem; }
+.youtube-video-play { display: grid; width: 52px; height: 52px; place-items: center; border: 1px solid rgba(245, 249, 255, .4); border-radius: 50%; background: rgba(245, 249, 255, .14); color: var(--paint-white-short); transition: background-color .4s ease, border-color .4s ease, color .4s ease; }
+.youtube-video-play svg { width: 18px; height: 18px; margin-left: 2px; }
+.youtube-video-poster:hover .youtube-video-play, .youtube-video-poster:focus-visible .youtube-video-play { border-color: var(--paint-cyan); background: var(--paint-cyan); color: var(--paint-navy); }
+.youtube-video-hint { color: var(--paint-white-short); font-family: "Space Grotesk", sans-serif; font-size: .75rem; font-weight: 500; letter-spacing: .2em; text-transform: uppercase; }
+
+@media (prefers-reduced-motion: reduce) {
+  .youtube-video-poster img { transition: none; }
+}

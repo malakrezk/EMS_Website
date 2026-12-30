@@ -54,6 +54,12 @@
 /* On this page the closing band's heading takes the site's heading face. */
 .about-page .about-display { font-family: "Playfair Display", Georgia, serif; font-weight: 400; letter-spacing: -.025em; }
 .about-page .about-closing-title { font-size: clamp(2.25rem, 4.2vw, 4rem); line-height: 1.1; }
+/* On this page a soft light drifts slowly behind the closing band's words. */
+.about-page .about-closing::before { position: absolute; inset: -35% -20%; z-index: -1; background: radial-gradient(30% 36% at 50% 58%, rgba(35, 199, 255, .15), transparent 70%), radial-gradient(24% 30% at 26% 34%, rgba(41, 155, 240, .12), transparent 72%), radial-gradient(22% 28% at 76% 30%, rgba(35, 199, 255, .08), transparent 72%); pointer-events: none; content: ''; }
+@media (prefers-reduced-motion: no-preference) {
+  .about-page .about-closing::before { animation: about-closing-light 22s ease-in-out infinite alternate; }
+}
+@keyframes about-closing-light { from { transform: translate3d(-4%, 3%, 0); } to { transform: translate3d(4%, -3%, 0) scale(1.06); } }
 
 /* Type */
 .about-page .about-eyebrow { gap: .75rem; color: var(--paint-cyan); }
@@ -65,7 +71,6 @@
 .about-page .about-h4 { color: var(--paint-white-short); font-size: 1rem; font-weight: 600; line-height: 1.4; }
 .about-page .about-lead { max-width: 38rem; margin-top: 1.75rem; color: rgba(235, 243, 252, .94); font-size: clamp(1.1rem, 1rem + .45vw, 1.35rem); line-height: 1.65; }
 .about-page .about-copy { color: var(--ab-text); font-size: clamp(.95rem, .9rem + .2vw, 1.0625rem); line-height: 1.75; }
-.about-page .about-lead + .about-copy { max-width: 38rem; margin-top: 1.1rem; }
 .about-page .about-tag { display: block; color: var(--paint-cyan); font-family: "Space Grotesk", sans-serif; font-size: .75rem; font-weight: 500; line-height: 1.5; letter-spacing: .2em; text-transform: uppercase; }
 .about-page .about-text-link { display: inline-flex; min-height: 44px; align-items: center; gap: .5rem; color: var(--paint-cyan); font-size: .95rem; font-weight: 600; }
 .about-page .about-text-link:hover { gap: .8rem; color: var(--paint-white-short); }
@@ -75,53 +80,85 @@
 .about-page .about-chip:hover { border-color: var(--paint-cyan); background: rgba(35, 199, 255, .08); color: var(--paint-white-short); }
 
 /* Sections */
-.about-page .about-section { position: relative; padding-block: clamp(4rem, 7.5vw, 7rem); }
+/* A section that a link on the page leads to stops a little below the top, so that its first line clears the fixed header. */
+.about-page .about-section { position: relative; padding-block: clamp(4rem, 7.5vw, 7rem); scroll-margin-top: 2.5rem; }
 .about-page .about-band { border-block: 1px solid var(--ab-line); background: rgba(255, 255, 255, .02); }
 .about-page .about-head { display: grid; gap: 1.5rem; }
 .about-page .about-head-intro { max-width: 30rem; color: var(--ab-text); font-size: clamp(1rem, .95rem + .25vw, 1.125rem); line-height: 1.75; }
 
-/* Hero */
+/* Hero. The control room fills it: the picture stands a little taller than the section, so that it can drift down as the page is scrolled
+   (HeroSection); a shade keeps the words legible, and over it a soft light moves slowly across the room. */
 .about-page .about-hero { position: relative; isolation: isolate; overflow: hidden; border-bottom: 1px solid var(--ab-line); background: var(--paint-navy); }
-.about-page .about-hero-image { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 70% center; }
+.about-page .about-hero-image { position: absolute; top: -8%; right: 0; left: 0; z-index: -3; width: 100%; height: 116%; object-fit: cover; object-position: 70% center; }
 .about-page .about-hero-shade {
-  position: absolute; inset: 0; z-index: -1;
+  position: absolute; inset: 0; z-index: -2;
   background:
     linear-gradient(90deg, rgba(3, 13, 29, .97) 0%, rgba(3, 13, 29, .88) 40%, rgba(3, 13, 29, .5) 72%, rgba(3, 13, 29, .4) 100%),
     linear-gradient(0deg, rgba(3, 13, 29, .96) 0%, rgba(3, 13, 29, .3) 34%, transparent 62%, rgba(3, 13, 29, .5) 100%);
 }
+.about-page .about-hero-light { position: absolute; inset: -25%; z-index: -1; background: radial-gradient(34% 38% at 66% 40%, rgba(35, 199, 255, .16), transparent 70%), radial-gradient(28% 32% at 34% 72%, rgba(41, 155, 240, .12), transparent 72%); pointer-events: none; }
 .about-page .about-hero-inner { display: flex; min-height: min(840px, 100svh); flex-direction: column; justify-content: space-between; gap: 3rem; padding-top: 7.5rem; padding-bottom: 0; }
 .about-page .about-hero-copy { max-width: 62rem; margin-block: auto; }
 .about-page .about-breadcrumb { display: flex; align-items: center; gap: .7rem; margin-bottom: 2rem; color: var(--ab-soft); font-family: "Space Grotesk", sans-serif; font-size: .72rem; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; }
 .about-page .about-breadcrumb a:hover { color: var(--paint-white-short); }
 .about-page .about-breadcrumb [aria-current] { color: var(--paint-cyan); }
-.about-page .about-hero-title { margin-top: 1.25rem; font-family: "Playfair Display", Georgia, serif; font-size: clamp(2.1rem, 1.15rem + 3.1vw, 3.75rem); font-weight: 400; line-height: 1.1; letter-spacing: -.025em; text-wrap: balance; }
-.about-page .about-hero-title > span { display: block; }
+.about-page .about-hero-title { margin-top: 1.25rem; font-family: "Playfair Display", Georgia, serif; font-size: clamp(1.85rem, 1.1rem + 2.4vw, 3.1rem); font-weight: 400; line-height: 1.1; letter-spacing: -.025em; text-wrap: balance; }
+/* Each line of the headline stands in a mask of its own, to rise out of it; the mask reaches below the line for the letters' tails. */
+.about-page .about-hero-line { display: block; overflow: hidden; margin-bottom: -.18em; padding-bottom: .18em; }
+.about-page .about-hero-line-text { display: block; }
 .about-page .about-hero-title .is-accent { color: var(--paint-accent); }
-.about-page .about-hero-lead { max-width: 40rem; margin-top: 1.6rem; color: rgba(226, 236, 247, .92); font-size: clamp(1.05rem, 1rem + .4vw, 1.3rem); line-height: 1.65; }
+/* The coloured line is painted with a band of light in its colour, which passes along it once after the line has risen. */
+.about-page .about-hero-title .is-accent .about-hero-line-text { background: linear-gradient(100deg, var(--paint-accent) 0 40%, #d6f4ff 50%, var(--paint-accent) 60% 100%) 0 0 / 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+.about-page .about-hero-lead { max-width: 36rem; margin-top: 2.2rem; color: rgba(226, 236, 247, .92); font-size: clamp(.975rem, .93rem + .25vw, 1.125rem); line-height: 1.7; }
 .about-page .about-hero-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2.1rem; }
 .about-page .about-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid rgba(222, 234, 246, .2); }
 .about-page .about-fact { display: grid; align-content: start; gap: .45rem; padding: 1.25rem 1rem 1.4rem 0; }
 .about-page .about-fact:nth-child(n + 3) { border-top: 1px solid var(--ab-line); }
 .about-page .about-fact dt { color: var(--paint-cyan); font-family: "Space Grotesk", sans-serif; font-size: .7rem; font-weight: 500; letter-spacing: .2em; text-transform: uppercase; }
 .about-page .about-fact dd { color: var(--paint-white-short); font-size: clamp(.95rem, .9rem + .25vw, 1.1rem); font-weight: 500; line-height: 1.45; }
+@media (prefers-reduced-motion: no-preference) {
+  .about-page .about-hero-light { animation: about-hero-light 18s ease-in-out infinite alternate; }
+  .about-page .about-hero-title .is-accent .about-hero-line-text { animation: about-hero-sheen 2.4s cubic-bezier(.4, 0, .2, 1) 1.2s both; }
+}
+@keyframes about-hero-light { from { transform: translate3d(-3%, 2%, 0); } to { transform: translate3d(4%, -3%, 0) scale(1.08); } }
+@keyframes about-hero-sheen { from { background-position: 100% 0; } to { background-position: 0 0; } }
 
-/* Who we are */
-.about-page .about-story { display: grid; gap: 3rem; }
-.about-page .about-principles { display: grid; gap: 1rem; margin-top: 2.5rem; }
-.about-page .about-principles .about-panel { padding: 1.5rem; }
-.about-page .about-principles .about-copy { margin-top: .6rem; }
-.about-page .about-figure { position: relative; height: 100%; min-height: 0; margin: 0; overflow: hidden; border: 1px solid var(--ab-border); border-radius: 18px; background: var(--paint-panel); aspect-ratio: 4 / 3; }
-.about-page .about-figure img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 0 30%; }
-/* The right edge fades out, where the wall's small print would be cut off mid-word. */
-.about-page .about-figure::after { position: absolute; inset: 0; background: linear-gradient(90deg, transparent 62%, rgba(3, 13, 29, .82) 100%), linear-gradient(0deg, rgba(3, 13, 29, .9), rgba(3, 13, 29, .05) 48%); content: ''; }
-.about-page .about-figure figcaption { position: absolute; right: 1.5rem; bottom: 1.5rem; left: 1.5rem; z-index: 1; display: grid; gap: .3rem; padding-left: 1rem; border-left: 1px solid var(--paint-cyan); color: rgba(235, 243, 252, .92); font-size: .95rem; line-height: 1.5; }
+/* Who we are (StorySection). Two lines and a sentence beside one picture, and under them three facts in a ruled row, parted by thin
+   upright lines. Each line of the heading stands in a mask of its own, to rise out of it. Below come the mission and vision, side by side,
+   and the values in one ruled row. */
+.about-page .about-story { display: grid; gap: 2.75rem; }
+.about-page .about-story-line { overflow: hidden; margin-bottom: -.18em; padding-bottom: .18em; }
+.about-page .about-story-line-text { display: block; }
+.about-page .about-story-lead { max-width: 29rem; margin-top: 1.6rem; color: var(--ab-text); font-size: clamp(1rem, .96rem + .22vw, 1.125rem); line-height: 1.75; }
+.about-page .about-story-more { margin-top: 1.35rem; }
+.about-page .about-story-link { display: inline-flex; min-height: 44px; align-items: center; gap: .7rem; color: rgba(235, 243, 252, .92); font-family: "Space Grotesk", sans-serif; font-size: .74rem; font-weight: 500; letter-spacing: .2em; text-decoration: underline 1px rgba(160, 200, 240, .4); text-transform: uppercase; text-underline-offset: .6em; transition: color .3s ease, text-decoration-color .3s ease; }
+.about-page .about-story-link svg { width: 14px; height: 14px; flex-shrink: 0; color: var(--paint-cyan); transition: transform .4s cubic-bezier(.22, 1, .36, 1); }
+.about-page .about-story-link:hover { color: var(--paint-white-short); text-decoration-color: var(--paint-cyan); }
+.about-page .about-story-link:hover svg { transform: translate3d(0, 3px, 0); }
+.about-page .about-highlights { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: clamp(2.75rem, 5vw, 4.5rem); border-top: 1px solid var(--ab-line); }
+.about-page .about-highlight { position: relative; display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: .6rem; padding: 1.5rem .75rem 0 0; }
+.about-page .about-highlight + .about-highlight { padding-left: clamp(.75rem, 2.5vw, 2.25rem); }
+.about-page .about-highlight + .about-highlight::before { position: absolute; top: 1.5rem; bottom: 0; left: 0; width: 1px; background: var(--ab-line); content: ''; }
+.about-page .about-highlight dd { color: var(--paint-white-short); font-family: "Playfair Display", Georgia, serif; font-size: clamp(1.7rem, 1.1rem + 2.6vw, 3.1rem); font-variant-numeric: lining-nums tabular-nums; line-height: 1; letter-spacing: -.015em; }
+.about-page .about-highlight dt { color: var(--ab-soft); font-family: "Space Grotesk", sans-serif; font-size: .7rem; font-weight: 500; line-height: 1.5; letter-spacing: .2em; text-transform: uppercase; }
+/* A picture that a mask draws back from (MaskedFigure). It stands a little taller than its frame, to drift in it as the page is scrolled. */
+.about-page .about-masked { position: relative; margin: 0; overflow: hidden; border-radius: 16px; background: var(--paint-panel); aspect-ratio: 4 / 3; }
+.about-page .about-masked img { position: absolute; top: -5%; left: 0; width: 100%; height: 110%; object-fit: cover; }
+.about-page .about-masked.is-still img { top: 0; height: 100%; }
+/* The "Who we are" picture is a project's screen, seen whole: in its own proportions, squarely framed by a hairline, without shadow or glow. */
+.about-page .about-story-figure { border: 1px solid var(--ab-line); border-radius: 3px; aspect-ratio: 1672 / 941; }
+.about-page .about-principles { display: grid; gap: 2.25rem; margin-top: clamp(3rem, 5.5vw, 5rem); }
+.about-page .about-principle { padding-top: 1.6rem; border-top: 1px solid var(--ab-line); }
+.about-page .about-principle .about-number { margin-bottom: .85rem; }
+.about-page .about-principle .about-copy { max-width: 34rem; margin-top: .7rem; }
 
 /* Our history, a timeline (components/HistoryTimeline). Each year stands in large numerals of lit glass, a point of light marks it on a rail
    that runs through the dates, and what happened then is told beside it. As a step comes into view (is-entered) the rail is drawn through
    it, its point lights, the year's digits roll up out of their masks one after another and the text follows. One under another, the rail
-   runs down the left of the steps; side by side (@screen md) it runs across under the years, drawn on from each step to the next. */
-.about-page .about-history { margin-top: clamp(3rem, 5vw, 4.5rem); }
-.about-page .about-history-list { display: grid; margin-top: 1.75rem; }
+   runs down the left of the steps; side by side (@screen md) it runs across under the years, drawn on from each step to the next. Under
+   each date stands its picture, a photograph or the map with that date's city marked, which a mask draws back from in its turn. */
+.about-page .about-history { margin-top: 3rem; }
+.about-page .about-history-list { display: grid; }
 .about-page .about-history-step { --at: 0s; --draw: .7s; --undrawn: scaleY(0); --year: clamp(2.75rem, 12vw, 3.5rem); --point: .8125rem; position: relative; display: grid; align-content: start; gap: .85rem; padding: 0 0 2.75rem 2.25rem; }
 .about-page .about-history-step:last-child { padding-bottom: 0; }
 .about-page .about-history-year { display: flex; justify-self: start; font-variant-numeric: lining-nums tabular-nums; font-family: "Playfair Display", Georgia, serif; font-size: var(--year); line-height: 1; letter-spacing: -.02em; filter: drop-shadow(0 0 1.4rem rgba(35, 199, 255, .3)); transition: filter .4s ease; }
@@ -136,6 +173,18 @@
 /* One ring of light leaves the point as it lights. */
 .about-page .about-history-point::after { position: absolute; inset: 0; border: 1px solid rgba(35, 199, 255, .8); border-radius: 50%; opacity: 0; content: ''; }
 .about-page .about-history-step .about-copy { max-width: 26rem; }
+.about-page .about-history-title { color: var(--paint-white-short); font-family: "Playfair Display", Georgia, serif; font-size: clamp(1.2rem, 1.5vw, 1.45rem); font-weight: 500; line-height: 1.25; letter-spacing: -.01em; }
+.about-page .about-history-plate { position: relative; max-width: 26rem; margin: .4rem 0 0; overflow: hidden; border: 1px solid var(--ab-border); border-radius: 12px; background: #04142b; aspect-ratio: 16 / 10; clip-path: inset(0 0 0 0); }
+.about-page .about-history-plate > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* A partner's mark: its own logo, in its own colours, straight on the plate's navy, a cyan glow rising behind it. */
+.about-page .about-plate-mark { background: radial-gradient(ellipse 70% 80% at 50% 110%, rgba(35, 199, 255, .28), transparent 70%), linear-gradient(160deg, #0a2447, #04142b); }
+.about-page .about-plate-mark > span { display: flex; align-items: center; justify-content: center; }
+.about-page .about-plate-mark img { width: 64%; height: auto; }
+/* On a plate the land is one unmarked shape; only the city is marked. */
+.about-page .about-plate-map path { fill: #12315a; stroke: #12315a; stroke-width: .8; }
+.about-page .about-plate-ring { fill: rgba(35, 199, 255, .12); stroke: rgba(35, 199, 255, .6); stroke-width: 1; }
+.about-page .about-plate-dot { fill: #fff; stroke: var(--paint-cyan); stroke-width: 2.5; }
+.about-page .about-plate-name { fill: var(--paint-white-short); font-family: "Space Grotesk", sans-serif; font-size: 11px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; }
 @media (hover: hover) {
   .about-page .about-history-step:hover .about-history-year { filter: drop-shadow(0 0 1.9rem rgba(35, 199, 255, .55)); }
 }
@@ -144,6 +193,10 @@
   .about-page .about-history-rail::before { transition: transform var(--draw) linear var(--at); }
   .about-page .about-history-point { transition: transform .55s cubic-bezier(.34, 1.56, .64, 1) var(--at), opacity .3s ease var(--at); }
   .about-page .about-history-step .about-copy { transition: opacity .7s ease, transform .7s cubic-bezier(.22, 1, .36, 1); transition-delay: calc(var(--at) + .45s); }
+  .about-page .about-history-title { transition: opacity .7s ease, transform .7s cubic-bezier(.22, 1, .36, 1); transition-delay: calc(var(--at) + .35s); }
+  .about-page .about-history-plate { transition: clip-path 1.1s cubic-bezier(.22, 1, .36, 1) calc(var(--at) + .6s); }
+  .about-page .about-history-step:not(.is-entered) .about-history-title { opacity: 0; transform: translate3d(0, .75rem, 0); }
+  .about-page .about-history-step:not(.is-entered) .about-history-plate { clip-path: inset(0 100% 0 0); }
   .about-page .about-history-step:not(.is-entered) .about-history-digit > span { opacity: 0; transform: translate3d(0, 105%, 0); }
   .about-page .about-history-step:not(.is-entered) .about-history-rail::before { transform: var(--undrawn); }
   .about-page .about-history-step:not(.is-entered) .about-history-point { opacity: 0; transform: scale(0); }
@@ -169,24 +222,78 @@
 .about-page .about-solution-arrow { width: 1rem; height: 1rem; flex-shrink: 0; margin-top: .3rem; color: var(--ab-soft); transition: color .3s ease, transform .3s ease; }
 .about-page .about-solution:hover { background: rgba(35, 199, 255, .05); }
 .about-page .about-solution:hover .about-solution-arrow { color: var(--paint-cyan); transform: translate(2px, -2px); }
-.about-page .about-sectors { display: grid; gap: 1rem; margin-top: 2.5rem; }
-.about-page .about-sector-list { display: flex; flex-wrap: wrap; gap: .6rem; }
+/* The sectors: six cells of one ruled panel, each a sector's icon, its place in the list, its name and the systems EMS brings to it.
+   They are read, not pressed, so nothing about them answers the pointer. Each cell draws the rule to its right and below it, and the
+   panel trims the ones that fall on its own edge, so the same rules serve two, three or six columns. */
+.about-page .about-sectors { display: grid; gap: 1.25rem; margin-top: clamp(2.5rem, 4vw, 3.5rem); }
+.about-page .about-sector-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: hidden; border: 1px solid var(--ab-border); border-radius: 14px; background: var(--ab-panel); }
+.about-page .about-sector-list > li { display: grid; box-shadow: 1px 0 0 var(--ab-line), 0 1px 0 var(--ab-line); }
+.about-page .about-sector { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; gap: .9rem .75rem; height: 100%; padding: 1.1rem 1rem 1.2rem; }
+.about-page .about-sector-badge { display: grid; width: 2.5rem; height: 2.5rem; place-items: center; border: 1px solid rgba(35, 199, 255, .28); border-radius: 11px; background: rgba(35, 199, 255, .08); color: var(--paint-cyan); }
+.about-page .about-sector-badge svg { width: 1.25rem; height: 1.25rem; }
+.about-page .about-sector-number { justify-self: end; color: var(--ab-soft); font-family: "JetBrains Mono", monospace; font-size: .72rem; line-height: 1.5; letter-spacing: .12em; }
+.about-page .about-sector-name { grid-column: 1 / -1; color: var(--paint-white-short); font-size: 1.05rem; font-weight: 600; line-height: 1.3; }
+/* A dot stands before every system, in the room to its left. The row starts that much further left and is trimmed there, so the dot of
+   whichever system begins a line is never seen and none is left hanging at a line's end. */
+.about-page .about-sector-tags { display: flex; flex-wrap: wrap; grid-column: 1 / -1; margin: -.5rem 0 0 -1rem; clip-path: inset(0 0 0 1rem); color: var(--ab-soft); font-family: "JetBrains Mono", monospace; font-size: .68rem; line-height: 1.7; letter-spacing: .06em; }
+.about-page .about-sector-tags > span { position: relative; padding-left: 1rem; white-space: nowrap; }
+.about-page .about-sector-tags > span::before { position: absolute; top: 50%; left: .4rem; width: 3px; height: 3px; margin-top: -1.5px; border-radius: 50%; background: var(--paint-cyan); opacity: .65; content: ''; }
 
-/* Where we work */
-.about-page .about-route { --marker: 3.25rem; position: relative; display: grid; gap: 1.5rem; margin-top: 3rem; }
-.about-page .about-route-step { position: relative; padding-left: calc(var(--marker) + 1rem); }
-/* The line that joins one country to the next. */
-.about-page .about-route-step::before { position: absolute; top: var(--marker); bottom: -1.5rem; left: calc(var(--marker) / 2); width: 1px; background: linear-gradient(180deg, var(--paint-cyan), rgba(35, 199, 255, .2)); content: ''; }
-/* After the last office the line runs on to the end of its card, as long as the others, not to a marker. */
-.about-page .about-route-step:last-child::before { bottom: 0; }
-.about-page .about-route-marker { position: absolute; top: 0; left: 0; display: grid; width: var(--marker); height: var(--marker); place-items: center; border: 1px solid rgba(56, 189, 248, .45); border-radius: 50%; background: #0a1f3d; box-shadow: 0 0 26px rgba(41, 155, 240, .22); }
-.about-page .about-route-marker img { width: 1.6rem; height: auto; border-radius: 2px; }
-.about-page .about-office { display: flex; height: 100%; flex-direction: column; padding: clamp(1.5rem, 2.2vw, 2rem); }
-.about-page .about-office > .about-copy { margin-top: .6rem; }
-.about-page .about-address { display: grid; gap: .3rem; margin-top: auto; padding-top: 1.5rem; color: var(--ab-text); font-size: .95rem; font-style: normal; line-height: 1.55; }
-.about-page .about-address::before { height: 1px; margin-bottom: 1.1rem; background: var(--ab-line); content: ''; }
+/* Where we work. A dark map of the three countries (PresenceMap) and, beside it, the countries in the order EMS reached them, joined by
+   one line. The map has no frame: its land fades out towards its edges. A line of light runs from office to office, drawn as the map comes
+   into view (is-entered), and then a point of light travels it from time to time. One country's office is open at a time. */
+.about-page .about-presence { display: grid; gap: 2.5rem; margin-top: 3rem; }
+.about-page .about-map { position: relative; }
+.about-page .about-map svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.about-page .about-map-art { -webkit-mask-image: radial-gradient(ellipse 55% 58% at 50% 50%, #000 66%, transparent 100%); mask-image: radial-gradient(ellipse 55% 58% at 50% 50%, #000 66%, transparent 100%); }
+.about-page .about-map-land { fill: #0a1e3b; stroke: #0a1e3b; stroke-width: 1; }
+.about-page .about-map-country { fill: #123a68; stroke: rgba(96, 205, 255, .6); stroke-width: 1.3; stroke-linejoin: round; transition: fill .6s ease, stroke .6s ease; }
+.about-page .about-map-country.is-active { fill: #1b5e99; stroke: rgba(176, 234, 255, .95); }
+.about-page .about-map-links { pointer-events: none; }
+.about-page .about-map-links path { fill: none; stroke-linecap: round; }
+.about-page .about-map-halo { stroke: rgba(35, 199, 255, .2); stroke-width: 7; stroke-dasharray: 1; }
+.about-page .about-map-link { stroke: var(--paint-cyan); stroke-width: 1.8; stroke-dasharray: 1; }
+.about-page .about-map-pulse { stroke: #e8f9ff; stroke-width: 3; stroke-dasharray: .05 .95; stroke-dashoffset: .05; opacity: 0; }
+/* An office on the map: a point of light to press, as large to the finger as any button, and the city's name beside it. */
+.about-page .about-map-marker { position: absolute; z-index: 1; display: grid; width: 44px; height: 44px; place-items: center; margin: -22px 0 0 -22px; border-radius: 50%; cursor: pointer; }
+.about-page .about-map-dot { position: relative; display: block; width: .75rem; height: .75rem; border-radius: 50%; background: radial-gradient(circle, #fff 0 28%, var(--paint-cyan) 36%); box-shadow: 0 0 0 .25rem rgba(35, 199, 255, .14), 0 0 .9rem rgba(35, 199, 255, .55); transition: transform .45s cubic-bezier(.22, 1, .36, 1), box-shadow .45s ease; }
+.about-page .about-map-dot::after { position: absolute; inset: -.3rem; border: 1px solid rgba(35, 199, 255, .75); border-radius: 50%; opacity: 0; content: ''; }
+.about-page .about-map-marker.is-active .about-map-dot { transform: scale(1.3); box-shadow: 0 0 0 .3rem rgba(35, 199, 255, .22), 0 0 1.2rem rgba(35, 199, 255, .8); }
+.about-page .about-map-label { position: absolute; top: calc(50% + 1rem); left: 50%; transform: translateX(-50%); color: var(--ab-text); font-family: "Space Grotesk", sans-serif; font-size: .7rem; font-weight: 500; letter-spacing: .18em; line-height: 1; text-transform: uppercase; white-space: nowrap; transition: color .3s ease; }
+.about-page .about-map-marker.is-named-left .about-map-label { top: 50%; right: calc(50% + 1rem); left: auto; transform: translateY(-50%); }
+.about-page .about-map-marker:hover .about-map-label, .about-page .about-map-marker.is-active .about-map-label { color: var(--paint-white-short); }
+/* The countries, one under another. The line joins each marker to the next and runs on after the last, to the end of its office. */
+.about-page .about-route { --marker: 3rem; display: grid; align-content: start; }
+.about-page .about-route-step { position: relative; padding: 0 0 1.5rem calc(var(--marker) + 1.1rem); }
+.about-page .about-route-step::before { position: absolute; top: var(--marker); bottom: 0; left: calc(var(--marker) / 2); width: 1px; background: linear-gradient(180deg, var(--paint-cyan), rgba(35, 199, 255, .2)); content: ''; }
+.about-page .about-route-toggle { display: flex; width: 100%; min-height: var(--marker); align-items: center; text-align: left; cursor: pointer; }
+.about-page .about-route-marker { position: absolute; top: 0; left: 0; display: grid; width: var(--marker); height: var(--marker); place-items: center; border: 1px solid rgba(56, 189, 248, .3); border-radius: 50%; background: #0a1f3d; transition: border-color .4s ease, box-shadow .4s ease; }
+.about-page .about-route-marker img { width: 1.5rem; height: auto; border-radius: 2px; }
+.about-page .about-route-step.is-open .about-route-marker { border-color: rgba(86, 205, 255, .85); box-shadow: 0 0 26px rgba(41, 155, 240, .32); }
+.about-page .about-route-title { color: var(--ab-soft); font-family: "Playfair Display", Georgia, serif; font-size: clamp(1.25rem, 1.5vw, 1.5rem); font-weight: 500; line-height: 1.25; letter-spacing: -.01em; transition: color .3s ease; }
+.about-page .about-route-toggle:hover .about-route-title, .about-page .about-route-step.is-open .about-route-title { color: var(--paint-white-short); }
+/* An office opens by its own height: a grid row from nothing to its content's size. Closed, it is out of reach of the keyboard and of a screen reader. */
+.about-page .about-route-panel { display: grid; grid-template-rows: 0fr; }
+.about-page .about-route-step.is-open .about-route-panel { grid-template-rows: 1fr; }
+.about-page .about-route-panel-inner { min-height: 0; overflow: hidden; visibility: hidden; opacity: 0; }
+.about-page .about-route-step.is-open .about-route-panel-inner { visibility: visible; opacity: 1; }
+.about-page .about-route-panel .about-copy { padding-top: .35rem; }
+.about-page .about-address { display: grid; gap: .3rem; margin-top: 1.1rem; padding-top: 1.1rem; border-top: 1px solid var(--ab-line); color: var(--ab-text); font-size: .95rem; font-style: normal; line-height: 1.55; }
 .about-page .about-address-place { color: var(--paint-white-short); font-weight: 600; }
 .about-page .about-route-more { margin-top: 1.75rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .about-page .about-map-halo, .about-page .about-map-link { transition: stroke-dashoffset 1.3s cubic-bezier(.4, 0, .2, 1) calc(.5s + var(--link) * 1.1s); }
+  .about-page .about-presence:not(.is-entered) :is(.about-map-halo, .about-map-link) { stroke-dashoffset: 1; }
+  .about-page .about-map-marker { transition: opacity .5s ease, transform .6s cubic-bezier(.34, 1.56, .64, 1); transition-delay: calc(.3s + var(--marker) * 1.1s); }
+  .about-page .about-presence:not(.is-entered) .about-map-marker { opacity: 0; transform: scale(.4); }
+  .about-page .about-presence.is-entered .about-map-pulse { animation: about-map-pulse 4.4s linear calc(3s + var(--link) * 2.2s) infinite; }
+  .about-page .about-presence.is-entered .about-map-marker.is-active .about-map-dot::after { animation: about-map-ring 2.8s ease-out infinite; }
+  .about-page .about-route-panel { transition: grid-template-rows .6s cubic-bezier(.22, 1, .36, 1); }
+  .about-page .about-route-panel-inner { transition: opacity .35s ease, visibility 0s linear .6s; }
+  .about-page .about-route-step.is-open .about-route-panel-inner { transition: opacity .5s ease .18s, visibility 0s; }
+}
+@keyframes about-map-pulse { 0% { opacity: 0; stroke-dashoffset: .05; } 8%, 42% { opacity: .9; } 50%, 100% { opacity: 0; stroke-dashoffset: -1; } }
+@keyframes about-map-ring { from { opacity: .8; transform: scale(1); } to { opacity: 0; transform: scale(2.6); } }
 
 /* How we work */
 .about-page .about-stages { position: relative; display: grid; gap: 2.25rem; margin-top: 3rem; }
@@ -198,6 +305,17 @@
 .about-page .about-value-list { display: grid; margin-top: 1.25rem; border-top: 1px solid var(--ab-line); }
 .about-page .about-value-list > li { padding: 1.35rem 1.5rem 1.5rem 0; border-bottom: 1px solid var(--ab-line); }
 .about-page .about-value-list .about-copy { margin-top: .4rem; }
+
+/* In operation: figures the site itself bears out, each counted up to as it comes into view (EvidenceSection), and the dashboards of EMS projects. */
+.about-page .about-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 3rem; border-top: 1px solid var(--ab-line); }
+.about-page .about-stat { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: .6rem; padding: 1.5rem 1rem 1.6rem 0; border-bottom: 1px solid var(--ab-line); }
+.about-page .about-stat:nth-child(even) { padding-left: 1rem; border-left: 1px solid var(--ab-line); }
+.about-page .about-stat dd { color: var(--paint-white-short); font-family: "Playfair Display", Georgia, serif; font-size: clamp(2.6rem, 4.6vw, 4.25rem); font-variant-numeric: lining-nums tabular-nums; line-height: 1; letter-spacing: -.02em; }
+.about-page .about-stat dt { max-width: 15rem; color: var(--ab-soft); font-size: .9rem; line-height: 1.5; }
+.about-page .about-proof { display: grid; gap: 2.75rem; margin-top: clamp(3rem, 5vw, 4.5rem); }
+.about-page .about-proof-figure { border: 1px solid var(--ab-border); aspect-ratio: 1672 / 941; }
+.about-page .about-proof-figure img { object-position: left top; }
+.about-page .about-proof-caption { display: grid; justify-items: start; gap: .3rem; margin-top: 1.1rem; }
 
 /* Leadership */
 .about-page .about-leadership { display: grid; gap: 3rem; margin-top: 3rem; }
@@ -212,18 +330,8 @@
 .about-page .about-interview .consent-gate { aspect-ratio: 16 / 9; }
 .about-page .about-interview figcaption { display: grid; gap: .45rem; margin-top: 1.25rem; }
 .about-page .about-interview-title { color: var(--paint-white-short); font-family: "Playfair Display", Georgia, serif; font-size: clamp(1.25rem, 1.6vw, 1.6rem); line-height: 1.3; }
-.about-page .about-video { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid var(--ab-border); border-radius: 18px; background: #000; }
-.about-page .about-video iframe { display: block; width: 100%; height: 100%; border: 0; }
-.about-page .about-video-poster { position: absolute; inset: 0; display: block; width: 100%; height: 100%; cursor: pointer; }
-.about-page .about-video-poster:focus-visible { outline-offset: -4px; }
-.about-page .about-video-poster img { width: 100%; height: 100%; object-fit: cover; filter: brightness(.82); transition: transform 1.2s cubic-bezier(.22, 1, .36, 1), filter .8s ease; }
-.about-page .about-video-poster::after { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(3, 13, 29, .78), transparent 45%); content: ''; }
-.about-page .about-video-poster:hover img { filter: brightness(.95); transform: scale(1.03); }
-.about-page .about-video-control { position: absolute; bottom: clamp(1rem, 2.5vw, 1.75rem); left: clamp(1rem, 2.5vw, 1.75rem); z-index: 1; display: inline-flex; align-items: center; gap: .875rem; }
-.about-page .about-video-play { display: grid; width: 52px; height: 52px; place-items: center; border: 1px solid rgba(245, 249, 255, .4); border-radius: 50%; background: rgba(245, 249, 255, .14); color: var(--paint-white-short); transition: background-color .4s ease, border-color .4s ease, color .4s ease; }
-.about-page .about-video-play svg { width: 18px; height: 18px; margin-left: 2px; }
-.about-page .about-video-poster:hover .about-video-play, .about-page .about-video-poster:focus-visible .about-video-play { border-color: var(--paint-cyan); background: var(--paint-cyan); color: var(--paint-navy); }
-.about-page .about-video-hint { color: var(--paint-white-short); font-family: "Space Grotesk", sans-serif; font-size: .75rem; font-weight: 500; letter-spacing: .2em; text-transform: uppercase; }
+/* The interview's frame; the player itself is the site's shared one (components/common/YouTubeVideo). */
+.about-page .about-video { border: 1px solid var(--ab-border); border-radius: 18px; }
 
 /* Technology Partners: the logos on the Home page's turning ring (components/common/PartnersRing), and under it each partner's field.
    A short section, so its type is a step smaller than the other sections'. */
@@ -234,19 +342,21 @@
 .about-page .about-brand { display: grid; gap: .35rem; }
 
 @screen sm {
-  .about-page .about-principles, .about-page .about-brands { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .about-page .about-brands { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .about-page .about-brand + .about-brand { border-left: 1px solid var(--ab-line); }
   .about-page .about-solution-list, .about-page .about-value-list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2.5rem; }
   .about-page .about-profile { grid-template-columns: 11rem minmax(0, 1fr); }
 }
 
 @screen md {
-  .about-page .about-facts { grid-template-columns: 1fr 1.6fr 1.6fr 1.2fr; }
+  .about-page .about-facts { grid-template-columns: 1.45fr 1.5fr 1.5fr 1.15fr; }
   .about-page .about-fact { padding: 1.5rem 1.5rem 1.75rem; }
   .about-page .about-fact:first-child { padding-left: 0; }
   .about-page .about-fact:nth-child(n) { border-top: 0; }
   .about-page .about-fact + .about-fact { border-left: 1px solid var(--ab-line); }
   .about-page .about-disciplines { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+  .about-page .about-sector-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .about-page .about-sector { padding: 1.35rem 1.35rem 1.5rem; }
   /* The history runs across: the years on one line, the rail under them, drawn through one step and on into the next. */
   .about-page .about-history-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .about-page .about-history-step { --at: calc(var(--order) * .45s); --draw: .45s; --undrawn: scaleX(0); --year: clamp(3rem, 4.6vw, 4.5rem); gap: 0; padding: 0; }
@@ -254,13 +364,17 @@
   .about-page .about-history-rail::before, .about-page .about-history-step:last-child .about-history-rail::before { top: calc(var(--point) / 2 - .5px); right: 0; bottom: auto; left: 0; width: auto; height: 1px; background: linear-gradient(90deg, rgba(35, 199, 255, .8), rgba(35, 199, 255, .3)); }
   .about-page .about-history-step:last-child .about-history-rail::before { background: linear-gradient(90deg, rgba(35, 199, 255, .8), rgba(35, 199, 255, 0)); }
   .about-page .about-history-point { top: 0; }
-  .about-page .about-history-step .about-copy { padding-right: 2rem; }
-  /* The route runs across: markers on one line, an office under each. */
-  .about-page .about-route { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
-  .about-page .about-route-step { display: grid; padding: calc(var(--marker) + 1.5rem) 0 0; }
-  .about-page .about-route-step > div { display: grid; }
-  .about-page .about-route-step::before { top: calc(var(--marker) / 2); right: -1.25rem; bottom: auto; left: var(--marker); width: auto; height: 1px; background: linear-gradient(90deg, var(--paint-cyan), rgba(35, 199, 255, .25)); }
-  .about-page .about-route-step:last-child::before { right: 0; bottom: auto; }
+  .about-page .about-history-title { padding-right: 2rem; }
+  .about-page .about-history-step .about-copy { margin-top: .5rem; padding-right: 2rem; }
+  /* Side by side the steps are equally tall: each one's text takes what room is left, so that the pictures stand on one line. */
+  .about-page .about-history-step { grid-template-rows: auto auto auto minmax(0, 1fr) auto; align-content: stretch; }
+  .about-page .about-history-plate { margin: 1.4rem 2rem 0 0; }
+  .about-page .about-principles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(2.5rem, 6vw, 6rem); }
+  .about-page .about-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .about-page .about-stat:nth-child(n) { padding: 1.75rem 1.5rem 2rem; }
+  .about-page .about-stat:first-child { padding-left: 0; }
+  .about-page .about-stat + .about-stat { border-left: 1px solid var(--ab-line); }
+  .about-page .about-proof { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3rem 2rem; }
   .about-page .about-stages { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem; }
   .about-page .about-stages::before { position: absolute; top: 1.375rem; right: 0; left: 0; height: 1px; background: linear-gradient(90deg, rgba(35, 199, 255, .7), rgba(35, 199, 255, .1)); content: ''; }
   .about-page .about-stage { padding: 0 .5rem 0 0; }
@@ -272,14 +386,21 @@
 @screen lg {
   .about-page .about-head.has-intro { grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); align-items: end; gap: 3rem; }
   .about-page .about-head.has-intro .about-head-intro { justify-self: end; }
-  .about-page .about-story { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); align-items: stretch; gap: clamp(3rem, 5vw, 5rem); }
-  .about-page .about-figure { min-height: 30rem; aspect-ratio: auto; }
+  .about-page .about-story { grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr); align-items: center; gap: clamp(3rem, 5vw, 5rem); }
+  .about-page .about-presence { grid-template-columns: minmax(0, 1.5fr) minmax(0, .82fr); align-items: center; gap: clamp(2rem, 4vw, 4.5rem); }
+  /* The dashboards stand in two columns, the second a step lower than the first. */
+  .about-page .about-proof { gap: 3.5rem clamp(2rem, 4vw, 3.5rem); }
+  .about-page .about-proof-item:nth-child(even) { margin-top: 4.5rem; }
   .about-page .about-solution-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .about-page .about-sector-list { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .about-page .about-leadership { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: clamp(3rem, 5vw, 5rem); }
 }
 
 @screen md-down {
   .about-page .about-hero-image { object-position: 78% center; }
+  /* Where the map has the full width it is drawn larger than its column: its faded margins fall outside, and are cut off there. */
+  .about-page .about-presence { overflow-x: clip; }
+  .about-page .about-map { margin-inline: -10%; }
   .about-page .about-hero-inner { min-height: 0; padding-top: 7rem; }
   .about-page .about-hero-copy { margin-block: 0; }
 }
@@ -294,7 +415,15 @@
 @screen phone-down {
   .about-page .about-breadcrumb { margin-bottom: 1.5rem; }
   .about-page .about-fact { padding-right: .75rem; }
-  .about-page .about-figure figcaption { right: 1.1rem; bottom: 1.1rem; left: 1.1rem; }
+  /* Three facts abreast on a narrow screen: their labels are set closer, so that the longest stays on one line. */
+  .about-page .about-highlight dt { font-size: .6rem; letter-spacing: .1em; }
+  /* On a phone the map is small: its lines are drawn thicker, to stay visible, and its names smaller. */
+  .about-page .about-map-link { stroke-width: 3; }
+  .about-page .about-map-halo { stroke-width: 11; }
+  .about-page .about-map-pulse { stroke-width: 5; }
+  .about-page .about-map-country { stroke-width: 2.2; }
+  .about-page .about-map-label { top: calc(50% + .75rem); font-size: .6rem; letter-spacing: .12em; }
+  .about-page .about-map-marker.is-named-left .about-map-label { top: 50%; right: calc(50% + .75rem); }
 }
 
 @screen short-landscape {
@@ -302,5 +431,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .about-page .about-video-poster img, .about-page .about-solution, .about-page .about-solution-arrow { transition: none !important; }
+  .about-page .about-solution, .about-page .about-solution-arrow, .about-page .about-story-link, .about-page .about-story-link svg { transition: none !important; }
 }

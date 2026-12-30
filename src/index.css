@@ -72,19 +72,6 @@ main p {
   will-change: transform;
 }
 
-/* Store product cards: subdued dark blue and dark green gradient border + soft glow */
-.product-card-frame {
-  border: 3px solid transparent;
-  background:
-    radial-gradient(circle at 0% 0%, rgba(74, 169, 220, .16), transparent 40%) padding-box,
-    linear-gradient(135deg, var(--paint-blue-36) 0%, var(--paint-blue-31) 50%, var(--paint-blue-18) 100%) padding-box,
-    conic-gradient(from 0deg, var(--paint-blue-29), var(--paint-blue-27) 80deg, var(--paint-blue-28) 165deg, var(--paint-teal-01) 245deg, var(--paint-blue-32) 315deg, var(--paint-blue-29)) border-box;
-}
-
-.product-card-glow {
-  background: conic-gradient(from 0deg, var(--paint-blue-29), var(--paint-blue-27) 80deg, var(--paint-blue-28) 165deg, var(--paint-teal-01) 245deg, var(--paint-blue-32) 315deg, var(--paint-blue-29));
-}
-
 /* Store hero: Home page navy (var(--paint-navy)) two shades darker, with subtle live motion + shine sweep like the product cards */
 @keyframes store-hero-flow {
   from { background-position: 0% 50%; }

@@ -41,11 +41,33 @@ for (const parsed of [false, true]) {
   })
 }
 
+test('the company and the country are told in the email when the visitor gave them, and left out when not', async ({ page }) => {
+  const enquiry = { ...message, company: 'Analytical  Engines Ltd', country: ' Egypt ', service: 'Building Management Systems (BMS)' }
+  expect(await call(enquiry)).toEqual({ status: 200, body: { success: true } })
+  expect(sent[0].subject).toBe('[EMS Website] Building Management Systems (BMS): Ada Lovelace')
+  expect(sent[0].text).toContain('Company: Analytical Engines Ltd')
+  expect(sent[0].text).toContain('Country: Egypt')
+  await page.setContent(sent[0].html)
+  for (const [label, value] of [['Company', 'Analytical Engines Ltd'], ['Country', 'Egypt'], ['Service Required', 'Building Management Systems (BMS)']]) {
+    await expect(page.locator('tr').filter({ has: page.getByText(label, { exact: true }) }).last()).toContainText(value)
+  }
+
+  // Without them (a visitor with no company, or a copy of the page from before they were asked for) the email has no empty rows.
+  for (const body of [message, { ...message, company: '', country: '  ' }]) {
+    expect((await call(body)).status).toBe(200)
+    const mail = sent.at(-1)
+    expect(mail.text).not.toMatch(/Company|Country/)
+    await page.setContent(mail.html)
+    await expect(page.getByText('Company', { exact: true })).toHaveCount(0)
+    await expect(page.getByText('Country', { exact: true })).toHaveCount(0)
+  }
+})
+
 test('what a visitor types is shown in the designed email as text, never run as HTML', async ({ page }) => {
   const markup = '<img src=x alt="a"><a href="https://example.com">Click</a> & \'more\''
-  await page.setContent(buildContactHtml({ name: markup, email: 'a?bcc=b&"c@example.com', phone: markup, service: markup, message: markup }))
+  await page.setContent(buildContactHtml({ name: markup, company: markup, email: 'a?bcc=b&"c@example.com', phone: markup, country: markup, service: markup, message: markup }))
   await expect(page.locator('img, a[href*="https:"], a[href^="tel:"]')).toHaveCount(0)
-  await expect(page.getByText(markup)).toHaveCount(6) // Inbox preview line, name, phone, service, message and reply button.
+  await expect(page.getByText(markup)).toHaveCount(8) // Inbox preview line, name, company, phone, country, service, message and reply button.
   // The address stays one recipient: nothing in it can add a bcc.
   expect(await page.locator('a').first().getAttribute('href')).toBe('mailto:a%3Fbcc%3Db%26%22c@example.com')
 })
@@ -61,6 +83,7 @@ test('the designed email fits a phone, with its time in Cairo', async ({ page })
 
 test('incomplete, oversized or malformed contact messages are refused and not sent', async () => {
   const refused = [undefined, 'not json', {}, { ...message, name: ' ' }, { ...message, phone: 5 }, { ...message, message: 'x'.repeat(5001) },
+    { ...message, company: 5 }, { ...message, company: 'x'.repeat(121) }, { ...message, country: ['Egypt'] }, { ...message, country: 'x'.repeat(81) },
     { ...message, email: 'ada' }, { ...message, email: 'ada@example.com, other@example.com' }]
   for (const body of refused) expect((await call(body)).status).toBe(400)
   expect((await call(undefined, { method: 'GET' })).status).toBe(405)

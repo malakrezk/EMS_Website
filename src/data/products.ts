@@ -145,7 +145,7 @@ export const products: Product[] = [
   {
     "id": "6es7-241-1ch32-0xb0",
     "name": "CM 1200",
-    "partNumber": "6ES7 241-1CH32-0xb0",
+    "partNumber": "6ES7241-1CH32-0XB0",
     "category": "Communication",
     "shortDescription": "SIMATIC S7-1200, Communication module CM 1241, RS422/485, 9-pole D-sub (socket) supports Freeport",
     "stock": "Available on request",
@@ -207,7 +207,7 @@ export const products: Product[] = [
     "name": "HMI",
     "partNumber": "6AV2123-2MB03-0AX0",
     "category": "HMI",
-    "shortDescription": "SIMATIC HMI, KTP1200 Basic, Basic Panel, Key/touch operation, 12 TFT display, 65536 colors, PROFINET interface, configurable from WinCC Basic V13/ STEP 7 Basic V13, contains open-source software, which is provided free of charge see enclosed CD",
+    "shortDescription": "SIMATIC HMI, KTP1200 Basic, Basic Panel, Key/touch operation, 12\" TFT display, 65536 colors, PROFINET interface, configurable from WinCC Basic V13/ STEP 7 Basic V13, contains open-source software, which is provided free of charge see enclosed CD",
     "stock": "Available on request",
     "price": null,
     "image": images.hMI
@@ -217,7 +217,7 @@ export const products: Product[] = [
     "name": "PS [10 A]",
     "partNumber": "6EP3334-7SB00-3AX0",
     "category": "Power & Memory",
-    "shortDescription": "SITOP PSU6200 24 V/10 A Stabilized power supply Input: 120 - 230 V AC, (120 - 240 V DC) Output: 24 V DC/ 10 A with diagnostics interface",
+    "shortDescription": "SITOP PSU6200 24 V/10 A Stabilized power supply Input: 120 - 240 V AC, (110 - 240 V DC) Output: 24 V DC/ 10 A with diagnostics interface",
     "stock": "Available on request",
     "price": null,
     "image": images.pS10A
@@ -277,7 +277,7 @@ export const products: Product[] = [
     "name": "Level Transmitter",
     "partNumber": "7ML51101GD074AF0-Z",
     "category": "Instrumentation",
-    "shortDescription": "SIMOVERT MASTERDRIVES MOTION CONTROL INVERTER COMPACT-PLUS-UNIT, IP20 510-650V DC, 17.5A NOM. POWER RATINGS: 7.5KW DOCUMENTATION ON CD",
+    "shortDescription": "SITRANS Probe LU240 ultrasonic level transmitter for level, volume and volume flow measurement of liquids, slurries and bulk materials, measuring range up to 12 m (40 ft), output 4 to 20 mA with HART",
     "stock": "Available on request",
     "price": null,
     "image": images.levelTransmitter
@@ -357,7 +357,7 @@ export const products: Product[] = [
     "name": "4 AO 1200 G2 SB",
     "partNumber": "6ES7232-4HD50-0XB0",
     "category": "I/O Modules",
-    "shortDescription": "SB 1232 analog output signal board, 4 analog outputs AQ output ranges 10 V voltage and 0 20 mA or 4 20 mA current resolution 14 bit voltage / 13 bit current plugs into S7 1200 G2 CPU/backplane, backplane supply 24 V DC, typical current consumption 30 mA diagnostics supply voltage monitoring, wire break and short circuit detection, DIAG LED and output status indication IP20.",
+    "shortDescription": "SIMATIC S7-1200 G2: SB 1232 analog output, 4 AO, outputs: 4 x AQ 14 bit DAC (+/-10 V, 0-20 mA or 4-20 mA)",
     "stock": "Available on request",
     "price": null,
     "image": images.assetAO1200G2SB
@@ -377,7 +377,7 @@ export const products: Product[] = [
     "name": "Ultrasonic flowmeter FST020",
     "partNumber": "7ME3570-1JA40-0FQ1-Z S30",
     "category": "Instrumentation",
-    "shortDescription": "Clamp on single path ultrasonic transit time flowmeter for volume measurement of liquids. System comprises FST020 transmitter wall mount and FSS200 clamp on sensors. Single channel, graphical 240 160 display, Modbus RTU communication, outputs 4 20 mA, relay, pulse/frequency. Power 90 240 V AC or 11.5 28.5 V DC. Pipe diameter range depends on sensor size covers small to very large pipes 12.7 mm up to 10 m . Accuracy typically 1 for velocities 0.3 m/s. Operating temperature range typically 40 C to 121 C higher with high temperature sensors .",
+    "shortDescription": "SITRANS FS220 clamp-on 1-path ultrasonic flow meter for volume measurement of liquids. For simple use in the areas of water and sewage, heating, ventilation and air conditioning technology. Ideal for retrofitting in water supply networks for leakage monitoring. Transmitter FST020: graphical display highlighted with push button, Modbus (RTU), Outputs (passive): Current, Relay, Pulse, complete with cable glands. Power supply: 100 - 240 V AC (50 / 60 Hz); FSS200 sensor pair: Universal size E2, for any pipe material, outer diameter range: 254 - 6096 mm (10 - 240\"), temperature -40°C - +121°C (-40°F to 250°F), with mounting frame kit for pipes up to 1200 mm (48\"). Sensor cables: Coax PVC, submersible, 10 m (32.8 ft), with F-connector. UL, ULc, CE, KC",
     "stock": "Available on request",
     "price": null,
     "image": images.ultrasonicFlowmeterFST020
@@ -387,7 +387,7 @@ export const products: Product[] = [
     "name": "Pressure Transmitter",
     "partNumber": "7MF1565-3CB00-5EA1",
     "category": "Instrumentation",
-    "shortDescription": "Single Point Wet Pressure Sensor, 0-10V, 0-150 PSIG - SENSOR, LIQUID/GAS, 0-10V, 0-150 PSIG",
+    "shortDescription": "Pressure transmitter SITRANS P200 for pressure for low pressure applications. Characteristic curve deviation typ. 0.25 percent with free measuring range less than 0,5%. Material of wetted parts: stainless steel and sealing material. Material of non-wetted parts: stainless steel Measuring range for gauge: 0 to 16 bar, Overload pressure 40 bar Output signal: 4 to 20 mA two-wire connection, power supply DC 7 to 33 V without explosion protection Electrical connection: plug to DIN EN 175301-803-A, thread for packed gland 1/2\" - 14 NPT (with connector) Process connection: 1/4\"-18 NPT male (standard for pressure ranges psi) Sealing material between sensor and housing: Viton (FPM, Standard) Standard version",
     "stock": "Available on request",
     "price": null,
     "image": images.pressureTransmitter7MF15653CB005EA1
