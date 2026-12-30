@@ -1,0 +1,30 @@
+/* The partners' logo cards on a slowly turning ring (PartnersRing), the partners in turn round it. The ring stands one radius back, so
+   its nearest card faces the visitor at its own size; those beside it turn away and grow smaller, and those behind are hidden. The stage
+   fades deeply at its sides, so the cards turning edge-on melt away. The ring stops under the pointer. */
+.partners-ring { --card-w:15rem;--card-h:7rem;--radius:calc(var(--card-w) * 1.32);position:relative;max-width:calc(var(--radius) * 2 + 2rem);margin:2.5rem auto 0; }
+.partners-ring .partners-ring-stage { position:relative;height:calc(var(--card-h) + 3rem);overflow:hidden;perspective:1100px;-webkit-mask-image:linear-gradient(90deg,transparent 3%,rgba(0,0,0,.4) 13%,#000 27%,#000 73%,rgba(0,0,0,.4) 87%,transparent 97%);mask-image:linear-gradient(90deg,transparent 3%,rgba(0,0,0,.4) 13%,#000 27%,#000 73%,rgba(0,0,0,.4) 87%,transparent 97%); }
+/* A soft pool of light under the nearest card. */
+.partners-ring .partners-ring-stage::before { position:absolute;right:22%;bottom:.2rem;left:22%;height:2.5rem;border-radius:50%;background:radial-gradient(closest-side,rgba(56,189,248,.2),transparent);content:''; }
+.partners-ring .partners-ring-track { position:absolute;top:1.5rem;left:50%;width:var(--card-w);height:var(--card-h);margin-left:calc(var(--card-w) / -2);transform:translateZ(calc(var(--radius) * -1));transform-style:preserve-3d;animation:partnersRingTurn 36s linear infinite; }
+.partners-ring:hover .partners-ring-track { animation-play-state:paused; }
+.partners-ring .partners-ring-card {
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid rgba(50,169,245,.22);border-radius:.875rem;
+  background:linear-gradient(160deg,rgba(14,42,78,.94),rgba(7,22,44,.94));box-shadow:inset 0 1px 0 rgba(125,211,252,.14),0 14px 30px -18px rgba(1,11,31,.9);
+  transform:rotateY(calc(var(--slot) * 360deg / var(--ring-cards))) translateZ(var(--radius));-webkit-backface-visibility:hidden;backface-visibility:hidden;transition:border-color .25s ease;
+}
+.partners-ring .partners-ring-logo { display:block;width:auto;max-width:80%;object-fit:contain; }
+.partners-ring .partners-ring-logo-siemens { height:22px; }
+/* Oracle's file is a square with the wordmark across its middle, so it is sized by width and the card trims the empty top and bottom. */
+.partners-ring .partners-ring-logo-oracle { position:absolute;top:50%;left:50%;width:124px;max-width:none;height:auto;transform:translate(-50%,-50%); }
+@media (hover:hover) { .partners-ring .partners-ring-card:hover { border-color:rgba(56,189,248,.6); } }
+@keyframes partnersRingTurn { from { transform:translateZ(calc(var(--radius) * -1)) rotateY(0deg); } to { transform:translateZ(calc(var(--radius) * -1)) rotateY(-360deg); } }
+@screen phone-down { .partners-ring { --card-w:10rem;--card-h:5.5rem; } }
+/* Reduced motion: the ring gives way to a still row of one card per partner, one under the other on a phone. */
+@media (prefers-reduced-motion:reduce) {
+  .partners-ring .partners-ring-stage { height:auto;overflow:visible;perspective:none;-webkit-mask-image:none;mask-image:none; }
+  .partners-ring .partners-ring-stage::before,.partners-ring .partners-ring-card[aria-hidden='true'] { display:none; }
+  .partners-ring .partners-ring-track { position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem;width:auto;max-width:31rem;height:auto;margin:0 auto;transform:none;animation:none; }
+  .partners-ring .partners-ring-card { position:relative;inset:auto;height:112px;transform:none; }
+}
+@screen md-down { @media (prefers-reduced-motion:reduce) { .partners-ring .partners-ring-track { gap:1rem; } } }
+@screen phone-down { @media (prefers-reduced-motion:reduce) { .partners-ring .partners-ring-track { grid-template-columns:1fr;gap:.875rem;max-width:22rem; }.partners-ring .partners-ring-card { height:88px; } } }

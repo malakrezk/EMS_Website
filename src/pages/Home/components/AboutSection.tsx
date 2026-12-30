@@ -6,8 +6,8 @@ import Container from '../../../components/layout/Container'
 import { images } from '../../../constants/images'
 import { useNearView } from '../../../hooks/useNearView'
 import '../Home.css'
-import { aboutMilestones, ease, partnersIntro } from '../Home.data'
-import PartnersGallery from './PartnersGallery'
+import PartnersRing from '../../../components/common/PartnersRing'
+import { aboutMilestones, ease, featuredPartners, partnersIntro } from '../Home.data'
 
 const lastMilestone = aboutMilestones.length - 1
 
@@ -131,7 +131,7 @@ export default function AboutSection() {
             <p className="home-section-copy section-copy home-partners-copy mx-auto mt-5 text-slate-400">{partnersIntro.text}</p>
           </div>
 
-          <PartnersGallery />
+          <PartnersRing partners={featuredPartners} />
         </section>
       </Container>
     </section>

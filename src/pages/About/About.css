@@ -116,6 +116,12 @@
 .about-page .about-figure::after { position: absolute; inset: 0; background: linear-gradient(90deg, transparent 62%, rgba(3, 13, 29, .82) 100%), linear-gradient(0deg, rgba(3, 13, 29, .9), rgba(3, 13, 29, .05) 48%); content: ''; }
 .about-page .about-figure figcaption { position: absolute; right: 1.5rem; bottom: 1.5rem; left: 1.5rem; z-index: 1; display: grid; gap: .3rem; padding-left: 1rem; border-left: 1px solid var(--paint-cyan); color: rgba(235, 243, 252, .92); font-size: .95rem; line-height: 1.5; }
 
+.about-page .about-history { margin-top: clamp(3rem, 5vw, 4.5rem); }
+.about-page .about-history-list { display: grid; margin-top: 1.25rem; border-top: 1px solid var(--ab-line); }
+.about-page .about-history-list > li { display: grid; align-content: start; gap: .6rem; padding: 1.5rem 1.5rem 1.6rem 0; border-bottom: 1px solid var(--ab-line); }
+.about-page .about-history-year { color: var(--paint-accent); font-variant-numeric: lining-nums; font-family: "Playfair Display", Georgia, serif; font-size: clamp(2rem, 2.8vw, 2.75rem); line-height: 1; letter-spacing: -.02em; }
+.about-page .about-history-list .about-copy { max-width: 24rem; }
+
 /* What we do */
 .about-page .about-disciplines { display: grid; gap: 1rem; margin-top: 3rem; }
 .about-page .about-disciplines > li { display: grid; }
@@ -188,17 +194,17 @@
 .about-page .about-video-poster:hover .about-video-play, .about-page .about-video-poster:focus-visible .about-video-play { border-color: var(--paint-cyan); background: var(--paint-cyan); color: var(--paint-navy); }
 .about-page .about-video-hint { color: var(--paint-white-short); font-family: "Space Grotesk", sans-serif; font-size: .75rem; font-weight: 500; letter-spacing: .2em; text-transform: uppercase; }
 
-/* Technology Partners */
-.about-page .about-brands { display: grid; gap: 1rem; margin-top: 3rem; }
-.about-page .about-brand { display: flex; flex-direction: column; align-items: center; gap: 1.25rem; padding: clamp(2rem, 3.5vw, 3rem) 1.5rem; text-align: center; }
-.about-page .about-brand-mark { display: flex; height: 3.5rem; align-items: center; justify-content: center; }
-.about-page .about-brand-logo { width: 190px; height: 34px; object-fit: contain; }
-/* Oracle's file is a square with the wordmark across its middle; the crop shows the wordmark alone. */
-.about-page .about-brand-logo.is-oracle { width: 172px; max-width: none; height: 26px; object-fit: cover; }
-.about-page .about-store { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.25rem; margin-top: 1.75rem; }
+/* Technology Partners: the logos on the Home page's turning ring (components/common/PartnersRing), and under it each partner's field.
+   A short section, so its type is a step smaller than the other sections'. */
+.about-page .about-technology .about-h2 { font-size: clamp(1.625rem, 2.5vw, 2.375rem); }
+.about-page .about-technology .about-head-intro { font-size: clamp(.9375rem, .9rem + .15vw, 1rem); }
+.about-page .about-technology .about-copy { font-size: .9375rem; line-height: 1.6; }
+.about-page .about-brands { display: grid; gap: 1.25rem; max-width: 44rem; margin: 1.75rem auto 0; text-align: center; }
+.about-page .about-brand { display: grid; gap: .35rem; }
 
 @screen sm {
   .about-page .about-principles, .about-page .about-brands { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .about-page .about-brand + .about-brand { border-left: 1px solid var(--ab-line); }
   .about-page .about-solution-list, .about-page .about-value-list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2.5rem; }
   .about-page .about-profile { grid-template-columns: 11rem minmax(0, 1fr); }
 }
@@ -210,6 +216,8 @@
   .about-page .about-fact:nth-child(n) { border-top: 0; }
   .about-page .about-fact + .about-fact { border-left: 1px solid var(--ab-line); }
   .about-page .about-disciplines { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+  .about-page .about-history-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .about-page .about-history-list > li + li { padding-left: 1.5rem; border-left: 1px solid var(--ab-line); }
   /* The route runs across: markers on one line, an office under each. */
   .about-page .about-route { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
   .about-page .about-route-step { display: grid; padding: calc(var(--marker) + 1.5rem) 0 0; }

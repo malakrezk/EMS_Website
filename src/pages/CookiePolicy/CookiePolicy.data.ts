@@ -41,7 +41,7 @@ export const cookiePolicy: LegalDocument = {
           caption: 'Loaded only if you allow it',
           columns: ['Provider', 'Purpose', 'What happens'],
           rows: [
-            ['YouTube (youtube-nocookie.com, img.youtube.com)', 'Shows and plays the video', 'YouTube receives your IP address and browser details. When a video plays it may store data on your device, for periods that YouTube decides.'],
+            ['YouTube (youtube-nocookie.com)', 'Shows and plays the video', 'YouTube receives your IP address and browser details. When a video plays it may store data on your device, for periods that YouTube decides.'],
           ],
         },
         { type: 'text', text: 'We use YouTube’s privacy-enhanced address for the player. For what Google does with this information, see [Google’s Privacy Policy](https://policies.google.com/privacy).' },

@@ -11,33 +11,45 @@ import SectionHeading from './SectionHeading'
 const linkIcons: Record<LeadershipLinkId, IconType> = { profile: HiOutlineArrowUpRight, linkedin: FaLinkedinIn, facebook: FaFacebookF }
 const { interview } = leadership
 
+/**
+ * The interview. Its preview picture is the website's own copy, so it is there for every visitor and showing it asks nothing of YouTube.
+ * Play brings the video itself, which does come from YouTube: for a visitor who has not allowed external media, the request for that
+ * permission (ExternalVideoGate) stands in the video's place until they give it.
+ */
 function InterviewPlayer() {
-  const [playing, setPlaying] = useState(false)
-  const frameRef = useRef<HTMLIFrameElement>(null)
+  const [started, setStarted] = useState(false)
+  const playerRef = useRef<HTMLDivElement>(null)
 
+  // The play button is gone once pressed, so focus carries on to the video, or to the request for permission standing in for it.
   useEffect(() => {
-    if (playing) frameRef.current?.focus()
-  }, [playing])
+    if (started) playerRef.current?.querySelector<HTMLElement>('iframe, button')?.focus({ preventScroll: true })
+  }, [started])
 
-  return (
-    <div className="about-video">
-      {playing ? (
-        <iframe
-          ref={frameRef}
-          title={`${leadership.name} featured interview: ${interview.title}`}
-          src={`https://www.youtube-nocookie.com/embed/${interview.youtubeId}?autoplay=1&rel=0`}
-          allow="autoplay; encrypted-media; picture-in-picture"
-          allowFullScreen
-        />
-      ) : (
-        <button type="button" onClick={() => setPlaying(true)} className="about-video-poster" aria-label={`Play interview: ${interview.title}`}>
-          <img src={`https://img.youtube.com/vi/${interview.youtubeId}/maxresdefault.jpg`} alt="" loading="lazy" decoding="async" width={1280} height={720} />
+  if (!started) {
+    return (
+      <div className="about-video">
+        <button type="button" onClick={() => setStarted(true)} className="about-video-poster" aria-label={`Play interview: ${interview.title}`}>
+          <img src={interview.poster} alt="" loading="lazy" decoding="async" width={1280} height={720} />
           <span aria-hidden="true" className="about-video-control">
             <span className="about-video-play"><HiPlay /></span>
             <span className="about-video-hint">Play interview</span>
           </span>
         </button>
-      )}
+      </div>
+    )
+  }
+  return (
+    <div ref={playerRef} className="contents">
+      <ExternalVideoGate>
+        <div className="about-video">
+          <iframe
+            title={`${leadership.name} featured interview: ${interview.title}`}
+            src={`https://www.youtube-nocookie.com/embed/${interview.youtubeId}?autoplay=1&rel=0`}
+            allow="autoplay; encrypted-media; picture-in-picture"
+            allowFullScreen
+          />
+        </div>
+      </ExternalVideoGate>
     </div>
   )
 }
@@ -52,7 +64,7 @@ export default function LeadershipSection() {
           <Reveal className="about-profile">
             <img src={leadership.portrait} alt={`${leadership.name}, ${leadership.role} of EMS`} loading="lazy" decoding="async" width={718} height={952} className="about-portrait" />
             <div className="about-profile-body">
-              <h3 className="about-profile-name">{leadership.name}</h3>
+              <h3 className="about-profile-name">{leadership.honorific} {leadership.name}</h3>
               <p className="about-tag">{leadership.role}</p>
               <p className="about-copy">{leadership.biography}</p>
               <p className="about-quote">{leadership.vision}</p>
@@ -73,7 +85,7 @@ export default function LeadershipSection() {
 
           <Reveal delay={.1}>
             <figure className="about-interview">
-              <ExternalVideoGate><InterviewPlayer /></ExternalVideoGate>
+              <InterviewPlayer />
               <figcaption>
                 <span className="about-tag">{interview.eyebrow}</span>
                 <span className="about-interview-title">{interview.title}</span>

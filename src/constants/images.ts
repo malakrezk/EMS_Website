@@ -63,6 +63,7 @@ export const images = {
   "alAttalNewCapital": "/al-attal-new-capital.mp4",
   "wadiZahaSmartResidential": "/wadi-zaha-smart-residential.mp4",
   "ahmedElzayat": "/ahmed-elzayat.jpeg",
+  "aboutInterviewPoster": "/about-interview-poster.jpg",
   "aboutRouteMap": "/about-route-map.jpg",
   "iotDashboard": "/iot-cameras-dashboard.webp",
   "parkLaneScreenHome": "/mobile-app/park-lane-screen-home.webp",
