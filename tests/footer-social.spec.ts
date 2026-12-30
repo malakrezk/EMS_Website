@@ -32,6 +32,8 @@ for (const width of [1440, 390]) {
     // EMS's LinkedIn company page, which EMS gave on 29 December 2026.
     await expect(footer.getByRole('link', { name: 'EMS on LinkedIn (opens in a new tab)', exact: true }))
       .toHaveAttribute('href', 'https://www.linkedin.com/company/engineering-management-system-ems/')
+    // EMS's YouTube channel: the one that publishes the founder's interview the site shows.
+    await expect(footer.getByRole('link', { name: 'EMS on YouTube (opens in a new tab)', exact: true })).toHaveAttribute('href', 'https://www.youtube.com/@EMS-Technology')
     for (const [index, { platform, label, href }] of socialProfiles.entries()) {
       const item = items.nth(index)
       const button = item.locator('.site-footer-social')

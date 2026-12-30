@@ -330,18 +330,8 @@
 .about-page .about-interview .consent-gate { aspect-ratio: 16 / 9; }
 .about-page .about-interview figcaption { display: grid; gap: .45rem; margin-top: 1.25rem; }
 .about-page .about-interview-title { color: var(--paint-white-short); font-family: "Playfair Display", Georgia, serif; font-size: clamp(1.25rem, 1.6vw, 1.6rem); line-height: 1.3; }
-.about-page .about-video { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid var(--ab-border); border-radius: 18px; background: #000; }
-.about-page .about-video iframe { display: block; width: 100%; height: 100%; border: 0; }
-.about-page .about-video-poster { position: absolute; inset: 0; display: block; width: 100%; height: 100%; cursor: pointer; }
-.about-page .about-video-poster:focus-visible { outline-offset: -4px; }
-.about-page .about-video-poster img { width: 100%; height: 100%; object-fit: cover; filter: brightness(.82); transition: transform 1.2s cubic-bezier(.22, 1, .36, 1), filter .8s ease; }
-.about-page .about-video-poster::after { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(3, 13, 29, .78), transparent 45%); content: ''; }
-.about-page .about-video-poster:hover img { filter: brightness(.95); transform: scale(1.03); }
-.about-page .about-video-control { position: absolute; bottom: clamp(1rem, 2.5vw, 1.75rem); left: clamp(1rem, 2.5vw, 1.75rem); z-index: 1; display: inline-flex; align-items: center; gap: .875rem; }
-.about-page .about-video-play { display: grid; width: 52px; height: 52px; place-items: center; border: 1px solid rgba(245, 249, 255, .4); border-radius: 50%; background: rgba(245, 249, 255, .14); color: var(--paint-white-short); transition: background-color .4s ease, border-color .4s ease, color .4s ease; }
-.about-page .about-video-play svg { width: 18px; height: 18px; margin-left: 2px; }
-.about-page .about-video-poster:hover .about-video-play, .about-page .about-video-poster:focus-visible .about-video-play { border-color: var(--paint-cyan); background: var(--paint-cyan); color: var(--paint-navy); }
-.about-page .about-video-hint { color: var(--paint-white-short); font-family: "Space Grotesk", sans-serif; font-size: .75rem; font-weight: 500; letter-spacing: .2em; text-transform: uppercase; }
+/* The interview's frame; the player itself is the site's shared one (components/common/YouTubeVideo). */
+.about-page .about-video { border: 1px solid var(--ab-border); border-radius: 18px; }
 
 /* Technology Partners: the logos on the Home page's turning ring (components/common/PartnersRing), and under it each partner's field.
    A short section, so its type is a step smaller than the other sections'. */
@@ -441,5 +431,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .about-page .about-video-poster img, .about-page .about-solution, .about-page .about-solution-arrow, .about-page .about-story-link, .about-page .about-story-link svg { transition: none !important; }
+  .about-page .about-solution, .about-page .about-solution-arrow, .about-page .about-story-link, .about-page .about-story-link svg { transition: none !important; }
 }

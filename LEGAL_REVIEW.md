@@ -32,7 +32,7 @@ Checked in the source, and in Chrome against a production build.
 | Cookies | None set by the website on any page visited. |
 | Analytics, marketing tracking | None in the source, and no such requests seen. |
 | Google Maps | None. |
-| Video embeds | One YouTube interview, on `/about`. It used to contact YouTube before anyone pressed play; it now waits for permission. |
+| Video embeds | One YouTube interview, shown on the home page and on `/about`. It used to contact YouTube before anyone pressed play; it now waits for permission. |
 | Other outside content | Google Fonts on every page. Unsplash photographs on the home, Partners and sector pages, and on the SCADA, AI and Robotics & IoT service pages. |
 | Hosting | Vercel, over HTTPS (confirmed from the live site's response headers). |
 

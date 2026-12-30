@@ -1,3 +1,4 @@
+import { founderInterview } from '../../config/interviewConfig'
 import { offices, type Office } from '../../config/officesConfig'
 import { socialProfiles } from '../../config/socialConfig'
 import { images as media } from '../../constants/images'
@@ -221,9 +222,7 @@ export const leadership = {
     { id: 'facebook', label: 'Facebook', href: 'https://www.facebook.com/share/1LkNgGndZa/?mibextid=wwXIfr' },
   ],
   interview: {
-    youtubeId: '_xLHsVvXjvE',
-    /** The video's preview picture, copied from EMS's own channel so that showing it asks nothing of YouTube. */
-    poster: media.aboutInterviewPoster,
+    ...founderInterview,
     eyebrow: 'Featured interview',
     title: 'Artificial intelligence and the future of daily life',
   },

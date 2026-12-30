@@ -3,10 +3,11 @@ import { useRef, type CSSProperties, type PointerEvent } from 'react'
 import { HiOutlineArrowUpRight } from 'react-icons/hi2'
 import { Link } from 'react-router-dom'
 import Container from '../../../components/layout/Container'
+import { founderInterview } from '../../../config/interviewConfig'
 import { images } from '../../../constants/images'
-import { useNearView } from '../../../hooks/useNearView'
 import '../Home.css'
 import PartnersRing from '../../../components/common/PartnersRing'
+import YouTubeVideo from '../../../components/common/YouTubeVideo'
 import { aboutMilestones, ease, featuredPartners, partnersIntro } from '../Home.data'
 
 const lastMilestone = aboutMilestones.length - 1
@@ -41,8 +42,6 @@ export default function AboutSection() {
   const routeRef = useRef<HTMLOListElement>(null)
   const drawn = useInView(routeRef, { once: true, amount: .4 })
   const reducedMotion = useReducedMotion()
-  const podcastRef = useRef<HTMLVideoElement>(null)
-  const podcastNear = useNearView(podcastRef)
 
   return (
     <section id="home-about" className="home-major-section relative scroll-mt-20" aria-labelledby="home-about-title">
@@ -105,19 +104,14 @@ export default function AboutSection() {
               <p className="home-podcast-text mt-2">Eng. Ahmed El-Zayat discusses the significance of Artificial Intelligence in enhancing and improving our daily lives in a special podcast episode.</p>
             </div>
             <div className="overflow-hidden bg-paint-blue-09">
-              <video
-                title="Eng. Ahmed El-Zayat featured podcast about artificial intelligence"
-                ref={podcastRef}
-                src={podcastNear ? images.cBC20TALK : undefined}
-                controls
-                autoPlay
-                muted
-                preload="metadata"
-                playsInline
-                className="aspect-video w-full bg-black object-contain"
-              >
-                Your browser does not support the video element.
-              </video>
+              {/* The episode on EMS's YouTube channel, the same video the About page shows. Nothing is asked of YouTube until play is pressed. */}
+              <YouTubeVideo
+                videoId={founderInterview.youtubeId}
+                poster={founderInterview.poster}
+                playLabel="Play the featured podcast: Eng. Ahmed El-Zayat on artificial intelligence"
+                hint="Play episode"
+                frameTitle="Eng. Ahmed El-Zayat featured podcast about artificial intelligence"
+              />
             </div>
           </section>
         </motion.div>
