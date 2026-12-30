@@ -50,3 +50,20 @@
   .navbar-cart::before { display: none; }
   .navbar-cart-count { animation: none; }
 }
+
+/* Contact Us: the one page the header sets apart, after the links. No box: its words in cyan with a small arrow pointing up and out. Under
+   the pointer or keyboard focus the words brighten and the arrow steps up and out; on the Contact page a cyan line stays under the words. */
+.navbar-contact {
+  position: relative; display: inline-flex; flex-shrink: 0; align-items: center; gap: .4rem; padding: .5rem .125rem;
+  color: var(--paint-cyan); font-size: 13px; font-weight: 600; line-height: 1; white-space: nowrap; transition: color .3s ease;
+}
+.navbar-contact svg { width: .8em; height: .8em; flex-shrink: 0; transition: transform .35s cubic-bezier(.22, 1, .36, 1); }
+.navbar-contact:is(:hover, :focus-visible) { color: color-mix(in srgb, var(--paint-cyan) 55%, #fff); }
+.navbar-contact:is(:hover, :focus-visible) svg { transform: translate(2px, -2px); }
+.navbar-contact[aria-current="page"]::after { position: absolute; right: .125rem; bottom: 0; left: .125rem; height: 1px; background: var(--paint-cyan); content: ''; }
+/* In the mobile menu it stands on its own line, as tall as the links above it. */
+.navbar-contact-menu { display: flex; min-height: 3rem; font-size: 1rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .navbar-contact:is(:hover, :focus-visible) svg { transform: none; }
+}

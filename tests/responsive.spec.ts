@@ -12,7 +12,7 @@ const viewports = [
 ]
 const menuPages = [
   { label: 'Home', path: '/' }, { label: 'Solutions', path: '/solutions' }, { label: 'Sectors', path: '/projects' },
-  { label: 'Products', path: '/store' }, { label: 'About', path: '/about' },
+  { label: 'Products', path: '/store' }, { label: 'About', path: '/about' }, { label: 'Contact Us', path: '/contact' },
 ]
 
 async function scrollThrough(page: Page) {

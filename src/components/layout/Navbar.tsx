@@ -1,8 +1,8 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { Fragment, useEffect, useRef, useState } from 'react'
-import { HiOutlineBars3, HiOutlineGlobeAlt, HiOutlineShoppingCart, HiOutlineXMark } from 'react-icons/hi2'
+import { HiArrowUpRight, HiOutlineBars3, HiOutlineGlobeAlt, HiOutlineShoppingCart, HiOutlineXMark } from 'react-icons/hi2'
 import { Link, NavLink, useLocation } from 'react-router-dom'
-import { navigation as links } from '../../config/navigationConfig'
+import { contactNavigation, navigation as links } from '../../config/navigationConfig'
 import { images } from '../../constants/images'
 import { useCart } from '../../context/CartContext'
 import { useAppTheme } from '../../hooks/useAppTheme'
@@ -157,6 +157,8 @@ export default function Navbar() {
               </NavLink>
             )
           })}
+          {/* The Contact page, set apart in cyan with an arrow; on that page a line stays under it, as under a link. */}
+          <NavLink to={contactNavigation.to} className="navbar-contact">{contactNavigation.label}<HiArrowUpRight aria-hidden="true" /></NavLink>
         </div>
 
         {/* xl:-mr-4 sets the cart and the regions a little into the right gutter. */}
@@ -213,6 +215,9 @@ export default function Navbar() {
                   </NavLink>
                 </motion.div>
               ))}
+              <motion.div className="mt-2 px-4" initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: links.length * 0.04 }}>
+                <NavLink to={contactNavigation.to} onClick={() => setOpen(false)} className="navbar-contact navbar-contact-menu">{contactNavigation.label}<HiArrowUpRight aria-hidden="true" /></NavLink>
+              </motion.div>
               <div className="mt-3 border-t border-white/10 px-4 pt-4">
                 <NavbarRegions dividers={false} className="flex min-h-11 flex-wrap gap-y-2" />
               </div>

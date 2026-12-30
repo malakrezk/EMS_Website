@@ -3,8 +3,10 @@ import { createTransporter } from './send-order.js'
 /** Where messages from the Contact page arrive. */
 const CONTACT_EMAIL = 'info@ems-me.com'
 
-/** The form's fields, all required, and the most each may hold. The inputs in ContactSection.tsx carry the same limits. */
+/** The form's required fields and the most each may hold. The form on the Contact page carries the same limits (Contact.data.ts). */
 const FIELD_LIMITS = { name: 120, email: 254, phone: 40, service: 80, message: 5000 }
+/** Fields that may be empty or left out: a visitor without a company, or a copy of the page from before these were asked for. */
+const OPTIONAL_LIMITS = { company: 120, country: 80 }
 
 async function readBody(req) {
   if (req.body) return typeof req.body === 'string' ? JSON.parse(req.body) : req.body
@@ -13,7 +15,7 @@ async function readBody(req) {
   return JSON.parse(raw)
 }
 
-/** The submitted fields, tidied, or null if one is missing or too long or the email address could not be answered. */
+/** The submitted fields, tidied, or null if a required one is missing, one is too long or the email address could not be answered. */
 function readFields(body) {
   const fields = {}
   for (const [field, limit] of Object.entries(FIELD_LIMITS)) {
@@ -21,6 +23,13 @@ function readFields(body) {
     if (!value || value.length > limit) return null
     // Everything but the message is a single line, whatever was sent.
     fields[field] = field === 'message' ? value : value.replace(/\s+/g, ' ')
+  }
+  for (const [field, limit] of Object.entries(OPTIONAL_LIMITS)) {
+    const given = body?.[field] ?? ''
+    if (typeof given !== 'string') return null
+    const value = given.trim().replace(/\s+/g, ' ')
+    if (value.length > limit) return null
+    fields[field] = value
   }
   return /^[^\s@,;<>"]+@[^\s@,;<>"]+$/.test(fields.email) ? fields : null
 }
@@ -41,7 +50,7 @@ const TABLE = 'role="presentation" width="100%" cellpadding="0" cellspacing="0" 
  * The contact message in the design of the order email (buildHtmlEmail in send-order.js).
  * Every field was typed by a visitor, so each one is escaped before it goes into the page.
  */
-export function buildContactHtml({ name, email, phone, service, message }, receivedAt = new Date()) {
+export function buildContactHtml({ name, email, phone, service, message, company = '', country = '' }, receivedAt = new Date()) {
   const cairo = (options) => receivedAt.toLocaleString('en-US', { timeZone: 'Africa/Cairo', ...options })
   const date = cairo({ year: 'numeric', month: 'short', day: 'numeric' })
   const time = cairo({ hour: 'numeric', minute: '2-digit' })
@@ -54,11 +63,14 @@ export function buildContactHtml({ name, email, phone, service, message }, recei
     ? `<a href="tel:${phone.replace(/[^\d+]/g, '')}" style="${LIGHT} text-decoration: none;">${phone}</a>`
     : escapeHtml(phone)
 
+  // The company and the country are listed only when the visitor gave them.
   const details = [
     ['Full Name', `<span dir="auto">${escapeHtml(name)}</span>`],
+    ...(company ? [['Company', `<span dir="auto">${escapeHtml(company)}</span>`]] : []),
     ['Email', `<a href="${mailto}" style="${ACCENT} font-size: 13px; text-decoration: none;">${shownEmail}</a>`],
     ['Phone / WhatsApp', shownPhone],
-    ['Service Needed', escapeHtml(service)],
+    ...(country ? [['Country', `<span dir="auto">${escapeHtml(country)}</span>`]] : []),
+    ['Service Required', escapeHtml(service)],
   ].map(([label, value], index, rows) => {
     const border = index < rows.length - 1 ? 'border-bottom: 1px solid #0E2442;' : ''
     return `
@@ -163,7 +175,7 @@ export function buildContactHtml({ name, email, phone, service, message }, recei
 </html>`
 }
 
-export async function sendContactEmail({ name, email, phone, service, message }) {
+export async function sendContactEmail({ name, email, phone, service, message, company = '', country = '' }) {
   return createTransporter().sendMail({
     from: { name: 'EMS Website', address: process.env.SMTP_USER },
     to: CONTACT_EMAIL,
@@ -172,10 +184,10 @@ export async function sendContactEmail({ name, email, phone, service, message })
     subject: `[EMS Website] ${service}: ${name}`,
     text: `New message from the Contact page
 
-Name: ${name}
+Name: ${name}${company ? `\nCompany: ${company}` : ''}
 Email: ${email}
-Phone / WhatsApp: ${phone}
-Service needed: ${service}
+Phone / WhatsApp: ${phone}${country ? `\nCountry: ${country}` : ''}
+Service required: ${service}
 
 Message:
 ${message}
@@ -183,7 +195,7 @@ ${message}
 --
 Reply to this email to answer ${name} directly.
 `,
-    html: buildContactHtml({ name, email, phone, service, message }),
+    html: buildContactHtml({ name, email, phone, service, message, company, country }),
   })
 }
 

@@ -166,6 +166,8 @@ export const images = {
   "suezMedicalComplex": "/suez-medical-complex.webp",
   "abdellatifJameelFactory": "/abdellatif-jameel-factory.webp",
   "heroControlRoom02": "/hero-control-room-02.webp",
+  // The same picture, 1280px wide, for smaller screens.
+  "heroControlRoom02Compact": "/hero-control-room-02-1280.webp",
   "heroControlRoom03": "/hero-control-room-03.webp",
   "solutionsApproachDashboard": "/solutions-approach-dashboard.webp",
   "heroControlRoom05": "/hero-control-room-05.webp",

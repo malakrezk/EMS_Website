@@ -262,7 +262,7 @@ test('the Solutions sector cards lead to the Contact page, not to a sector page'
   await expect(cards.first().locator('.solutions-sector-cta')).toHaveText('Discuss your project')
   await cards.first().click()
   await expect(page).toHaveURL(/\/contact$/)
-  await expect(page.getByRole('combobox', { name: 'Service Needed' })).toBeVisible()
+  await expect(page.getByRole('combobox', { name: 'Service Required' })).toBeVisible()
 })
 
 test('cart quantity changes and removal update shared navigation state', async ({ page }) => {

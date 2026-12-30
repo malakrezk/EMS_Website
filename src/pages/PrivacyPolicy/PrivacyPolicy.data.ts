@@ -37,7 +37,7 @@ export const privacyPolicy: LegalDocument = {
           rows: [
             ['Quotation and order requests', 'Your first and last name, email address, phone number and delivery address, with the products, part numbers and quantities you ask for. On the cart page you can also add your company name and project notes. Each request carries a reference number and a date.'],
             ['Email and phone', 'Your contact details and whatever you tell us.'],
-            ['The Contact page form', 'Your name, email address, phone or WhatsApp number, the service you need and your message.'],
+            ['The Contact page form', 'Your name, email address, phone or WhatsApp number, the country your project is in, the service you need and your project description. You can also add your company name.'],
             ['The cart', 'The products and quantities you choose. They are kept in your own browser and reach us only if you send a request.'],
             ['Visiting any page', 'Your IP address, browser type and the page requested. Our hosting provider, and the other providers listed below that supply parts of a page, receive these in order to deliver it.'],
           ],
