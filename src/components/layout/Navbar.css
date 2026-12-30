@@ -1,0 +1,52 @@
+/* The header's cart button: a small tile of frosted glass, in the glass of the Home film's Explore pill. Light falls on it from the top left,
+   a fine pale edge holds its shape and a hairline of light runs along its top. On hover or keyboard focus the edge turns cyan, a soft cyan
+   glow comes up under it, it lifts a little and one glint of light crosses it from left to right. Over a hero, where the header is clear,
+   the tile frosts and dims the scene itself, so its white icon stays clear over a bright frame; inside a header that is already blurred it
+   shows the header's own blur through its tint. */
+.navbar-cart {
+  position: relative; isolation: isolate; display: flex; width: 2.75rem; height: 2.75rem; flex-shrink: 0; align-items: center; justify-content: center;
+  border: 1px solid rgba(186, 230, 253, .28); border-radius: .75rem;
+  background: linear-gradient(150deg, rgba(255, 255, 255, .17), rgba(255, 255, 255, .04) 46%, rgba(56, 189, 248, .13)), rgba(8, 30, 62, .4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.5) brightness(.7); backdrop-filter: blur(14px) saturate(1.5) brightness(.7);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .24), inset 0 -1px 0 rgba(1, 8, 24, .3), 0 10px 24px -14px rgba(1, 8, 24, .85);
+  color: #f5f9ff;
+  transition: border-color .35s ease, box-shadow .35s ease, transform .35s cubic-bezier(.22, 1, .36, 1);
+}
+.navbar-cart svg { width: 1.375rem; height: 1.375rem; filter: drop-shadow(0 1px 1px rgba(1, 11, 31, .45)); }
+
+/* The glint: a narrow band of light waiting off the tile's left side. It fades where it stands when the pointer leaves and only then goes
+   back, so it is only ever seen moving from left to right. */
+.navbar-cart::before {
+  position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+  background: linear-gradient(115deg, transparent 42%, rgba(255, 255, 255, .38) 50%, transparent 58%) 100% 0 / 250% 100% no-repeat;
+  opacity: 0; pointer-events: none; transition: opacity .3s ease, background-position 0s .3s; content: "";
+}
+/* The radius holds the tile's corners against the site-wide a:focus-visible radius. */
+.navbar-cart:is(:hover, :focus-visible) {
+  border-color: rgba(56, 189, 248, .75); border-radius: .75rem;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), inset 0 -1px 0 rgba(1, 8, 24, .3), 0 12px 28px -12px rgba(35, 199, 255, .6);
+  transform: translateY(-1px);
+}
+.navbar-cart:is(:hover, :focus-visible)::before { background-position: 0 0; opacity: 1; transition: opacity .15s ease, background-position .8s cubic-bezier(.3, .1, .3, 1); }
+.navbar-cart:active { transform: scale(.96); }
+
+/* How many items the cart holds: a cyan bead on the tile's corner, ringed in navy so it stands clear of the glass over any scene.
+   It pops once when it appears and each time the number changes. */
+.navbar-cart-count {
+  position: absolute; top: -5px; right: -5px; display: flex; min-width: 16px; height: 16px; align-items: center; justify-content: center; padding-inline: 3.5px;
+  border-radius: 999px; background: var(--paint-cyan) linear-gradient(180deg, color-mix(in srgb, var(--paint-cyan) 58%, #fff), var(--paint-cyan)); color: var(--paint-navy);
+  box-shadow: 0 0 0 1.5px rgba(1, 11, 31, .92), 0 4px 10px -3px rgba(35, 199, 255, .7), inset 0 1px 0 rgba(255, 255, 255, .6);
+  font-family: "Manrope", sans-serif; font-size: 9.5px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1;
+  animation: navbar-cart-pop .4s cubic-bezier(.34, 1.56, .64, 1) both;
+}
+@keyframes navbar-cart-pop { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: none; } }
+
+/* Where the system asks for less transparency, the tile keeps a solid ground. */
+@media (prefers-reduced-transparency: reduce) {
+  .navbar-cart { background: linear-gradient(150deg, rgba(255, 255, 255, .1), rgba(255, 255, 255, .02) 46%, rgba(56, 189, 248, .08)), var(--paint-panel); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .navbar-cart:is(:hover, :focus-visible, :active) { transform: none; }
+  .navbar-cart::before { display: none; }
+  .navbar-cart-count { animation: none; }
+}
