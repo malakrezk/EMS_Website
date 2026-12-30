@@ -14,12 +14,16 @@ const profileMotion: Variants = { hidden: {}, shown: { transition: { staggerChil
 const lineMotion: Variants = { hidden: { opacity: 0, y: 18 }, shown: { opacity: 1, y: 0, transition: { duration: .8, ease } } }
 const inView = { once: true, margin: '-12% 0px' } as const
 
+/** Text in which a hyphenated word, such as the founder's surname, is never broken at its hyphen. */
+const unbroken = (text: string) => text.split(/(\S+-\S+)/).map((part, index) => index % 2 ? <span key={part} className="whitespace-nowrap">{part}</span> : part)
+
 /**
  * "Our leadership", one compact band of the site's dark navy under a centred introduction: the founder's portrait, then his name, title,
- * short biography and profiles, then his featured interview, the three sharing one top and one bottom on a wide screen. The pictures stand
- * bare, without mats, borders or corner marks. As the block comes into view a mask draws down from the portrait, which then travels a
- * little in its frame as the page is scrolled; the words arrive one after another, and a mask draws back across the interview's picture.
- * With reduced motion everything stands in place.
+ * short biography and profiles, then his featured interview. On a wide screen the portrait, four wide to five high, and the interview's
+ * picture share one top and one bottom, and the words stand at their middle. The pictures stand bare, without mats, borders or corner
+ * marks. As the block comes into view a mask draws down from the portrait, which then travels a little in its frame as the page is
+ * scrolled; the words arrive one after another, and a mask draws back across the interview's picture. With reduced motion everything
+ * stands in place.
  *
  * The interview is the video on EMS's YouTube channel (components/common/YouTubeVideo): until play is pressed its picture is the website's
  * own copy of a frame of it and nothing is asked of YouTube; play then brings YouTube's own player, with its controls and full screen.
@@ -28,7 +32,8 @@ export default function FounderSection() {
   const reducedMotion = useReducedMotion()
   const frame = useRef<HTMLElement>(null)
   const { scrollYProgress } = useScroll({ target: frame, offset: ['start end', 'end start'] })
-  const drift = useTransform(scrollYProgress, [0, 1], ['-2.5%', '2.5%'])
+  // The photograph has little room above his hair, so it only ever travels up by less than that room: the top of his head is never cut.
+  const drift = useTransform(scrollYProgress, [0, 1], ['-2.2%', '0%'])
 
   return (
     <section className="home-leader" aria-labelledby="home-leader-title">
@@ -56,7 +61,7 @@ export default function FounderSection() {
               {founder.name.split(' ').map((word, index) => <span key={word}>{index > 0 && ' '}<span className="whitespace-nowrap">{word}</span></span>)}
             </motion.h4>
             <motion.p className="home-leader-role" variants={lineMotion}>{founder.role}</motion.p>
-            <motion.p className="home-leader-bio" variants={lineMotion}>{founder.biography}</motion.p>
+            <motion.p className="home-leader-bio" variants={lineMotion}>{unbroken(founder.biography)}</motion.p>
             <motion.ul className="home-leader-links" aria-label={`${founder.name} profiles`} variants={lineMotion}>
               {founder.profiles.map(({ id, label, href }) => {
                 const Icon = profileIcons[id]

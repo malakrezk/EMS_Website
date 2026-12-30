@@ -19,7 +19,7 @@ export const solutionCards = [
 export const homeCaseStudyOrder: [string, string, string | undefined, string | undefined, string, string, string[]][] = [
   ['data-center-operations', 'Data Center', undefined, images.geminiGeneratedImage1ujzed1ujzed1ujz, 'Connected Digital Infrastructure', 'Centralized monitoring and intelligent control for resilient data-center operations.', ['24/7 Infrastructure Visibility', 'Integrated Critical Systems']],
   ['water-treatment-plant-automation', 'Water Infrastructure', images.investorsWater, images.industryWaterDashboard, 'Smart Water Management', 'Connected monitoring and intelligent control for safer, more efficient water operations.', ['Real-Time Monitoring', 'Predictive Maintenance']],
-  ['smart-hospital', 'Hospital', undefined, undefined, 'Integrated Healthcare Infrastructure', 'Connected facility systems provide clear, real-time oversight across healthcare operations.', ['Integrated Building Management', 'Real-Time Monitoring']],
+  ['smart-hospital', 'Hospital', undefined, images.smartHospitalMonitoringPoster, 'Integrated Healthcare Infrastructure', 'Connected facility systems provide clear, real-time oversight across healthcare operations.', ['Integrated Building Management', 'Real-Time Monitoring']],
   ['wadi-zaha-project', 'Residential Compounds', images.parkLaneCompoundsReel, images.parkLaneCompoundsPoster, 'Connected Residential Infrastructure', 'Integrated MEP and automation systems support connected residential communities.', ['Integrated MEP Systems', 'Smart Residential Automation']],
   ['industrial-scada-system', 'Industrial Facilities', images.abdellatefIndustrial, images.industrialAbdellatefPoster, 'Integrated Industrial Automation', 'Integrated PLC and SCADA control supports reliable manufacturing operations.', ['Live Process Visibility', 'Integrated PLC & SCADA']],
 ]
@@ -44,8 +44,8 @@ export const homeCaseStudies = homeCaseStudyOrder
 export const ease = transitions.reveal
 
 /**
- * The founder, as the "Our leadership" block presents him (components/FounderSection). The biography keeps to what the website already
- * said of him; the profiles are his own, where the buttons led before.
+ * The founder, as the "Our leadership" block presents him (components/FounderSection). The biography is the sentence EMS gave for it;
+ * the profiles are his own, where the buttons led before.
  */
 export const founder = {
   eyebrow: 'Our Leadership',
@@ -53,7 +53,7 @@ export const founder = {
   name: 'Eng. Ahmed El-Zayat',
   role: 'Founder & Chief Executive Officer',
   portrait: { src: images.ahmedElzayat, alt: 'Eng. Ahmed El-Zayat, CEO and Founder of EMS', width: 718, height: 952 },
-  biography: 'With over 15 years in IoT and AI, he has led EMS to become a pioneer in smart infrastructure, with a vision to transform how organizations operate.',
+  biography: 'With over 15 years of experience in AI and IoT, Eng. Ahmed El-Zayat leads EMS in shaping the future of intelligent infrastructure through engineering and innovation.',
   profiles: [
     { id: 'facebook', label: 'Facebook', href: 'https://www.facebook.com/share/1LkNgGndZa/?mibextid=wwXIfr' },
     { id: 'linkedin', label: 'LinkedIn', href: 'https://eg.linkedin.com/in/ahmed-elzayat-a8325b41' },
@@ -81,6 +81,7 @@ export const homeMobileApplicationService = {
   description: 'Custom mobile applications that bring your dashboards, alerts, and operational workflows together in one accessible experience.',
   image: images.parkLaneMobileApp,
   videoSrc: images.mobileAppVideo,
+  poster: images.mobileAppVideoPoster,
   highlights: ['Mobile Dashboards & Alerts', 'Connected Operational Workflows'],
   cta: 'Discuss your mobile application',
   to: '/mobile-app',
