@@ -395,7 +395,8 @@
   .home-page-shell .home-leader-eyebrow::before,
   .home-page-shell .home-leader-eyebrow::after { width:2rem;height:1px;flex-shrink:0;background:currentColor;opacity:.6;content:''; }
   .home-page-shell .home-leader-title { margin-top:.75rem;color:#fff;font-family:"Playfair Display",Georgia,serif;font-size:clamp(1.75rem,1.2rem + 1.9vw,2.75rem);font-weight:400;line-height:1.12;letter-spacing:-.02em;text-wrap:balance; }
-  .home-page-shell .home-leader-grid { display:grid;gap:clamp(2rem,4.5vw,2.75rem);margin-top:clamp(1.75rem,3vw,2.5rem); }
+  /* The heading is given air: a clear space stands between it and the portrait, the words and the interview under it. */
+  .home-page-shell .home-leader-grid { display:grid;gap:clamp(2rem,4.5vw,2.75rem);margin-top:clamp(2.5rem,5vw,4.5rem); }
   .home-page-shell .home-leader-founder { display:grid;gap:1.35rem; }
   /* The portrait is four wide to five high. The photograph is a little narrower than that, so the whole width of it shows: nothing is
      cut from the sides of the face. What it has over in height hangs below the frame, and the photograph travels up into it as the page
@@ -429,14 +430,22 @@
   }
   /* On a wide screen one row of three: portrait, words, interview, with the interview's words under its picture. The portrait's column
      is to the interview's as 9 is to 20, which makes a 4:5 portrait exactly as high as a 16:9 video: the two pictures share a top and a
-     bottom. The words between them stand at the pictures' middle: they are given the pictures' height, worked out from the row's width
-     (--leader-row), and centred in it. Where the column is narrow and the words are the taller, they start level with the pictures'
-     top and carry on below, beside the interview's words. */
+     bottom.
+     The words between them are spread over the pictures' height, as EMS drew them: the name a little under the pictures' top, then
+     the title, the biography and the profiles each further from the one before, and the profiles' logos standing on the line of the
+     pictures' foot. So the words are given the pictures' height, worked out from the row's width (--leader-row), and 14.5px more,
+     which is what a 44px ring has under its 15px logo; the room that leaves is shared out above the name and between the parts as
+     21, 26, 38 and 65 are to one another, the measures of the drawing. Where the column is narrow and the words are the taller, the
+     spaces close to their least and the words carry on below, beside the interview's words. */
   @screen lg {
     .home-page-shell .home-leader-grid { --leader-gap:clamp(2rem,3.6vw,3.5rem);--leader-row:calc((100cqw - 2 * var(--leader-gap)) * 11.25 / 42);container-type:inline-size;grid-template-columns:minmax(0,9fr) minmax(0,13fr) minmax(0,20fr);align-items:start;gap:var(--leader-gap); }
     .home-page-shell .home-leader-founder { display:contents; }
     .home-page-shell .home-leader-portrait { width:auto; }
-    .home-page-shell .home-leader-profile { display:flex;min-height:var(--leader-row);flex-direction:column;justify-content:center; }
+    .home-page-shell .home-leader-profile { display:grid;min-height:calc(var(--leader-row) + 14.5px);grid-template-rows:minmax(0,21fr) auto minmax(.7rem,26fr) auto minmax(1rem,38fr) auto minmax(1.2rem,65fr) auto; }
+    .home-page-shell .home-leader-name { grid-row:2; }
+    .home-page-shell .home-leader-role { grid-row:4;margin-top:0; }
+    .home-page-shell .home-leader-bio { grid-row:6;margin-top:0; }
+    .home-page-shell .home-leader-links { grid-row:8;margin-top:0; }
     .home-page-shell .home-leader-interview { grid-template-columns:minmax(0,1fr);gap:1rem; }
     .home-page-shell .home-leader-caption { order:0; }
   }

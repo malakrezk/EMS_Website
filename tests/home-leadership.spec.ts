@@ -119,11 +119,15 @@ test('the Home page presents its leadership as one compact band: the founder\'s 
   }
 
   // On a wide screen one row, read from the left: portrait, words, interview. The portrait and the interview's picture are one height
-  // and share a top and a bottom, with the interview's words under its picture; the founder's words stand between the two pictures,
-  // at their middle where there is room and level with their top where the column is narrow and the words are the taller. The video is
-  // the larger picture without being the whole block. On a tablet there are two rows, the photograph on the left of the first and the
-  // video on the right of the second; on a phone everything stands one under another. The page never grows wider than the screen.
-  const parts = async () => ({ block: await section.evaluate(node => node.getBoundingClientRect().height), portrait: await box(page, '.home-leader-portrait'), profile: await box(page, '.home-leader-profile'), words: { top: (await box(page, '.home-leader-name')).top, bottom: (await box(page, '.home-leader-links')).bottom }, founder: await box(page, '.home-leader-founder'), interview: await box(page, '.home-leader-interview'), video: await box(page, '.home-leader-media'), caption: await box(page, '.home-leader-caption') })
+  // and share a top and a bottom, with the interview's words under its picture. The founder's words are spread between the two
+  // pictures over their height: the name a little under their top, the title, the biography and the profiles each further from the one
+  // before, and the profiles' logos standing on the line of the pictures' foot. Where the column is narrow and the words are the
+  // taller, the spaces close up and the words carry on below. The video is the larger picture without being the whole block. On a
+  // tablet there are two rows, the photograph on the left of the first and the video on the right of the second; on a phone everything
+  // stands one under another. The page never grows wider than the screen.
+  const parts = async () => ({ block: await section.evaluate(node => node.getBoundingClientRect().height), portrait: await box(page, '.home-leader-portrait'), profile: await box(page, '.home-leader-profile'), name: await box(page, '.home-leader-name'), role: await box(page, '.home-leader-role'), bio: await box(page, '.home-leader-bio'), links: await box(page, '.home-leader-links'), logo: await box(page, '.home-leader-links li:first-child svg'), founder: await box(page, '.home-leader-founder'), interview: await box(page, '.home-leader-interview'), video: await box(page, '.home-leader-media'), caption: await box(page, '.home-leader-caption') })
+  /** The space above the name, and between the name, the title, the biography and the profiles. */
+  const spaces = (at: Awaited<ReturnType<typeof parts>>) => [at.name.top - at.portrait.top, at.role.top - at.name.bottom, at.bio.top - at.role.bottom, at.links.top - at.bio.bottom]
   for (const width of [1920, 1440, 1280, 1024]) {
     await page.setViewportSize({ width, height: 900 })
     const at = await parts()
@@ -133,15 +137,23 @@ test('the Home page presents its leadership as one compact band: the founder\'s 
     expect(Math.abs(at.portrait.bottom - at.video.bottom), `one bottom at ${width}px`).toBeLessThanOrEqual(1)
     expect(at.caption.top).toBeGreaterThan(at.video.bottom)
     expect(Math.abs(at.caption.left - at.video.left)).toBeLessThanOrEqual(1)
-    const [wordsHeight, picturesMiddle] = [at.words.bottom - at.words.top, (at.portrait.top + at.portrait.bottom) / 2]
-    if (wordsHeight <= at.portrait.height) expect(Math.abs((at.words.top + at.words.bottom) / 2 - picturesMiddle), `the words stand at the pictures' middle at ${width}px`).toBeLessThanOrEqual(2)
-    else expect(Math.abs(at.words.top - at.portrait.top), `the taller words start level with the pictures at ${width}px`).toBeLessThanOrEqual(1)
-    if (width >= 1280) expect(wordsHeight, `the words fit between the pictures at ${width}px`).toBeLessThanOrEqual(at.portrait.height)
-    expect(at.words.bottom, `the words do not run past the interview's at ${width}px`).toBeLessThanOrEqual(at.caption.bottom + 1)
+    const [above, afterName, afterTitle, afterBiography] = spaces(at)
+    expect(above, `the name starts under the pictures' top at ${width}px`).toBeGreaterThanOrEqual(0)
+    expect(afterName, `each space is wider than the one before at ${width}px`).toBeLessThan(afterTitle)
+    expect(afterTitle).toBeLessThan(afterBiography)
+    // The name, the title, the biography and the profiles' rings keep one left edge.
+    for (const part of [at.role, at.bio, at.links]) expect(Math.abs(part.left - at.name.left)).toBeLessThanOrEqual(.5)
+    if (width >= 1280) expect(Math.abs(at.logo.bottom - at.portrait.bottom), `the logos stand on the line of the pictures' foot at ${width}px`).toBeLessThanOrEqual(1.5)
+    else expect(at.logo.bottom, `the taller words carry on below the pictures at ${width}px`).toBeGreaterThan(at.portrait.bottom)
+    expect(at.links.bottom, `the words do not run past the interview's at ${width}px`).toBeLessThanOrEqual(at.caption.bottom + 1)
     expect(at.video.width, `the video is the larger picture at ${width}px`).toBeGreaterThan(at.portrait.width * 1.8)
   }
+  // The spaces are those of EMS's own drawing of the block, made 1478px wide: 21px above the name, then 26, 38 and 65px.
+  await page.setViewportSize({ width: 1478, height: 900 })
+  const drawn = spaces(await parts())
+  for (const [index, space] of [21, 26, 38, 65].entries()) expect(Math.abs(drawn[index] - space), `space ${index + 1} of the drawing`).toBeLessThanOrEqual(2)
   // At 1440px the video was 738px wide at first; it is between 15 and 20% narrower. The portrait was 295 by 436px there; it is now about
-  // 15% smaller, taking its two sides together, and the whole block is shorter than the 724px it was.
+  // 15% smaller, taking its two sides together, and the whole block is still shorter than the 724px it was.
   await page.setViewportSize({ width: 1440, height: 900 })
   const wide = await parts()
   expect(wide.video.width).toBeGreaterThanOrEqual(738 * .8)
@@ -150,7 +162,13 @@ test('the Home page presents its leadership as one compact band: the founder\'s 
   const smaller = 1 - Math.sqrt((wide.portrait.width * wide.portrait.height) / (295 * 436))
   expect(smaller).toBeGreaterThanOrEqual(.12)
   expect(smaller).toBeLessThanOrEqual(.2)
-  expect(wide.block).toBeLessThanOrEqual(690)
+  expect(wide.block).toBeLessThan(724)
+  // The heading has air under it: a clear space before the portrait, the words and the interview, on every screen.
+  for (const [width, least] of [[1440, 64], [1024, 48], [768, 38], [390, 38]]) {
+    await page.setViewportSize({ width, height: 900 })
+    const [title, picture] = [await box(page, '.home-leader-title'), await box(page, '.home-leader-portrait')]
+    expect(picture.top - title.bottom, `the space under the heading at ${width}px`).toBeGreaterThanOrEqual(least)
+  }
   await page.setViewportSize({ width: 768, height: 1024 })
   let at = await parts()
   expect(at.portrait.right).toBeLessThan(at.profile.left)
