@@ -84,19 +84,21 @@ test('search reads an order code however it is typed and works together with the
   // A name is found word by word, the product named exactly coming first.
   await search.fill('cpu 1200')
   await expect(cards.first().getByRole('heading')).toHaveText('CPU 1200')
-  await expect(page.locator('.store-catalog-status p')).toHaveText('4 products for “cpu 1200”')
+  await expect(page.locator('.store-catalog-status p')).toHaveText('3 products for “cpu 1200”')
 
   // The search and a category work together, and "All Products" widens the search instead of dropping it.
+  await page.getByRole('button', { name: 'CPUs & PLCs', exact: true }).click()
+  await expect(cards).toHaveCount(3)
   await page.getByRole('button', { name: 'I/O Modules', exact: true }).click()
-  await expect(cards).toHaveCount(1)
+  await expect(page.getByText('No products found')).toBeVisible()
   await page.getByRole('button', { name: 'All Products', exact: true }).click()
   await expect(search).toHaveValue('cpu 1200')
-  await expect(cards).toHaveCount(4)
+  await expect(cards).toHaveCount(3)
 
   // The Search button sends nothing anywhere: the results are already there.
   await page.getByRole('button', { name: 'Search', exact: true }).click()
   await expect(page).toHaveURL(/\/store$/)
-  await expect(cards).toHaveCount(4)
+  await expect(cards).toHaveCount(3)
 
   await page.getByRole('button', { name: 'Clear filters' }).click()
   await expect(search).toHaveValue('')
@@ -210,7 +212,7 @@ test('a product with nothing stated about what it fits shows no compatibility se
   await page.getByRole('button', { name: 'HMI', exact: true }).click()
   await page.getByRole('button', { name: 'View Details' }).click()
   const dialog = page.getByRole('dialog', { name: 'HMI details' })
-  await expect(dialog.getByRole('region', { name: 'Specifications' })).toContainText('12 TFT display, 65536 colors')
+  await expect(dialog.getByRole('region', { name: 'Specifications' })).toContainText('12" TFT display, 65536 colors')
   await expect(dialog.getByRole('region', { name: 'Compatibility' })).toHaveCount(0)
   await expect(dialog.getByRole('region', { name: 'Related products' })).toHaveCount(0)
 })

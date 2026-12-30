@@ -54,7 +54,8 @@ export function orderCodeMatch(partNumber: string, query: string): [number, numb
 export interface SpecRow { label: string; value: string }
 
 const FAMILY = /^(SIMATIC|SITOP|SITRANS)(\b[^,;:]{0,22})(?=[,;:]\s)/i
-const FAMILY_SERIES = /^(SITOP|SITRANS) [A-Z]+\d+/
+// A series name, wherever the description gives it: "Pressure transmitter SITRANS P200 for …", "SITRANS Probe LU240 …".
+const FAMILY_SERIES = /\b(SITOP|SITRANS) (?:Probe )?[A-Z]+\d+/
 const NUMBERED_INTERFACE = /(\d(?:st|nd|rd|th) interface): ([^,;]+)/gi
 
 interface SpecExtractor { label: string; pattern: RegExp; value?: (match: RegExpMatchArray) => string }
@@ -76,7 +77,7 @@ const specExtractors: SpecExtractor[] = [
   { label: 'Power supply', pattern: /power supply: ([^,;]+)/i },
   { label: 'Input', pattern: /\bInput: (.+?)(?= Output:|$)/ },
   { label: 'Output', pattern: /\bOutput: (.+?)(?= with\b|$)/ },
-  { label: 'Display', pattern: /(\d+ TFT display, \d+ colors)/i },
+  { label: 'Display', pattern: /(\d+"? TFT display, \d+ colors)/i },
   { label: 'Measuring range', pattern: /Measuring range for gauge: ([^,;]+)/i },
   { label: 'Output signal', pattern: /Output signal: (\d+ to \d+ mA)/i },
   { label: 'BaseUnit type', pattern: /BU[- ]type:? ?(A\d(?:, ?A\d)*)/i },
@@ -85,7 +86,7 @@ const specExtractors: SpecExtractor[] = [
   { label: 'Dimensions (W × H)', pattern: /WxH: ([^,;]+)/i },
 ]
 
-/** The product line a description opens with, such as "SIMATIC ET 200SP", when it names one. */
+/** The product line a description names, such as "SIMATIC ET 200SP" or "SITRANS P200", when it names one. */
 export function productFamily(product: Product): string | null {
   const text = product.shortDescription.trim()
   const named = text.match(FAMILY)
