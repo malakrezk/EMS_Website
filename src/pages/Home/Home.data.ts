@@ -66,7 +66,7 @@ export interface AboutMilestone {
 
 // In the order EMS grew; the About timeline draws from one to the next.
 export const aboutMilestones: AboutMilestone[] = [
-  { id: 'egypt', title: 'Founded in Egypt', text: 'Established as a premier MEP contracting company in Egypt.', icon: HiOutlineBuildingOffice2 },
+  { id: 'egypt', title: 'Established in Egypt', text: 'In Egypt since 2016 as an MEP contracting firm.', icon: HiOutlineBuildingOffice2 },
   { id: 'saudi-arabia', title: 'Expanded in Saudi Arabia', text: 'Expanded operations in Saudi Arabia to serve the wider regional market.', icon: HiOutlineGlobeAlt },
   { id: 'oman', title: 'Expanded in Oman', text: 'Expanded operations in Oman to support projects across the Sultanate.', icon: HiOutlineMapPin },
 ]

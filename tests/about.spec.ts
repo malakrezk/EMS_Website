@@ -47,7 +47,7 @@ test('the About page links to every solution and sector', async ({ page }) => {
 test('the About page claims only what EMS has confirmed', async ({ page }) => {
   const main = page.locator('main')
   await expect(page.getByRole('heading', { name: 'Eng. Ahmed El-Zayat' })).toBeVisible()
-  await expect(page.getByRole('img', { name: 'Ahmed El-Zayat, Founder & CEO of EMS' })).toBeVisible()
+  await expect(page.getByRole('img', { name: 'Eng. Ahmed El-Zayat, Founder & CEO of EMS' })).toBeVisible()
   // The partners' logos are fetched as their section comes near.
   await page.locator('#about-technology-title').scrollIntoViewIfNeeded()
   await expect(page.getByRole('img', { name: 'Siemens' })).toBeVisible()
@@ -121,5 +121,22 @@ test('the About page shows its history as a timeline, the years in large numeral
   expect(boxes.map(box => box.railBeforeYear)).toEqual([true, true, true])
   expect(boxes[0].top).toBeLessThan(boxes[1].top)
   expect(boxes[1].top).toBeLessThan(boxes[2].top)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+})
+
+test('the line through the offices runs on after the last office', async ({ page }) => {
+  const steps = page.locator('.about-route-step')
+  await steps.last().scrollIntoViewIfNeeded()
+  const lines = await steps.evaluateAll(all => all.map(step => {
+    const line = getComputedStyle(step, '::before')
+    return { drawn: line.content !== 'none', length: parseFloat(line.width), right: parseFloat(line.right), colours: line.backgroundImage }
+  }))
+  // Every office has its stretch of the line, in the same colours: the last one too.
+  expect(lines.map(line => line.drawn)).toEqual([true, true, true])
+  expect(new Set(lines.map(line => line.colours)).size).toBe(1)
+  // The others reach across the gap to the next marker; the last ends level with its card, nearly as long.
+  expect(lines[0].right).toBeLessThan(0)
+  expect(lines[2].right).toBe(0)
+  expect(lines[2].length).toBeGreaterThan(lines[0].length * .8)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 })
