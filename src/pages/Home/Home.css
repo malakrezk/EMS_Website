@@ -886,12 +886,37 @@
 .home-page-shell .home-film-index button:hover { background: rgba(255, 255, 255, .07); color: #fff; }
 .home-page-shell .home-film-index button.is-current { border-color: var(--film-signal); background: rgba(35, 199, 255, .16); color: #fff; box-shadow: 0 0 1.25rem rgba(35, 199, 255, .22); }
 .home-page-shell .home-film-index button:focus-visible { outline: 2px solid var(--film-signal); outline-offset: 2px; }
-.home-page-shell .home-film-skip:focus-visible { outline: 2px solid var(--film-signal); outline-offset: -4px; border-radius: 6px; }
-/* For the keyboard: seen only once it is reached. */
+/* The way past the film: a button of the index's own glass, as tall as it and on its line, at the far right of the container. It comes up
+   with the index once the flight in has landed (the keyboard finds it before that as well), and goes with it as the page leaves the film. */
 .home-page-shell .home-film-skip {
-  position: absolute; right: 0; bottom: 100%; padding: .75rem 1rem; border-radius: 6px; background: var(--film-ground); color: var(--film-ink); font-size: .8rem; white-space: nowrap;
+  position: absolute; right: max(var(--container-gutter), calc((100% - var(--container-width)) / 2 + var(--container-gutter))); bottom: var(--index-foot); z-index: 5;
+  display: inline-flex; align-items: center; gap: .55rem; min-height: calc(40px + .6rem + 2px); padding: .45rem 1.2rem; border: 1px solid rgba(148, 197, 255, .18); border-radius: 999px;
+  background: rgba(1, 11, 31, .55); box-shadow: 0 1.25rem 2.5rem rgba(1, 11, 31, .35), inset 0 1px 0 rgba(255, 255, 255, .06);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3);
+  color: rgba(222, 234, 246, .86); font-size: 13.5px; font-weight: 500; line-height: 1.15; letter-spacing: .01em; white-space: nowrap;
+  opacity: calc(1 - var(--leave, 0) * 3.2);
+  transition: opacity .9s ease .3s, color .3s ease, border-color .3s ease, background-color .3s ease;
 }
-.home-page-shell .home-film-skip:not(:focus-visible) { width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+.home-page-shell .home-film-skip > svg { flex: none; width: 1rem; height: 1rem; color: var(--film-signal); transition: transform .35s cubic-bezier(.22, 1, .36, 1); }
+.home-page-shell .home-film-skip:hover { border-color: rgba(35, 199, 255, .55); background: rgba(1, 11, 31, .7); color: #fff; }
+.home-page-shell .home-film-skip:hover > svg { transform: translateY(3px); }
+.home-page-shell .home-film-skip:focus-visible { outline: 2px solid var(--film-signal); outline-offset: 2px; }
+.home-page-shell .home-film-stage:not(.is-arrived) .home-film-skip:not(:focus-visible) { opacity: 0; pointer-events: none; }
+/* Below the desktop the button is a little closer set. It keeps its place on the index's line for as long as the index, 508px across
+   at the middle, leaves room at its right: with its whole label from 880px of width, and from 800px as the section's name and the
+   arrow, the rest of the label kept for screen readers. */
+@media (max-width: 1023px) {
+  .home-page-shell .home-film-skip { gap: .45rem; padding-inline: .85rem; font-size: 12.5px; }
+}
+/* Narrower than that (tablets upright, phones), the index leaves no room beside it: the button stands under the navigation, at the
+   right, clear of the text at the foot. */
+@media (max-width: 799px) {
+  .home-page-shell .home-film-skip { top: 5.25rem; right: var(--container-gutter); bottom: auto; min-height: 44px; }
+}
+/* The short form again on narrow phones, where the introduction's label reaches up beside the button. */
+@media (min-width: 800px) and (max-width: 879px), (max-width: 479px) {
+  .home-page-shell .home-film-skip-lead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
 /* A line that runs downward, once the flight in has landed and until the visitor sets off; above the index. */
 .home-page-shell .home-film-cue {
   position: absolute; bottom: calc(var(--index-foot) + 4.5rem); left: 50%; z-index: 5; transform: translateX(-50%);
@@ -968,6 +993,8 @@
   .home-page-shell .home-film-index,
   .home-page-shell .home-film-index-body,
   .home-page-shell .home-film-index button,
+  .home-page-shell .home-film-skip,
+  .home-page-shell .home-film-skip > svg,
   .home-page-shell .home-film-explore::before,
   .home-page-shell .home-film-explore::after,
   .home-page-shell .home-film-explore:is(:hover, :focus-visible, :active)::after,

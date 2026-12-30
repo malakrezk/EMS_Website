@@ -381,6 +381,13 @@ export const towerIntro = {
   hint: 'Select a solution below to explore.',
 }
 
+/**
+ * The way past the tower film, for a visitor who would rather go on: a button at the far right of the film's foot (under the navigation
+ * where the index leaves no room beside it), from the moment the film has arrived. It leads to the section after the film, by the name
+ * that section gives itself; where room is short the button shows that name and the arrow only, and still reads the whole label out.
+ */
+export const towerSkip = { lead: 'Explore', name: 'Sectors', to: '#home-case-studies' }
+
 const exploreSolution = 'Explore Solution'
 
 export const towerChapters: TowerChapter[] = [

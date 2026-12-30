@@ -503,6 +503,118 @@ test.describe('on a phone', () => {
   })
 })
 
+/** Where the section after the film stands on the screen: under the navigation once the skip button has taken the page to it. */
+const sectorsTop = (page: Page) => page.locator('#home-case-studies').evaluate(section => Math.round(section.getBoundingClientRect().top))
+const apart = (a: { x: number; y: number; width: number; height: number } | null, b: { x: number; y: number; width: number; height: number } | null) =>
+  !!a && !!b && (a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y)
+
+test('Home hero has a way past the film in view, at the far right of its foot, on to the sectors', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/')
+  const { hero, stage, index, settledOn, shows } = filmChecks(page)
+  const skip = hero.getByRole('link', { name: 'Explore Sectors', exact: true })
+  await expect(skip).toHaveAttribute('href', '#home-case-studies')
+  await toTower(page)
+  await settledOn(0)
+  // Up with the index once the film has arrived: on its line and as tall, at the right edge of the page's column, clear of the text.
+  await expect(stage).toHaveClass(/is-arrived/)
+  await expect(skip).toBeVisible()
+  await expect.poll(() => skip.evaluate(link => getComputedStyle(link).opacity)).toBe('1')
+  await expect(skip.locator('svg[aria-hidden="true"]')).toHaveCount(1)
+  const button = (await skip.boundingBox())!
+  const bar = (await index.locator('.home-film-index-body').boundingBox())!
+  expect(Math.abs(button.y - bar.y)).toBeLessThanOrEqual(1)
+  expect(Math.abs(button.height - bar.height)).toBeLessThanOrEqual(1)
+  expect(button.x).toBeGreaterThan(bar.x + bar.width + 16)
+  expect(button.x + button.width).toBeLessThanOrEqual(1440 - 16)
+  expect(button.x + button.width).toBeGreaterThan(1440 - 80)
+  expect(apart(button, await hero.locator('.home-film-intro').boundingBox())).toBe(true)
+  // It stays through the services, clear of their text.
+  await index.getByRole('button', { name: 'SCADA' }).click()
+  await settledOn(2)
+  await shows(2)
+  await expect(skip).toBeVisible()
+  expect(apart(await skip.boundingBox(), await hero.locator('.home-film-panel.is-shown').boundingBox())).toBe(true)
+  // From the keyboard as by a click: the page goes on to the sectors, under the navigation, and the film is left behind.
+  await skip.focus()
+  await page.keyboard.press('Enter')
+  await expect.poll(() => sectorsTop(page), { timeout: 8000 }).toBe(80)
+  expect(await stageTop(page)).toBeLessThan(-200)
+  await expect(page.locator('#home-case-studies').getByRole('heading', { name: 'Complex Systems. Clear Results.' })).toBeVisible()
+})
+
+test('Home hero keeps the way past the film on the index\'s line for as long as the index leaves room beside it', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/')
+  const { hero, index, settledOn } = filmChecks(page)
+  await toTower(page)
+  await settledOn(0)
+  /** The screen takes another size, and the page is put back where the film fills it. */
+  const resize = async (width: number, height: number) => {
+    await page.setViewportSize({ width, height })
+    await page.evaluate(() => window.scrollTo({ top: Math.round(document.querySelector('.home-film-hold')!.getBoundingClientRect().top + scrollY), behavior: 'instant' }))
+    await expect.poll(() => stageTop(page)).toBe(0)
+  }
+  // A folding phone opened out, on its side.
+  await resize(890, 590)
+  const skip = hero.getByRole('link', { name: 'Explore Sectors', exact: true })
+  const lead = skip.locator('.home-film-skip-lead')
+  const bar = index.locator('.home-film-index-body')
+  /** Where the button stands against the index: how far to its right, how far off its line, and how far from the screen's right edge. */
+  const place = async () => {
+    const [button, pill] = [(await skip.boundingBox())!, (await bar.boundingBox())!]
+    return { gap: Math.round(button.x - pill.x - pill.width), offLine: Math.round(Math.abs(button.y - pill.y)), fromEdge: Math.round(page.viewportSize()!.width - button.x - button.width), top: Math.round(button.y) }
+  }
+  await expect(skip).toBeVisible()
+  // With its whole label, at the right of the index and on its line, inside the page.
+  await expect.poll(async () => (await place()).offLine).toBeLessThanOrEqual(1)
+  expect((await place()).gap).toBeGreaterThanOrEqual(8)
+  expect((await place()).fromEdge).toBeGreaterThanOrEqual(16)
+  expect(await lead.evaluate(part => part.getBoundingClientRect().width)).toBeGreaterThan(20)
+  // A little narrower, the section's name and the arrow keep the place.
+  await resize(820, 590)
+  await expect.poll(() => lead.evaluate(part => part.getBoundingClientRect().width)).toBeLessThanOrEqual(1)
+  await expect.poll(async () => (await place()).offLine).toBeLessThanOrEqual(1)
+  expect((await place()).gap).toBeGreaterThanOrEqual(8)
+  expect((await place()).fromEdge).toBeGreaterThanOrEqual(16)
+  // Narrower still there is no room beside the index: the button goes up under the navigation, at the right, whole again.
+  await resize(780, 590)
+  await expect.poll(async () => (await place()).top).toBeLessThan(150)
+  expect((await place()).top).toBeGreaterThan(Math.round((await page.locator('header.fixed').boundingBox())!.height))
+  expect((await place()).fromEdge).toBeGreaterThanOrEqual(16)
+  expect(await lead.evaluate(part => part.getBoundingClientRect().width)).toBeGreaterThan(20)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+})
+
+test.describe('on a phone, the way past the film', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
+
+  test('Home hero keeps the way past the film under the navigation, at the right, with room for a thumb', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await page.goto('/')
+    const { hero, index, settledOn } = filmChecks(page)
+    await toTower(page)
+    await settledOn(0)
+    // The section's name and the arrow are what a narrow phone shows; the whole label is still what is read out.
+    const skip = hero.getByRole('link', { name: 'Explore Sectors', exact: true })
+    await expect(skip).toBeVisible()
+    await expect.poll(() => skip.evaluate(link => getComputedStyle(link).opacity)).toBe('1')
+    expect(await skip.locator('.home-film-skip-lead').evaluate(lead => lead.getBoundingClientRect().width)).toBeLessThanOrEqual(1)
+    const button = (await skip.boundingBox())!
+    expect(button.height).toBeGreaterThanOrEqual(44)
+    expect(button.x + button.width).toBeLessThanOrEqual(390 - 16)
+    expect(button.x).toBeGreaterThan(195)
+    expect(button.y).toBeGreaterThan((await page.locator('header.fixed').boundingBox())!.height)
+    expect(apart(button, await hero.locator('.home-film-intro').boundingBox())).toBe(true)
+    expect(apart(button, await index.boundingBox())).toBe(true)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+    await skip.tap()
+    await expect.poll(() => sectorsTop(page), { timeout: 8000 }).toBe(80)
+  })
+})
+
 test('Home, chosen again on the home page, glides back up from the tower film to the opening film, which the film starts from again', async ({ page }) => {
   test.setTimeout(120000)
   await page.emulateMedia({ reducedMotion: 'no-preference' })
