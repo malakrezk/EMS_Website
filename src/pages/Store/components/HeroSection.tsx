@@ -15,7 +15,8 @@ interface HeroSectionProps {
 }
 
 /**
- * The Products page's opening: the headline and its two actions on the left, catalogue hardware on a lit stage on the right. It is kept
+ * The Products page's opening: the headline and its two actions on the left, catalogue hardware on a lit stage on the right; on a phone
+ * the hardware stands between the two, under the words and over the actions (Store.css places the three by name). It is kept
  * short so the catalogue starts within the first screen. As the page is scrolled the words lift away and fade while the hardware comes a
  * little nearer before it dims, handing the screen to the catalogue; with motion turned down both simply stay put. Nothing is held in
  * place: the page scrolls at its own pace throughout.
@@ -30,13 +31,16 @@ export default function HeroSection({ onRequestQuote, onViewProduct }: HeroSecti
   const copyY = useTransform(scrollYProgress, [0, 1], [0, -44])
   const copyOpacity = useTransform(scrollYProgress, [0, .8], [1, .12])
 
+  // The words and the actions under them lift away together, in one block or two.
+  const lift = reducedMotion ? undefined : { y: copyY, opacity: copyOpacity }
+
   const explore = () => {
     document.getElementById('product-catalog')?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' })
   }
 
   return (
     <section ref={hero} aria-labelledby="store-hero-title" className="store-hero">
-      <motion.div className="store-hero-copy" style={reducedMotion ? undefined : { y: copyY, opacity: copyOpacity }}>
+      <motion.div className="store-hero-copy" style={lift}>
         <nav aria-label="Breadcrumb" className="store-hero-crumbs store-hero-rise">
           <Link to="/" className="touch-target transition hover:text-white">Home</Link>
           <HiOutlineChevronRight aria-hidden="true" className="h-3 w-3 text-slate-600" />
@@ -49,7 +53,9 @@ export default function HeroSection({ onRequestQuote, onViewProduct }: HeroSecti
         </h1>
 
         <p className="store-hero-text store-hero-rise">{storeHero.text}</p>
+      </motion.div>
 
+      <motion.div className="store-hero-foot" style={lift}>
         <div className="store-hero-actions store-hero-rise">
           <AppButton variant="brand" type="button" onClick={explore} className="store-hero-action">
             {storeHero.primaryAction}

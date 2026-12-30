@@ -28,6 +28,31 @@ for (const [width, height] of [[1440, 900], [768, 1024], [390, 844], [375, 667]]
   })
 }
 
+test('the Products hero stands its hardware between the words and the two actions on a phone, and beside them from a tablet up', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/store')
+  const box = async (selector: string) => (await page.locator(selector).boundingBox())!
+  const places = async () => ({ text: await box('.store-hero-text'), stage: await box('.store-hero-stage'), actions: await box('.store-hero-actions'), partner: await box('.store-hero-partner') })
+  await expect(page.locator('.store-stage-piece')).toHaveCount(6)
+  // A phone: the words, the hardware under them, then the two actions and the partner line.
+  let { text, stage, actions, partner } = await places()
+  expect(stage.y).toBeGreaterThanOrEqual(text.y + text.height)
+  expect(actions.y).toBeGreaterThanOrEqual(stage.y + stage.height - 1)
+  expect(partner.y).toBeGreaterThanOrEqual(actions.y + actions.height)
+  expect(await fits(page)).toBe(true)
+  // A tablet and a desktop: the actions follow the words in the left column, the hardware at their right.
+  for (const [width, height] of [[768, 1024], [1440, 900]]) {
+    await page.setViewportSize({ width, height });
+    ({ text, stage, actions, partner } = await places())
+    expect(actions.y).toBeGreaterThanOrEqual(text.y + text.height)
+    expect(actions.y - text.y - text.height).toBeLessThan(40)
+    expect(partner.y).toBeGreaterThanOrEqual(actions.y + actions.height)
+    expect(stage.x).toBeGreaterThanOrEqual(text.x + text.width - 1)
+    expect(stage.y).toBeLessThan(actions.y)
+    expect(await fits(page)).toBe(true)
+  }
+})
+
 test('the Products page fits a 320px screen', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 })
   await page.goto('/store')
