@@ -127,7 +127,7 @@ export default function CaseStudiesSection({ reducedMotion }: CaseStudiesSection
               <h3 className="home-case-name font-serif text-white">{homeMobileApplicationService.title}</h3>
             </header>
             <div className="home-case-frame relative z-10 aspect-video shrink-0 overflow-hidden">
-              <CaseVideo clip={{ name: homeMobileApplicationService.title, location: homeMobileApplicationService.subtitle, videoSrc: homeMobileApplicationService.videoSrc }} />
+              <CaseVideo clip={{ name: homeMobileApplicationService.title, location: homeMobileApplicationService.subtitle, videoSrc: homeMobileApplicationService.videoSrc, poster: homeMobileApplicationService.poster }} />
               <span className="pointer-events-none absolute right-4 top-4 z-10 rounded-full border border-cyan-200/20 bg-paint-navy/70 px-2 py-1 text-[9px] font-semibold uppercase tracking-wider text-paint-cyan backdrop-blur">Mobile Solutions</span>
             </div>
             <div className="home-case-copy relative z-20 flex flex-1 flex-col p-4 sm:p-5">
