@@ -81,3 +81,45 @@ test('the About page shows its technology partners on the ring the Home page sho
   await expect(ring).toHaveCSS('animation-name', 'partnersRingTurn')
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 })
+
+test('the About page shows its history as a timeline, the years in large numerals that roll in', async ({ page }) => {
+  const steps = page.getByRole('list', { name: 'Our history' }).getByRole('listitem')
+  // To a screen reader each year is one picture of numerals, named by the year, and no digit is read by itself.
+  await expect(steps.getByRole('img')).toHaveCount(3)
+  for (const [place, year] of ['2010', '2016', '2020'].entries()) await expect(steps.nth(place).getByRole('img', { name: year, exact: true })).toHaveCount(1)
+  await expect(steps.locator('.about-history-digit:not([aria-hidden="true"])')).toHaveCount(0)
+  // Numerals, not a line of text: at least three times the size of the text they stand over.
+  const [numerals, text] = await steps.first().evaluate(step => ['.about-history-year', '.about-copy'].map(part => parseFloat(getComputedStyle(step.querySelector(part) as Element).fontSize)))
+  expect(numerals).toBeGreaterThanOrEqual(text * 3)
+
+  /** How much of each step shows: all of it (its digits, its point, its text, the rail drawn through it), none of it, or part. */
+  const state = () => steps.evaluateAll(all => all.map(step => {
+    const look = (part: string, pseudo?: string) => getComputedStyle(step.querySelector(part) as Element, pseudo)
+    const digits = [...step.querySelectorAll('.about-history-digit > span')].map(digit => getComputedStyle(digit))
+    const shown = [...digits.map(digit => digit.opacity), look('.about-history-point').opacity, look('.about-copy').opacity]
+    const rail = look('.about-history-rail', '::before').transform
+    if (shown.every(opacity => opacity === '1') && rail === 'none' && digits.every(digit => digit.transform === 'none')) return 'drawn'
+    return shown.every(opacity => opacity === '0') && rail !== 'none' ? 'hidden' : 'arriving'
+  }))
+  // With reduced motion (the project's default here) the whole timeline stands in place, seen or not.
+  expect(await state()).toEqual(['drawn', 'drawn', 'drawn'])
+
+  // With motion nothing of a step shows until it comes into view. Side by side, the rail is then drawn through one step after another.
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await expect.poll(state).toEqual(['hidden', 'hidden', 'hidden'])
+  expect(await steps.evaluateAll(all => all.map(step => getComputedStyle(step.querySelector('.about-history-rail') as Element, '::before').transitionDelay))).toEqual(['0s', '0.45s', '0.9s'])
+  await page.locator('.about-history').scrollIntoViewIfNeeded()
+  await expect.poll(state, { timeout: 8000 }).toEqual(['drawn', 'drawn', 'drawn'])
+  await expect(steps.locator('.about-history-year')).toHaveText(['2010', '2016', '2020'])
+
+  // On a phone the steps stand one under another, the rail down their left, and the page keeps to the screen.
+  await page.setViewportSize({ width: 390, height: 844 })
+  const boxes = await steps.evaluateAll(all => all.map(step => {
+    const left = (part: string) => (step.querySelector(part) as Element).getBoundingClientRect().left
+    return { top: step.getBoundingClientRect().top, railBeforeYear: left('.about-history-point') < left('.about-history-year') }
+  }))
+  expect(boxes.map(box => box.railBeforeYear)).toEqual([true, true, true])
+  expect(boxes[0].top).toBeLessThan(boxes[1].top)
+  expect(boxes[1].top).toBeLessThan(boxes[2].top)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+})

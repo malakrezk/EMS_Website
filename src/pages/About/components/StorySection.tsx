@@ -1,6 +1,7 @@
 import Container from '../../../components/layout/Container'
 import Reveal from '../../../components/ui/Reveal'
 import { story } from '../About.data'
+import HistoryTimeline from './HistoryTimeline'
 import SectionHeading from './SectionHeading'
 
 export default function StorySection() {
@@ -35,17 +36,7 @@ export default function StorySection() {
         </Reveal>
         </div>
 
-        <Reveal className="about-history">
-          <h3 id="about-history-title" className="about-tag">{story.historyTitle}</h3>
-          <ol className="about-history-list" aria-labelledby="about-history-title">
-            {story.history.map(({ year, text }) => (
-              <li key={year}>
-                <span className="about-history-year">{year}</span>
-                <p className="about-copy">{text}</p>
-              </li>
-            ))}
-          </ol>
-        </Reveal>
+        <HistoryTimeline />
       </Container>
     </section>
   )
