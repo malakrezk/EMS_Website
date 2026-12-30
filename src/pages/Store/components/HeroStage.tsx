@@ -20,7 +20,8 @@ const within = (value: number) => Math.max(-1, Math.min(1, value))
 /**
  * The hero's hardware: catalogue products in their own catalogue photographs, standing on a lit floor. Each comes in at its turn, a light
  * passes over it once, and from then on the whole group shifts a little against the pointer, the nearer pieces further, as a camera moved
- * by hand would show it. Every piece is a button that opens its product.
+ * by hand would show it, while each piece rises and falls a few pixels at its own slow pace. Every piece is a button that opens its
+ * product.
  *
  * The pointer is followed only where there is one that hovers and motion has not been turned down. The photographs are moved, never
  * turned or stretched, so the hardware keeps its true shape.
@@ -67,12 +68,12 @@ export default function HeroStage({ zone, onSelect }: HeroStageProps) {
       <span aria-hidden="true" className="store-stage-light" />
       <span aria-hidden="true" className="store-stage-floor" />
       <ul className="store-stage-pieces" aria-label="Hardware from the catalogue">
-        {pieces.map(({ product, left, bottom, height, aspect, depth, entrance, order, framed }) => (
+        {pieces.map(({ product, left, bottom, height, aspect, depth, entrance, order, drift, framed }) => (
           <li
             key={product.id}
             className={cn('store-stage-piece', `is-${entrance}`, framed && 'is-framed')}
             style={{
-              '--left': left, '--bottom': bottom, '--height': height, '--aspect': aspect, '--depth': depth, '--order': order,
+              '--left': left, '--bottom': bottom, '--height': height, '--aspect': aspect, '--depth': depth, '--order': order, '--drift': drift,
               '--photo': `url("${product.image}")`,
             } as CSSProperties}
           >

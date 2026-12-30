@@ -63,31 +63,41 @@
   .store-hero-stage { max-width: 34rem; }
 }
 
+/* On this page the shared background's bright streaks and discs on the right are turned well down, so the hardware is lit by its own
+   stage and not by a glow behind it. */
+.store-page .projects-bg-streak { opacity: .3; }
+.store-page .projects-bg-bokeh.bokeh-4, .store-page .projects-bg-bokeh.bokeh-5 { opacity: .35; }
+
 /* ---- The stage ----------------------------------------------------------------------------------------------------------------------
    Each piece is placed by its own measures (--left, --bottom, --height as shares of the stage, --aspect from its photograph) and shifted
    against the pointer by its depth. The entrance and the light run on the art inside, so they never fight the pointer's shift. */
 .store-stage { --look-x: 0; --look-y: 0; position: relative; width: 100%; aspect-ratio: 1.3; }
+/* Studio light in place of a glow: a soft key light from the upper left behind the panel, a fainter fill behind the controller, and a
+   narrow pool on the floor where the hardware stands. All three end well inside the stage, so nothing spills to the screen's edge. */
 .store-stage-light {
-  position: absolute; inset: 2% 0 12% 8%; border-radius: 50%; pointer-events: none;
-  background: radial-gradient(closest-side, rgba(35, 199, 255, .2), rgba(34, 174, 239, .09) 52%, transparent 74%); filter: blur(12px);
+  position: absolute; inset: -4% 2% 14% 0; pointer-events: none;
+  background:
+    radial-gradient(44% 46% at 30% 36%, rgba(168, 220, 255, .13), transparent 72%),
+    radial-gradient(34% 40% at 72% 44%, rgba(35, 199, 255, .08), transparent 74%);
+  filter: blur(10px);
 }
 .store-stage-floor {
-  position: absolute; right: -2%; bottom: 0; left: -2%; height: 20%; pointer-events: none;
-  background: radial-gradient(52% 100% at 52% 34%, rgba(66, 199, 255, .2), rgba(34, 174, 239, .06) 55%, transparent 76%);
+  position: absolute; right: 2%; bottom: 0; left: 2%; height: 20%; pointer-events: none;
+  background: radial-gradient(46% 90% at 52% 34%, rgba(120, 205, 255, .13), rgba(34, 174, 239, .04) 55%, transparent 74%);
 }
 .store-stage-floor::before {
   content: ""; position: absolute; top: 34%; right: 6%; left: 6%; height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(143, 214, 255, .5) 30%, rgba(143, 214, 255, .5) 70%, transparent);
+  background: linear-gradient(90deg, transparent, rgba(143, 214, 255, .38) 32%, rgba(143, 214, 255, .38) 68%, transparent);
 }
 .store-stage-pieces { position: absolute; inset: 0; }
 .store-stage-piece {
   position: absolute; bottom: calc(var(--bottom) * 1%); left: calc(var(--left) * 1%); height: calc(var(--height) * 1%); aspect-ratio: var(--aspect);
   transform: translate3d(calc(var(--look-x) * var(--depth) * -12px), calc(var(--look-y) * var(--depth) * -8px), 0);
 }
-/* The shadow each piece stands on. */
+/* The shadow each piece stands on: dark and tight where it touches the floor, soft and wide around that. */
 .store-stage-piece::before {
-  content: ""; position: absolute; right: -6%; bottom: -2.5%; left: -6%; height: 9%; border-radius: 50%; pointer-events: none;
-  background: radial-gradient(closest-side, rgba(0, 4, 15, .8), transparent); filter: blur(3px);
+  content: ""; position: absolute; right: -9%; bottom: -3%; left: -9%; height: 10%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(0, 3, 12, .92), rgba(0, 4, 15, .5) 46%, transparent); filter: blur(4px);
 }
 .store-stage-piece.is-framed::before { content: none; }
 .store-stage-piece button { position: relative; display: block; width: 100%; height: 100%; cursor: pointer; }
@@ -95,12 +105,14 @@
 .store-stage-art { position: relative; display: block; width: 100%; height: 100%; }
 .store-stage-art img {
   display: block; width: 100%; height: 100%; object-fit: contain;
-  filter: drop-shadow(0 22px 26px rgba(0, 4, 15, .5)) drop-shadow(0 0 20px rgba(35, 199, 255, .1));
+  /* A hairline of cyan along the cut-out's edge, as a light behind the hardware would leave, then the shadow it throws on what stands
+     behind it. The photograph itself is only given a touch more contrast. */
+  filter: contrast(1.05) drop-shadow(0 0 .6px rgba(150, 228, 255, .75)) drop-shadow(0 0 9px rgba(35, 199, 255, .13)) drop-shadow(-10px 22px 22px rgba(0, 4, 15, .62));
   transition: transform .6s cubic-bezier(.22, 1, .36, 1);
 }
 /* A panel photographed square-on with its own white ground: the ground is trimmed at the panel's edge, and the panel stands further back. */
-.store-stage-piece.is-framed .store-stage-art { filter: drop-shadow(0 26px 34px rgba(0, 4, 15, .55)) drop-shadow(0 0 30px rgba(35, 199, 255, .16)); }
-.store-stage-piece.is-framed .store-stage-art img { clip-path: inset(.7% 1.5% 1.5% 1.6% round 1.8%); filter: brightness(.86) saturate(.94); }
+.store-stage-piece.is-framed .store-stage-art { filter: drop-shadow(0 0 .6px rgba(150, 228, 255, .6)) drop-shadow(0 0 14px rgba(35, 199, 255, .1)) drop-shadow(0 26px 30px rgba(0, 4, 15, .6)); }
+.store-stage-piece.is-framed .store-stage-art img { clip-path: inset(.7% 1.5% 1.5% 1.6% round 1.8%); filter: brightness(.8) saturate(.9) contrast(1.04); }
 /* The light that passes over each piece once it has arrived, held to the piece's own outline by its photograph. */
 .store-stage-art::after {
   content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
@@ -135,6 +147,8 @@
   .store-stage-piece.is-dock .store-stage-art { animation-name: store-stage-dock; }
   .store-stage-piece.is-fade .store-stage-art { animation-name: store-stage-back; animation-duration: 1.3s; }
   .store-stage-art::after { animation: store-stage-sheen 1.5s cubic-bezier(.4, 0, .2, 1) both; animation-delay: calc(1.45s + var(--order) * .12s); }
+  /* Once in place each piece rises and falls a few pixels, the nearer ones a little more, each from its own point in the cycle. */
+  .store-stage-piece button { animation: store-stage-float calc(7s + var(--depth) * 1.6s) ease-in-out calc(2.4s - var(--drift) * 1s) infinite alternate both; }
 }
 @keyframes store-hero-line { from { opacity: 0; transform: translateY(105%); } }
 @keyframes store-hero-rise { from { opacity: 0; transform: translateY(16px); } }
@@ -142,6 +156,7 @@
 @keyframes store-stage-rise { from { opacity: 0; transform: translateY(34px) scale(.97); } }
 @keyframes store-stage-dock { from { opacity: 0; transform: translateX(13%); } }
 @keyframes store-stage-back { from { opacity: 0; transform: translateY(12px) scale(.96); } }
+@keyframes store-stage-float { from { transform: translate3d(0, calc(var(--depth) * 2px + 1.5px), 0); } to { transform: translate3d(0, calc(var(--depth) * -2px - 1.5px), 0); } }
 @keyframes store-stage-sheen { 0% { opacity: 1; background-position: 130% 0; } 100% { opacity: 1; background-position: -40% 0; } }
 
 /* ---- Catalogue head and tools ------------------------------------------------------------------------------------------------------ */

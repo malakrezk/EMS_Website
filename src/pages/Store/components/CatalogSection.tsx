@@ -76,8 +76,9 @@ export default function CatalogSection({ onViewDetails, onOpenQuote }: { onViewD
     <section id="product-catalog" aria-labelledby="product-catalog-title" className="store-catalog">
       <h2 id="product-catalog-title" className="sr-only">Product Catalogue</h2>
 
-      <Reveal>
-        <div className="border-b border-white/10 pb-6">
+      {/* The search comes up first and the categories a moment after it. */}
+      <div className="border-b border-white/10 pb-6">
+        <Reveal distance={18}>
           {/* Results follow every keystroke; submitting only puts the on-screen keyboard away. */}
           <form
             role="search"
@@ -109,7 +110,9 @@ export default function CatalogSection({ onViewDetails, onOpenQuote }: { onViewD
               Search
             </AppButton>
           </form>
+        </Reveal>
 
+        <Reveal distance={18} delay={.14}>
           <div className="mx-auto mt-4 flex max-w-6xl flex-col gap-3 lg:flex-row lg:items-center lg:justify-center">
             <div className="min-w-0 overflow-x-auto pb-1 lg:pb-0">
               <CategoryFilter categories={categories} activeCategory={activeCategory} onChange={handleCategoryChange} />
@@ -141,8 +144,8 @@ export default function CatalogSection({ onViewDetails, onOpenQuote }: { onViewD
               </button>
             </div>
           </div>
-        </div>
-      </Reveal>
+        </Reveal>
+      </div>
 
       <div className="store-catalog-status">
         <p role="status" className="font-mono text-[11px] uppercase tracking-[0.2em] text-slate-400">

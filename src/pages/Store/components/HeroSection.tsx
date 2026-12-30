@@ -16,18 +16,19 @@ interface HeroSectionProps {
 
 /**
  * The Products page's opening: the headline and its two actions on the left, catalogue hardware on a lit stage on the right. It is kept
- * short so the catalogue starts within the first screen. As the page is scrolled the stage sinks back and dims and the words lift away,
- * handing the screen to the catalogue; with motion turned down both simply stay put.
+ * short so the catalogue starts within the first screen. As the page is scrolled the words lift away and fade while the hardware comes a
+ * little nearer before it dims, handing the screen to the catalogue; with motion turned down both simply stay put. Nothing is held in
+ * place: the page scrolls at its own pace throughout.
  */
 export default function HeroSection({ onRequestQuote, onViewProduct }: HeroSectionProps) {
   const hero = useRef<HTMLElement>(null)
   const reducedMotion = useReducedMotion()
   const { scrollYProgress } = useScroll({ target: hero, offset: ['start start', 'end start'] })
-  const stageY = useTransform(scrollYProgress, [0, 1], [0, 90])
-  const stageScale = useTransform(scrollYProgress, [0, 1], [1, .92])
-  const stageOpacity = useTransform(scrollYProgress, [0, .9], [1, .12])
-  const copyY = useTransform(scrollYProgress, [0, 1], [0, -36])
-  const copyOpacity = useTransform(scrollYProgress, [0, .85], [1, .2])
+  const stageY = useTransform(scrollYProgress, [0, 1], [0, 26])
+  const stageScale = useTransform(scrollYProgress, [0, 1], [1, 1.07])
+  const stageOpacity = useTransform(scrollYProgress, [.25, .95], [1, .1])
+  const copyY = useTransform(scrollYProgress, [0, 1], [0, -44])
+  const copyOpacity = useTransform(scrollYProgress, [0, .8], [1, .12])
 
   const explore = () => {
     document.getElementById('product-catalog')?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' })
