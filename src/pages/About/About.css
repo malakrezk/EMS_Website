@@ -116,11 +116,41 @@
 .about-page .about-figure::after { position: absolute; inset: 0; background: linear-gradient(90deg, transparent 62%, rgba(3, 13, 29, .82) 100%), linear-gradient(0deg, rgba(3, 13, 29, .9), rgba(3, 13, 29, .05) 48%); content: ''; }
 .about-page .about-figure figcaption { position: absolute; right: 1.5rem; bottom: 1.5rem; left: 1.5rem; z-index: 1; display: grid; gap: .3rem; padding-left: 1rem; border-left: 1px solid var(--paint-cyan); color: rgba(235, 243, 252, .92); font-size: .95rem; line-height: 1.5; }
 
+/* Our history, a timeline (components/HistoryTimeline). Each year stands in large numerals of lit glass, a point of light marks it on a rail
+   that runs through the dates, and what happened then is told beside it. As a step comes into view (is-entered) the rail is drawn through
+   it, its point lights, the year's digits roll up out of their masks one after another and the text follows. One under another, the rail
+   runs down the left of the steps; side by side (@screen md) it runs across under the years, drawn on from each step to the next. */
 .about-page .about-history { margin-top: clamp(3rem, 5vw, 4.5rem); }
-.about-page .about-history-list { display: grid; margin-top: 1.25rem; border-top: 1px solid var(--ab-line); }
-.about-page .about-history-list > li { display: grid; align-content: start; gap: .6rem; padding: 1.5rem 1.5rem 1.6rem 0; border-bottom: 1px solid var(--ab-line); }
-.about-page .about-history-year { color: var(--paint-accent); font-variant-numeric: lining-nums; font-family: "Playfair Display", Georgia, serif; font-size: clamp(2rem, 2.8vw, 2.75rem); line-height: 1; letter-spacing: -.02em; }
-.about-page .about-history-list .about-copy { max-width: 24rem; }
+.about-page .about-history-list { display: grid; margin-top: 1.75rem; }
+.about-page .about-history-step { --at: 0s; --draw: .7s; --undrawn: scaleY(0); --year: clamp(3.5rem, 16vw, 4.75rem); --point: .8125rem; position: relative; display: grid; align-content: start; gap: .85rem; padding: 0 0 2.75rem 2.25rem; }
+.about-page .about-history-step:last-child { padding-bottom: 0; }
+.about-page .about-history-year { display: flex; justify-self: start; font-variant-numeric: lining-nums tabular-nums; font-family: "Playfair Display", Georgia, serif; font-size: var(--year); line-height: 1; letter-spacing: -.02em; filter: drop-shadow(0 0 1.4rem rgba(35, 199, 255, .3)); transition: filter .4s ease; }
+/* A digit's mask is open at its sides, so that only the digit's rise is cut. */
+.about-page .about-history-digit { display: block; clip-path: inset(-.04em -1em); }
+.about-page .about-history-digit > span { display: block; background: linear-gradient(180deg, var(--paint-white-short) 16%, color-mix(in srgb, var(--paint-cyan) 80%, #fff) 56%, rgba(41, 155, 240, .26)); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-stroke: 1px rgba(186, 230, 253, .34); }
+.about-page .about-history-rail { position: absolute; top: 0; bottom: 0; left: 0; width: var(--point); }
+.about-page .about-history-rail::before { position: absolute; top: calc(var(--year) / 2); bottom: calc(var(--year) / -2); left: calc(var(--point) / 2 - .5px); width: 1px; background: linear-gradient(180deg, rgba(35, 199, 255, .8), rgba(35, 199, 255, .3)); transform-origin: 0 0; content: ''; }
+/* Each stretch of the rail runs from its own point to the next; past the last point it fades away. */
+.about-page .about-history-step:last-child .about-history-rail::before { bottom: 0; background: linear-gradient(180deg, rgba(35, 199, 255, .8), rgba(35, 199, 255, 0)); }
+.about-page .about-history-point { position: absolute; top: calc(var(--year) / 2 - var(--point) / 2); left: 0; width: var(--point); height: var(--point); border-radius: 50%; background: radial-gradient(circle, #fff 0 26%, var(--paint-cyan) 34%); box-shadow: 0 0 0 .25rem rgba(35, 199, 255, .16), 0 0 1.1rem rgba(35, 199, 255, .7); }
+/* One ring of light leaves the point as it lights. */
+.about-page .about-history-point::after { position: absolute; inset: 0; border: 1px solid rgba(35, 199, 255, .8); border-radius: 50%; opacity: 0; content: ''; }
+.about-page .about-history-step .about-copy { max-width: 26rem; }
+@media (hover: hover) {
+  .about-page .about-history-step:hover .about-history-year { filter: drop-shadow(0 0 1.9rem rgba(35, 199, 255, .55)); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .about-page .about-history-digit > span { transition: transform .95s cubic-bezier(.22, 1, .36, 1), opacity .45s ease; transition-delay: calc(var(--at) + .1s + var(--place) * .075s); }
+  .about-page .about-history-rail::before { transition: transform var(--draw) linear var(--at); }
+  .about-page .about-history-point { transition: transform .55s cubic-bezier(.34, 1.56, .64, 1) var(--at), opacity .3s ease var(--at); }
+  .about-page .about-history-step .about-copy { transition: opacity .7s ease, transform .7s cubic-bezier(.22, 1, .36, 1); transition-delay: calc(var(--at) + .45s); }
+  .about-page .about-history-step:not(.is-entered) .about-history-digit > span { opacity: 0; transform: translate3d(0, 105%, 0); }
+  .about-page .about-history-step:not(.is-entered) .about-history-rail::before { transform: var(--undrawn); }
+  .about-page .about-history-step:not(.is-entered) .about-history-point { opacity: 0; transform: scale(0); }
+  .about-page .about-history-step:not(.is-entered) .about-copy { opacity: 0; transform: translate3d(0, .75rem, 0); }
+  .about-page .about-history-step.is-entered .about-history-point::after { animation: about-history-ring 1.3s ease-out calc(var(--at) + .15s) both; }
+}
+@keyframes about-history-ring { from { opacity: .9; transform: scale(1); } to { opacity: 0; transform: scale(3.4); } }
 
 /* What we do */
 .about-page .about-disciplines { display: grid; gap: 1rem; margin-top: 3rem; }
@@ -216,8 +246,14 @@
   .about-page .about-fact:nth-child(n) { border-top: 0; }
   .about-page .about-fact + .about-fact { border-left: 1px solid var(--ab-line); }
   .about-page .about-disciplines { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+  /* The history runs across: the years on one line, the rail under them, drawn through one step and on into the next. */
   .about-page .about-history-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .about-page .about-history-list > li + li { padding-left: 1.5rem; border-left: 1px solid var(--ab-line); }
+  .about-page .about-history-step { --at: calc(var(--order) * .45s); --draw: .45s; --undrawn: scaleX(0); --year: clamp(4rem, 7.2vw, 6.5rem); gap: 0; padding: 0; }
+  .about-page .about-history-rail { position: relative; inset: auto; width: auto; height: var(--point); margin-block: 1.15rem 1.4rem; }
+  .about-page .about-history-rail::before, .about-page .about-history-step:last-child .about-history-rail::before { top: calc(var(--point) / 2 - .5px); right: 0; bottom: auto; left: 0; width: auto; height: 1px; background: linear-gradient(90deg, rgba(35, 199, 255, .8), rgba(35, 199, 255, .3)); }
+  .about-page .about-history-step:last-child .about-history-rail::before { background: linear-gradient(90deg, rgba(35, 199, 255, .8), rgba(35, 199, 255, 0)); }
+  .about-page .about-history-point { top: 0; }
+  .about-page .about-history-step .about-copy { padding-right: 2rem; }
   /* The route runs across: markers on one line, an office under each. */
   .about-page .about-route { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
   .about-page .about-route-step { display: grid; padding: calc(var(--marker) + 1.5rem) 0 0; }
