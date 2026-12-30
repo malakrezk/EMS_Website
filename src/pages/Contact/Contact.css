@@ -139,20 +139,20 @@
 
 /* The chosen office. */
 .contact-page .contact-office-panel { border: 1px solid var(--ct-border); border-radius: 1rem; background: linear-gradient(180deg, rgba(255, 255, 255, .045), rgba(255, 255, 255, .015)); }
-.contact-page .contact-panel-body { position: relative; display: grid; gap: 1.5rem; padding: clamp(1.4rem, 2.4vw, 2rem); }
+.contact-page .contact-panel-body { --pad: clamp(1.15rem, 1.9vw, 1.5rem); position: relative; display: grid; gap: 1.1rem; padding: var(--pad); }
 /* Each office arrives in the panel with a short rise, its parts one after another. */
 .contact-page .contact-panel-body > * { animation: contact-panel-in .6s var(--ct-ease) both; }
 .contact-page .contact-panel-body > :nth-child(3) { animation-delay: .07s; }
 .contact-page .contact-panel-body > :nth-child(4) { animation-delay: .14s; }
 @keyframes contact-panel-in { from { opacity: 0; transform: translateY(12px); } }
-.contact-page .contact-panel-count { position: absolute; top: clamp(1.4rem, 2.4vw, 2rem); right: clamp(1.4rem, 2.4vw, 2rem); color: var(--paint-cyan); font-family: "Space Grotesk", sans-serif; font-size: .8rem; font-weight: 500; letter-spacing: .14em; }
+.contact-page .contact-panel-count { position: absolute; top: var(--pad); right: var(--pad); color: var(--paint-cyan); font-family: "Space Grotesk", sans-serif; font-size: .8rem; font-weight: 500; letter-spacing: .14em; }
 .contact-page .contact-panel-count span { color: var(--ct-soft); }
 .contact-page .contact-panel-place { display: flex; align-items: center; gap: 1rem; padding-right: 4.5rem; }
 .contact-page .contact-panel-place img { width: 48px; height: 32px; flex-shrink: 0; border-radius: 4px; object-fit: cover; box-shadow: 0 0 0 1px rgba(255, 255, 255, .14); }
 .contact-page .contact-panel-country { margin-top: .15rem; color: var(--ct-soft); font-size: .95rem; }
 .contact-page .contact-panel-facts { display: grid; border-top: 1px solid var(--ct-line); }
-.contact-page .contact-panel-facts > div { display: grid; gap: .3rem; padding-block: .95rem; border-bottom: 1px solid var(--ct-line); }
-.contact-page .contact-panel-facts dd { color: var(--paint-white-short); font-size: 1rem; line-height: 1.6; }
+.contact-page .contact-panel-facts > div { display: grid; gap: .2rem; padding-block: .65rem; border-bottom: 1px solid var(--ct-line); }
+.contact-page .contact-panel-facts dd { color: var(--paint-white-short); font-size: 1rem; line-height: 1.5; }
 .contact-page .contact-panel-facts address { font-style: normal; }
 .contact-page .contact-panel-facts a { display: inline-flex; min-height: 2rem; align-items: center; }
 .contact-page .contact-panel-facts a:is(:hover, :focus-visible) { color: var(--paint-cyan); }
