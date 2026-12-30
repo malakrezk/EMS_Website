@@ -26,8 +26,8 @@ interface RegionMapProps {
 }
 
 /**
- * The regional map: the land around the Red Sea and the Gulf as one silhouette (Contact.map.ts, from real coastlines), the three countries
- * EMS has offices in, the offices themselves and the lines that join them. The chosen country and its office are lit, the lines that leave
+ * The regional map, on one flat pane of deep navy: the land around the Red Sea and the Gulf as one silhouette (Contact.map.ts, from real
+ * coastlines), the three countries EMS has offices in, the offices themselves and the lines that join them. The chosen country and its office are lit, the lines that leave
  * that office brighten and a glint runs out along each of them. How the map arrives is in contactMotion.ts.
  *
  * A country or an office can be pressed to choose it. That is a shortcut for the pointer: the tabs beside the map do the same for the
@@ -40,7 +40,7 @@ export default function RegionMap({ selected, onSelect }: RegionMapProps) {
 
   return (
     <div ref={ref} className={cn('contact-map', onScreen && 'is-on-screen')}>
-      <span aria-hidden="true" className="contact-map-glow" />
+      <span aria-hidden="true" className="contact-map-pane" />
       <div className="contact-map-art">
         <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={presence.mapLabel} className="contact-map-svg">
           <defs>

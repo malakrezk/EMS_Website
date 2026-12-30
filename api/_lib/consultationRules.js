@@ -1,5 +1,5 @@
 /**
- * What a consultation may be asked for, and when. The booking page builds its calendar from these rules and the server
+ * What a consultation may be asked for, where it is held, and when. The booking page builds its calendar from these rules and the server
  * (api/send-consultation.js, api/manage-consultation.js) checks every request against the same ones, so the page never
  * offers a time that the server refuses.
  *
@@ -19,30 +19,35 @@ export const consultationServices = [
   { id: 'zeta', label: 'ZETA Platform' },
   { id: 'hardware', label: 'Industrial Hardware' },
   { id: 'general', label: 'General Engineering Consultation' },
+  // Any other subject, which the customer names in their own words.
+  { id: 'other', label: 'Other service' },
 ]
 
-/** The offices a consultation can be held with, by the ids of src/config/officesConfig.ts, and the clock each one works by. */
+/** The service whose subject the customer writes: a request for it carries that subject as `otherService`. */
+export const OTHER_SERVICE = 'other'
+
+/**
+ * Where consultations are held: in person, at the EMS office in New Cairo. The id and the address are those of
+ * src/config/officesConfig.ts (tests/book-consultation.spec.ts holds the two together); the clock is the office's own.
+ */
 export const consultationOffices = [
-  { id: 'egypt', country: 'Egypt', city: 'New Cairo', timeZone: 'Africa/Cairo' },
-  { id: 'saudi-arabia', country: 'Saudi Arabia', city: 'Riyadh', timeZone: 'Asia/Riyadh' },
-  { id: 'oman', country: 'Oman', city: 'Muscat', timeZone: 'Asia/Muscat' },
+  { id: 'egypt', country: 'Egypt', city: 'New Cairo', address: 'Bayram El-Tunsi St., El Nargis 2, Fifth Settlement', timeZone: 'Africa/Cairo' },
 ]
 
 /**
- * When consultations are held, on each office's own clock.
- * To be confirmed by EMS: the working week (Sunday to Thursday) and hours (9:00 to 17:00) are the region's usual ones, not
- * figures EMS has given. Public holidays are not known here; a request that falls on one is moved by the team.
+ * When consultations are held, on the office's own clock: Sunday to Thursday, 10:00 to 17:00, for half an hour or an hour.
+ * These are the days, hours and lengths EMS gave. Public holidays are not known here; a request that falls on one is moved by the team.
  */
 export const consultationSchedule = {
   /** The lengths a consultation can have, in minutes. Add a length here and the page offers it. */
-  durations: [30],
+  durations: [30, 60],
   defaultDuration: 30,
   /** Minutes between one start time and the next. */
   slotStep: 30,
   /** Days of the week, Sunday being 0. */
   workingDays: [0, 1, 2, 3, 4],
   /** The first start time and the latest end time, in minutes after midnight. */
-  opens: 9 * 60,
+  opens: 10 * 60,
   closes: 17 * 60,
   /** How far ahead a time must be, so that the team can answer before it comes. */
   minNoticeHours: 24,
@@ -63,17 +68,6 @@ function partsFormatter(timeZone) {
     formatters.set(timeZone, formatter)
   }
   return formatter
-}
-
-/** Whether the browser or server knows a time zone by this name. */
-export function isTimeZone(value) {
-  if (typeof value !== 'string' || !value || value.length > 64) return false
-  try {
-    partsFormatter(value)
-    return true
-  } catch {
-    return false
-  }
 }
 
 /** The date and time a clock in the time zone shows at an instant. Months count from 1; weekdays from Sunday, 0. */
@@ -114,6 +108,19 @@ export function dateKeyIn(timeZone, ms) {
 export const findOffice = (officeId) => consultationOffices.find(({ id }) => id === officeId)
 export const findService = (serviceId) => consultationServices.find(({ id }) => id === serviceId)
 
+/** A length in words: "30 minutes", "1 hour", "1 hour 30 minutes". */
+export function durationLabel(minutes) {
+  const hours = Math.floor(minutes / 60)
+  const rest = minutes % 60
+  return [hours && `${hours} ${hours === 1 ? 'hour' : 'hours'}`, rest && `${rest} minutes`].filter(Boolean).join(' ')
+}
+
+/** Where an office is, in one line: "EMS office, Bayram El-Tunsi St., El Nargis 2, Fifth Settlement, New Cairo, Egypt". */
+export const officePlace = ({ address, city, country }) => `EMS office, ${address}, ${city}, ${country}`
+
+/** The city an office's clock is named after: "Cairo", from "Africa/Cairo". */
+export const zoneCity = (timeZone) => (timeZone.split('/').pop() ?? timeZone).replaceAll('_', ' ')
+
 /** The earliest and latest instants a consultation may start at, asked for now. */
 export function requestWindow(now) {
   return { from: now + consultationSchedule.minNoticeHours * 60 * MINUTE, until: now + consultationSchedule.maxDaysAhead * DAY }
@@ -129,7 +136,7 @@ export function officeDaySlots(officeId, year, month, day, duration = consultati
   return slots
 }
 
-/** Whether a consultation with the office may be asked for at this instant: inside its working hours, and neither too soon nor too far off. */
+/** Whether a consultation at the office may be asked for at this instant: inside its working hours, and neither too soon nor too far off. */
 export function isRequestable(officeId, start, duration, now) {
   const office = findOffice(officeId)
   const { durations, workingDays, opens, closes, slotStep } = consultationSchedule
@@ -142,27 +149,16 @@ export function isRequestable(officeId, start, duration, now) {
 }
 
 /**
- * The times that can be asked for in one month of a calendar kept in the visitor's time zone: each of the visitor's days
- * (YYYY-MM-DD) with the start times that fall on it, earliest first. A day without times is left out.
+ * The times that can be asked for in one month of the office's own calendar: each of its days (YYYY-MM-DD) with the start
+ * times on it, earliest first. A day without times is left out.
  */
-export function monthSlots(officeId, displayZone, year, month, duration, now) {
+export function monthSlots(officeId, year, month, duration, now) {
   const days = new Map()
   const { from, until } = requestWindow(now)
-  const monthStart = Date.UTC(year, month - 1, 1)
   const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate()
-  const prefix = `${year}-${two(month)}-`
-  // The office's days from the one before the month to the one after: a day of the visitor's can begin or end on either.
-  for (let offset = -1; offset <= daysInMonth; offset += 1) {
-    const officeDay = new Date(monthStart + offset * DAY)
-    for (const start of officeDaySlots(officeId, officeDay.getUTCFullYear(), officeDay.getUTCMonth() + 1, officeDay.getUTCDate(), duration)) {
-      if (start < from || start > until) continue
-      const key = dateKeyIn(displayZone, start)
-      if (!key.startsWith(prefix)) continue
-      const list = days.get(key)
-      if (list) list.push(start)
-      else days.set(key, [start])
-    }
+  for (let day = 1; day <= daysInMonth; day += 1) {
+    const slots = officeDaySlots(officeId, year, month, day, duration).filter(start => start >= from && start <= until)
+    if (slots.length) days.set(dateKey(year, month, day), slots)
   }
-  for (const list of days.values()) list.sort((a, b) => a - b)
   return days
 }

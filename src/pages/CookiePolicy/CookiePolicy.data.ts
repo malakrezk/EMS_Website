@@ -35,10 +35,10 @@ export const cookiePolicy: LegalDocument = {
       id: 'external-media',
       title: 'External media, with your permission',
       blocks: [
-        { type: 'text', text: 'The Home and About pages show an interview hosted by YouTube, a Google service. Until you allow external media, neither the video nor its preview picture is requested from YouTube.' },
+        { type: 'text', text: 'The Home and About pages show an interview hosted by YouTube, a Google service. The picture you see before playing is our own copy, so nothing is requested from YouTube until you press play or allow external media. Pressing play counts as allowing external media, and the video then loads from YouTube. You can withdraw that at any time under “Your choices” below.' },
         {
           type: 'table',
-          caption: 'Loaded only if you allow it',
+          caption: 'Loaded only once you press play or allow it',
           columns: ['Provider', 'Purpose', 'What happens'],
           rows: [
             ['YouTube (youtube-nocookie.com)', 'Shows and plays the video', 'YouTube receives your IP address and browser details. When a video plays it may store data on your device, for periods that YouTube decides.'],
@@ -58,7 +58,7 @@ export const cookiePolicy: LegalDocument = {
       id: 'your-choices',
       title: 'Your choices',
       blocks: [
-        { type: 'text', text: 'On your first visit you can accept external media, refuse it, or open the settings. Nothing optional loads before you choose, and the rest of the website works the same if you refuse.' },
+        { type: 'text', text: 'On your first visit you can accept external media, refuse it, or open the settings. Nothing optional loads before you choose or press play on a video, and the rest of the website works the same if you refuse. If you press play after refusing, the video loads and your choice changes to allowing external media.' },
         { type: 'text', text: 'You can change your mind at any time with the button below, or with Cookie Settings at the foot of every page. If you withdraw permission, videos are removed from the page at once.' },
         { type: 'cookie-settings' },
       ],

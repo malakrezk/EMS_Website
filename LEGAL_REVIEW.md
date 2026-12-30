@@ -32,7 +32,7 @@ Checked in the source, and in Chrome against a production build.
 | Cookies | None set by the website on any page visited. |
 | Analytics, marketing tracking | None in the source, and no such requests seen. |
 | Google Maps | None. |
-| Video embeds | One YouTube interview, shown on the home page and on `/about`. It used to contact YouTube before anyone pressed play; it now waits for permission. |
+| Video embeds | One YouTube interview, shown on the home page and on `/about`. It used to contact YouTube before anyone pressed play. It now contacts YouTube only once a visitor presses play or allows external media, and pressing play is recorded as that permission. On the owner’s instruction (30 December 2026) the notice that stood in the video’s place after play, naming YouTube and what it receives, was removed: a visitor who has not read the banner or the Cookie Policy is told nothing at that moment. |
 | Other outside content | Google Fonts on every page. Unsplash photographs on the home, Partners and sector pages, and on the SCADA, AI and Robotics & IoT service pages. |
 | Hosting | Vercel, over HTTPS (confirmed from the live site's response headers). |
 
@@ -62,6 +62,7 @@ Website
 - [ ] Rotate the email password that was once committed to this repository, if that has not been done (see README.md).
 - [ ] Decide whether to host the fonts and photographs on the website, which would end the transfers to Google Fonts and Unsplash.
 - [ ] Decide whether the request and Contact forms should show a privacy notice or a consent step beside the submit button.
+- [ ] Confirm with counsel that pressing play, with no notice at that moment, is a valid permission for YouTube to receive the visitor’s details. The Privacy Policy names consent as the ground for showing YouTube videos. If it is not valid, the notice can be put back (`ExternalVideoGate`).
 
 ## For legal counsel
 

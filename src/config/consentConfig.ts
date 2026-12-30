@@ -15,6 +15,6 @@ export const optionalCategories: { id: OptionalCategory; title: string; text: st
   {
     id: 'externalMedia',
     title: 'External media (YouTube)',
-    text: 'Shows videos hosted by YouTube, a Google service. YouTube then receives your IP address and may store data on your device. Until you allow it, nothing is loaded from YouTube.',
+    text: 'Shows videos hosted by YouTube, a Google service. YouTube then receives your IP address and may store data on your device. Nothing is loaded from YouTube until you allow it here or press play on a video, which switches this on.',
   },
 ]

@@ -132,22 +132,21 @@ for (const { width, height } of [{ width: 1440, height: 900 }, { width: 1480, he
 test.describe('on a first visit', () => {
   test.use({ storageState: { cookies: [], origins: [] } })
 
-  test('nothing is asked of YouTube before a choice, or after refusing, and the choice is kept', async ({ page }) => {
+  test('nothing is asked of YouTube before play, a refusal is kept, and pressing play is itself the permission', async ({ page }) => {
     const requests = await watchYouTube(page)
     await page.goto('/about')
     await expect(banner(page).getByRole('button')).toHaveText(['Accept All', 'Reject Non-Essential', 'Manage Preferences'])
     expect(await savedChoice(page)).toBeNull()
-    // The interview is there to see: its picture is the website's own copy. Play asks for permission before anything is fetched.
+    // The interview is there to see: its picture is the website's own copy, and nothing is fetched from YouTube for it.
     const play = page.getByRole('button', { name: /^Play interview/ })
     const allow = page.getByRole('button', { name: 'Allow YouTube videos' })
+    const player = page.locator('iframe[src*="youtube-nocookie.com"]')
     await play.scrollIntoViewIfNeeded()
     await expect(play.locator('img')).toHaveAttribute('src', '/about-interview-poster.jpg')
     await expect.poll(() => play.locator('img').evaluate(image => image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0)).toBe(true)
-    await expect(allow).toHaveCount(0)
-    await play.click()
-    await expect(allow).toBeFocused()
     await expect(page.locator('iframe, img[src*="youtube"]')).toHaveCount(0)
 
+    // Refusing is kept, and by itself brings nothing from YouTube on a later visit either.
     await banner(page).getByRole('button', { name: 'Reject Non-Essential' }).click()
     await expect(banner(page)).toBeHidden()
     expect(await savedChoice(page)).toEqual({ externalMedia: false })
@@ -155,10 +154,16 @@ test.describe('on a first visit', () => {
     await expect(page.locator('h1').first()).toBeAttached()
     await expect(banner(page)).toBeHidden()
     await play.scrollIntoViewIfNeeded()
-    await play.click()
-    await expect(allow).toBeVisible()
-    await expect(page.locator('iframe')).toHaveCount(0)
+    await expect(page.locator('iframe, img[src*="youtube"]')).toHaveCount(0)
     expect(requests).toEqual([])
+
+    // Play is the visitor asking for the video: it comes at once, with no question in its place, and the kept choice now allows it.
+    await play.click()
+    await expect(player).toBeFocused()
+    await expect(allow).toHaveCount(0)
+    await expect(page.locator('.consent-gate')).toHaveCount(0)
+    expect(requests.length).toBeGreaterThan(0)
+    expect(await savedChoice(page)).toEqual({ externalMedia: true })
   })
 
   test('accepting shows the video, and withdrawing in the footer removes it at once', async ({ page }) => {
@@ -183,6 +188,15 @@ test.describe('on a first visit', () => {
     await expect(settings(page)).toBeHidden()
     await expect(page.locator('iframe')).toHaveCount(0)
     expect(await savedChoice(page)).toEqual({ externalMedia: false })
+    // The picture stands again in the video's place, and the video does not come back by itself if permission is given again.
+    await expect(play).toBeVisible()
+    await page.locator('footer').getByRole('button', { name: 'Cookie Settings' }).click()
+    await externalMedia(page).check()
+    await settings(page).getByRole('button', { name: 'Save Preferences' }).click()
+    await expect(settings(page)).toBeHidden()
+    expect(await savedChoice(page)).toEqual({ externalMedia: true })
+    await expect(play).toBeVisible()
+    await expect(page.locator('iframe')).toHaveCount(0)
   })
 
   test('preferences start switched off, change nothing until saved, and can be saved from the banner', async ({ page }) => {
@@ -206,14 +220,14 @@ test.describe('on a first visit', () => {
     expect(await savedChoice(page)).toEqual({ externalMedia: true })
   })
 
-  test('a video can be allowed where it stands, and focus moves on to it', async ({ page }) => {
+  test('a video plays where it stands on a first visit, and focus moves on to it', async ({ page }) => {
     await watchYouTube(page)
     await page.goto('/about')
     const play = page.getByRole('button', { name: /^Play interview/ })
     await play.scrollIntoViewIfNeeded()
     await play.click()
-    await page.getByRole('button', { name: 'Allow YouTube videos' }).click()
     await expect(page.locator('iframe[src*="youtube-nocookie.com"]')).toBeFocused()
+    await expect(page.getByRole('button', { name: 'Allow YouTube videos' })).toHaveCount(0)
     await expect(banner(page)).toBeHidden()
     expect(await savedChoice(page)).toEqual({ externalMedia: true })
   })

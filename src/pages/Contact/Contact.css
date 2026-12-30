@@ -16,6 +16,8 @@
    (.contact-enquiry::after). */
 .contact-page .projects-bg-streak { opacity: .42; }
 .contact-page .projects-bg-floor { display: none; }
+/* Its soft discs of light are left out too: one of them stood behind the map. */
+.contact-page .projects-bg-bokeh { display: none; }
 
 /* ---------- Type ---------- */
 .contact-page .contact-eyebrow { gap: .75rem; color: var(--paint-cyan); }
@@ -82,11 +84,21 @@
 }
 
 /* ---------- Regional presence: the map ---------- */
-.contact-page .contact-presence::before { position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse 52% 46% at 32% 58%, rgba(41, 155, 240, .1), transparent 72%); content: ''; pointer-events: none; }
 .contact-page .contact-presence-stage { display: grid; gap: 1.5rem; }
+/* The tabs and the chosen office stand on dark glass: the page's blue shows through it, blurred and dimmed. Where a browser cannot blur
+   what is behind, the glass is a plain dark pane. */
+.contact-page :is(.contact-tabs, .contact-office-panel) {
+  border: 1px solid rgba(255, 255, 255, .13);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .055), rgba(255, 255, 255, 0) 42%), linear-gradient(180deg, rgba(3, 14, 36, .5), rgba(2, 10, 28, .4));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 30px 60px -36px rgba(1, 11, 31, .9);
+  -webkit-backdrop-filter: blur(20px) saturate(140%); backdrop-filter: blur(20px) saturate(140%);
+}
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .contact-page :is(.contact-tabs, .contact-office-panel) { background: rgba(4, 16, 40, .94); }
+}
 
 /* The countries, as tabs. A pane of light lies behind the chosen one and slides to the next. */
-.contact-page .contact-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; padding: .35rem; border: 1px solid var(--ct-line); border-radius: .875rem; background: var(--ct-panel); }
+.contact-page .contact-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; padding: .35rem; border-radius: .875rem; }
 .contact-page .contact-tab { position: relative; isolation: isolate; display: flex; min-height: 3rem; align-items: center; justify-content: center; gap: .55rem; padding: .5rem .6rem; border-radius: .625rem; color: var(--ct-text); font-size: .875rem; font-weight: 600; line-height: 1.25; transition: color .3s ease, background-color .3s ease; }
 .contact-page .contact-tab img { width: 24px; height: 16px; flex-shrink: 0; border-radius: 2px; object-fit: cover; box-shadow: 0 0 0 1px rgba(255, 255, 255, .14); }
 .contact-page .contact-tab:hover { background: rgba(255, 255, 255, .04); color: var(--paint-white-short); }
@@ -95,24 +107,20 @@
 .contact-page .contact-tab:focus-visible { border-radius: .625rem; }
 .contact-page .contact-tab-light { position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: rgba(35, 199, 255, .14); box-shadow: inset 0 0 0 1px rgba(35, 199, 255, .5); }
 
-/* The map keeps the shape of its drawing. Its edges fade into the page instead of ending at a frame. */
-.contact-page .contact-map { position: relative; aspect-ratio: 1000 / 630; }
-.contact-page .contact-map-glow { position: absolute; inset: 4% 8%; background: radial-gradient(closest-side, rgba(35, 199, 255, .1), rgba(41, 155, 240, .05) 60%, transparent); pointer-events: none; }
-.contact-page .contact-map-art {
-  --fade-x: linear-gradient(90deg, transparent, #000 8%, #000 90%, transparent);
-  --fade-y: linear-gradient(180deg, transparent, #000 12%, #000 86%, transparent);
-  position: absolute; inset: 0;
-  -webkit-mask-image: var(--fade-x), var(--fade-y); -webkit-mask-composite: source-in;
-  mask-image: var(--fade-x), var(--fade-y); mask-composite: intersect;
-}
+/* The map keeps the shape of its drawing, on one flat pane of deep navy with a hairline edge: the same colour from corner to corner, with
+   no pool of shade, no fading edges and no lights behind it. The land is a single quiet tone on it, so that the lit country, the offices
+   and the lines between them are what the eye goes to. */
+.contact-page .contact-map { --map-radius: 1rem; position: relative; aspect-ratio: 1000 / 630; }
+.contact-page .contact-map-pane { position: absolute; inset: 0; border: 1px solid rgba(255, 255, 255, .11); border-radius: var(--map-radius); background: #051431; box-shadow: 0 30px 60px -36px rgba(1, 11, 31, .9); pointer-events: none; }
+.contact-page .contact-map-art { position: absolute; inset: 1px; overflow: hidden; border-radius: calc(var(--map-radius) - 1px); }
 .contact-page .contact-map-svg { display: block; width: 100%; height: 100%; }
-.contact-page .contact-map-grid { fill: none; stroke: rgba(140, 196, 255, .09); stroke-width: 1; }
-.contact-page .contact-map-land { fill: rgba(24, 66, 124, .3); stroke: rgba(140, 196, 255, .28); stroke-linejoin: round; stroke-width: .8; }
+.contact-page .contact-map-grid { fill: none; stroke: rgba(140, 196, 255, .06); stroke-width: 1; }
+.contact-page .contact-map-land { fill: rgba(140, 196, 255, .075); stroke: rgba(140, 196, 255, .26); stroke-linejoin: round; stroke-width: .8; }
 .contact-page .contact-map-texture { pointer-events: none; }
-.contact-page #contact-map-dots circle { fill: rgba(150, 205, 255, .2); }
-.contact-page .contact-map-country { cursor: pointer; fill: rgba(35, 199, 255, .08); stroke: rgba(35, 199, 255, .5); stroke-linejoin: round; stroke-width: 1; transition: fill .5s ease, stroke .5s ease; }
-.contact-page .contact-map-country:hover { fill: rgba(35, 199, 255, .15); }
-.contact-page .contact-map-country.is-selected { fill: rgba(35, 199, 255, .25); stroke: rgba(140, 228, 255, .95); }
+.contact-page #contact-map-dots circle { fill: rgba(150, 205, 255, .1); }
+.contact-page .contact-map-country { cursor: pointer; fill: rgba(35, 199, 255, .05); stroke: rgba(35, 199, 255, .5); stroke-linejoin: round; stroke-width: 1; transition: fill .5s ease, stroke .5s ease; }
+.contact-page .contact-map-country:hover { fill: rgba(35, 199, 255, .12); }
+.contact-page .contact-map-country.is-selected { fill: rgba(35, 199, 255, .2); stroke: rgba(140, 228, 255, .95); }
 /* A line between two offices. pathLength is 1 (RegionMap), so a dash of 1 is the whole line, which the entrance draws. */
 .contact-page .contact-map-link { fill: none; pointer-events: none; stroke: rgba(35, 199, 255, .36); stroke-dasharray: 1; stroke-linecap: round; stroke-width: 1.3; transition: stroke .5s ease; }
 .contact-page .contact-map-link.is-active { stroke: rgba(140, 228, 255, .9); }
@@ -144,7 +152,7 @@
 }
 
 /* The chosen office. */
-.contact-page .contact-office-panel { border: 1px solid var(--ct-border); border-radius: 1rem; background: linear-gradient(180deg, rgba(255, 255, 255, .045), rgba(255, 255, 255, .015)); }
+.contact-page .contact-office-panel { border-radius: 1rem; }
 .contact-page .contact-panel-body { --pad: clamp(1.15rem, 1.9vw, 1.5rem); position: relative; display: grid; gap: 1.1rem; padding: var(--pad); }
 /* Each office arrives in the panel with a short rise, its parts one after another. */
 .contact-page .contact-panel-body > * { animation: contact-panel-in .6s var(--ct-ease) both; }
@@ -275,8 +283,7 @@
   .contact-page .contact-hero-inner { min-height: max(34rem, min(100svh, 48rem)); padding-top: 6.5rem; }
   /* Under its flag, a country's name has the room it needs. */
   .contact-page .contact-tab { min-height: 3.75rem; flex-direction: column; gap: .4rem; padding-inline: .25rem; font-size: .8125rem; }
-  /* The map reaches the edges of the screen, where its fading edges lose nothing. */
-  .contact-page .contact-map { margin-inline: -.875rem; }
+  .contact-page .contact-map { --map-radius: .75rem; }
   .contact-page .contact-map-label { font-size: .6rem; letter-spacing: .12em; }
 }
 

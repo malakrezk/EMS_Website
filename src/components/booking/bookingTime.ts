@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { consultationOffices, consultationSchedule, isTimeZone } from '../../../api/_lib/consultationRules.js'
+import { consultationSchedule, zoneCity } from '../../../api/_lib/consultationRules.js'
 
-/** Words for the dates and times of a consultation, on a clock in a chosen time zone. */
+/** Words for the dates and times of a consultation, on the clock of a time zone: the office's own. */
 
 const MINUTE = 60_000
 const formatters = new Map<string, Intl.DateTimeFormat>()
@@ -43,43 +43,20 @@ export function workingDaysLabel() {
   return run ? `${names[0]} to ${names[names.length - 1]}` : names.join(', ')
 }
 
+/** The hours consultations are held between: "10:00 AM to 5:00 PM". */
+export function workingHoursLabel() {
+  const clock = (minutes: number) => formatTime(Date.UTC(2024, 0, 1, 0, minutes), 'UTC')
+  return `${clock(consultationSchedule.opens)} to ${clock(consultationSchedule.closes)}`
+}
+
 /** How far the time zone is from Greenwich at an instant, as "GMT+2". */
 export function offsetLabel(timeZone: string, ms: number) {
   const part = formatter('en-US', timeZone, { timeZoneName: 'shortOffset' }).formatToParts(ms).find(({ type }) => type === 'timeZoneName')
   return part?.value ?? 'GMT'
 }
 
-/** "Cairo", from "Africa/Cairo". */
-export const zoneCity = (timeZone: string) => (timeZone.split('/').pop() ?? timeZone).replaceAll('_', ' ')
-
 /** "Cairo (GMT+2)" */
 export const zoneLabel = (timeZone: string, ms: number) => `${zoneCity(timeZone)} (${offsetLabel(timeZone, ms)})`
-
-/** The time zone the visitor's own device keeps; the Egypt office's where the browser does not say. */
-export function visitorTimeZone() {
-  try {
-    const { timeZone } = Intl.DateTimeFormat().resolvedOptions()
-    if (isTimeZone(timeZone)) return timeZone
-  } catch { /* An old browser: the office's clock is used. */ }
-  return consultationOffices[0].timeZone
-}
-
-export interface TimeZoneGroup {
-  label: string
-  zones: string[]
-}
-
-/** The time zones the visitor can read times in: their own, the offices', then every other the browser knows. */
-export function timeZoneGroups(own: string): TimeZoneGroup[] {
-  const officeZones = consultationOffices.map(({ timeZone }) => timeZone)
-  const listed = new Set([own, ...officeZones])
-  const all = typeof Intl.supportedValuesOf === 'function' ? Intl.supportedValuesOf('timeZone').filter(zone => !listed.has(zone)) : []
-  return [
-    { label: 'Your time zone', zones: [own] },
-    { label: 'EMS offices', zones: officeZones.filter(zone => zone !== own) },
-    { label: 'Other time zones', zones: all },
-  ].filter(({ zones }) => zones.length)
-}
 
 /** The present moment, kept to the minute, so that a time which has just become too near stops being offered. */
 export function useNow() {

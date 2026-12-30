@@ -53,7 +53,7 @@ export const founder = {
   name: 'Eng. Ahmed El-Zayat',
   role: 'Founder & Chief Executive Officer',
   portrait: { src: images.ahmedElzayat, alt: 'Eng. Ahmed El-Zayat, CEO and Founder of EMS', width: 718, height: 952 },
-  biography: 'With over 15 years of experience in IoT and AI technologies, he has led EMS to become a pioneer in smart infrastructure, with a vision to transform how organizations operate through innovative technology integration.',
+  biography: 'With over 15 years in IoT and AI, he has led EMS to become a pioneer in smart infrastructure, with a vision to transform how organizations operate.',
   profiles: [
     { id: 'facebook', label: 'Facebook', href: 'https://www.facebook.com/share/1LkNgGndZa/?mibextid=wwXIfr' },
     { id: 'linkedin', label: 'LinkedIn', href: 'https://eg.linkedin.com/in/ahmed-elzayat-a8325b41' },
@@ -66,7 +66,7 @@ export const founder = {
   interview: {
     label: 'Featured Interview',
     title: 'How Artificial Intelligence Is Improving Our Lives',
-    facts: ['11 min', 'In Arabic'],
+    facts: ['11 min', 'In Arabic', 'On YouTube'],
   },
 } as const
 

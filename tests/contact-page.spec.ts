@@ -141,6 +141,22 @@ test('the map shows one office at a time, chosen by its tab, the keyboard, its c
   expect(await page.locator('.contact-map-marker').evaluateAll(all => all.map(marker => [(marker as HTMLElement).tabIndex, marker.getAttribute('aria-hidden')]))).toEqual(Array(3).fill([-1, 'true']))
 })
 
+test('the Contact page\'s map stands on one flat pane of a single colour, with no lights behind it', async ({ page }) => {
+  await page.goto('/contact', { waitUntil: 'domcontentloaded' })
+  await page.locator('.contact-map').scrollIntoViewIfNeeded()
+  // One colour from corner to corner: no gradient, no pool of shade, and no fading edges on the drawing.
+  const pane = await page.locator('.contact-map-pane').evaluate(node => {
+    const style = getComputedStyle(node), map = (node.parentElement as Element).getBoundingClientRect(), own = node.getBoundingClientRect()
+    return { colour: style.backgroundColor, picture: style.backgroundImage, line: style.borderTopWidth, round: parseFloat(style.borderTopLeftRadius) > 0, fills: Math.abs(own.width - map.width) < 1 && Math.abs(own.height - map.height) < 1 }
+  })
+  expect(pane).toEqual({ colour: 'rgb(5, 20, 49)', picture: 'none', line: '1px', round: true, fills: true })
+  expect(await page.locator('.contact-map-art').evaluate(node => getComputedStyle(node).maskImage)).toBe('none')
+  await expect(page.locator('.contact-map-glow')).toHaveCount(0)
+  // The background's discs of light are left out on this page, and the section has no light of its own behind the map.
+  expect(await page.locator('.contact-page .projects-bg-bokeh').evaluateAll(all => all.map(disc => getComputedStyle(disc).display))).toEqual(Array(5).fill('none'))
+  expect(await page.locator('.contact-presence').evaluate(node => getComputedStyle(node, '::before').content)).toBe('none')
+})
+
 for (const viewport of [{ width: 1440, height: 900 }, { width: 768, height: 1024 }, { width: 390, height: 844 }, { width: 320, height: 568 }]) {
   test(`the Contact page's map and its points stay inside the screen at ${viewport.width}px`, async ({ page }) => {
     await page.setViewportSize(viewport)

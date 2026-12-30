@@ -1,22 +1,19 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
-import { HiOutlineChevronDown, HiOutlineChevronLeft, HiOutlineChevronRight, HiOutlineGlobeAlt } from 'react-icons/hi2'
-import { consultationSchedule, dateKey, dateKeyIn, findOffice, monthSlots, requestWindow, zonedParts, type ConsultationOffice } from '../../../api/_lib/consultationRules.js'
+import { useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { HiOutlineChevronDown, HiOutlineChevronLeft, HiOutlineChevronRight, HiOutlineClock } from 'react-icons/hi2'
+import { dateKey, dateKeyIn, durationLabel, findOffice, monthSlots, requestWindow, zonedParts, type ConsultationOffice } from '../../../api/_lib/consultationRules.js'
 import { cn } from '../../utils/cn'
-import { formatDayKey, formatTime, monthName, timeZoneGroups, visitorTimeZone, workingDaysLabel, zoneLabel } from './bookingTime'
+import { formatDayKey, formatTime, monthName, workingDaysLabel, workingHoursLabel, zoneLabel } from './bookingTime'
 import './Booking.css'
 
 interface SchedulePickerProps {
   officeId: ConsultationOffice['id']
   /** In minutes. */
   duration: number
-  /** The time zone the calendar and the times are read in. */
-  timeZone: string
   /** The chosen start, in milliseconds; null until one is chosen. */
   start: number | null
   /** The present moment, in milliseconds. */
   now: number
-  onTimeZoneChange: (timeZone: string) => void
   onStartChange: (start: number | null) => void
   /** A time that is shown but cannot be chosen: the one a request already has. */
   taken?: number
@@ -26,21 +23,19 @@ const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 /** A month as one number, so that months can be compared and stepped through. */
 const monthIndex = (year: number, month: number) => year * 12 + month - 1
 const fromIndex = (index: number) => ({ year: Math.floor(index / 12), month: index % 12 + 1 })
-const hourLabel = (minutes: number) => formatTime(Date.UTC(2024, 0, 1, 0, minutes), 'UTC')
 /** How many days each arrow key moves by. */
 const KEY_STEPS: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }
 
 /**
- * The calendar of a consultation: a month of days, the times that can be asked for on the chosen day, and the time zone
- * both are read in. Days and times come from the office's working hours (consultationRules.js); a day or time that is
- * past, too near, too far off or outside those hours cannot be chosen.
+ * The calendar of a consultation: a month of days and the times that can be asked for on the chosen day, both on the
+ * clock of the office the consultation is held at. Days and times come from the office's working hours
+ * (consultationRules.js); a day or time that is past, too near, too far off or outside those hours cannot be chosen.
  */
-export default function SchedulePicker({ officeId, duration, timeZone, start, now, onTimeZoneChange, onStartChange, taken }: SchedulePickerProps) {
-  const id = useId()
+export default function SchedulePicker({ officeId, duration, start, now, onStartChange, taken }: SchedulePickerProps) {
   const reduced = useReducedMotion()
   const grid = useRef<HTMLDivElement>(null)
   const office = findOffice(officeId)
-  const zoneGroups = useMemo(() => timeZoneGroups(visitorTimeZone()), [])
+  const timeZone = office?.timeZone ?? 'UTC'
 
   // The months that hold a time that can be asked for, from this one to the last.
   const { first, last } = useMemo(() => {
@@ -49,7 +44,7 @@ export default function SchedulePicker({ officeId, duration, timeZone, start, no
     return { first: monthIndex(today.year, today.month), last: monthIndex(end.year, end.month) }
   }, [timeZone, now])
 
-  /** The first month with a time in it: where the calendar opens. */
+  /** The month of the chosen time, or the first month with a time in it: where the calendar opens. */
   const opening = () => {
     if (start !== null) {
       const { year, month } = zonedParts(timeZone, start)
@@ -57,7 +52,7 @@ export default function SchedulePicker({ officeId, duration, timeZone, start, no
     }
     for (let index = first; index <= last; index += 1) {
       const { year, month } = fromIndex(index)
-      if (monthSlots(officeId, timeZone, year, month, duration, now).size) return index
+      if (monthSlots(officeId, year, month, duration, now).size) return index
     }
     return first
   }
@@ -67,18 +62,9 @@ export default function SchedulePicker({ officeId, duration, timeZone, start, no
   /** Which way the last change of month went: the new month comes in from that side. */
   const [direction, setDirection] = useState(1)
 
-  // Another office or time zone moves every time: the calendar goes to the chosen time, if there is one, or starts again.
-  const frame = `${officeId}|${timeZone}`
-  const [shownFrame, setShownFrame] = useState(frame)
-  if (shownFrame !== frame) {
-    setShownFrame(frame)
-    setView(opening())
-    setDay(start === null ? null : dateKeyIn(timeZone, start))
-  }
-
   const shown = Math.min(Math.max(view, first), last)
   const { year, month } = fromIndex(shown)
-  const days = useMemo(() => monthSlots(officeId, timeZone, year, month, duration, now), [officeId, timeZone, year, month, duration, now])
+  const days = useMemo(() => monthSlots(officeId, year, month, duration, now), [officeId, year, month, duration, now])
   const today = dateKeyIn(timeZone, now)
   const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate()
   const leading = new Date(Date.UTC(year, month - 1, 1)).getUTCDay()
@@ -151,7 +137,7 @@ export default function SchedulePicker({ officeId, duration, timeZone, start, no
         <div className="booking-month">
           <AnimatePresence mode="wait" initial={false} custom={direction}>
             <motion.div
-              key={`${frame}|${shown}`}
+              key={shown}
               ref={grid}
               role="group"
               aria-label={`${monthName(month)} ${year}`}
@@ -198,27 +184,13 @@ export default function SchedulePicker({ officeId, duration, timeZone, start, no
       </div>
 
       <div className="booking-times">
-        <div className="booking-zone">
-          <label htmlFor={`${id}-zone`} className="booking-label">Time zone</label>
-          <span className="booking-select">
-            <HiOutlineGlobeAlt aria-hidden="true" className="booking-select-icon" />
-            <select id={`${id}-zone`} value={timeZone} onChange={event => onTimeZoneChange(event.target.value)}>
-              {/* A zone the lists do not hold, such as one a link was made in, is still shown as the chosen one. */}
-              {!zoneGroups.some(({ zones }) => zones.includes(timeZone)) && <option value={timeZone}>{zoneLabel(timeZone, now)}</option>}
-              {zoneGroups.map(({ label, zones }) => (
-                <optgroup key={label} label={label}>
-                  {zones.map(zone => <option key={zone} value={zone}>{zoneLabel(zone, now)}</option>)}
-                </optgroup>
-              ))}
-            </select>
-            <HiOutlineChevronDown aria-hidden="true" />
-          </span>
-        </div>
+        {/* Every time is told on the office's clock: the consultation is held there. */}
+        <p className="booking-clock"><HiOutlineClock aria-hidden="true" />Times are shown in {zoneLabel(timeZone, start ?? now)} time.</p>
 
         <div className="booking-times-body" aria-live="polite">
           {day && times.length ? <>
             <p className="booking-times-day">{formatDayKey(day, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
-            <div key={`${frame}|${day}`} role="group" aria-label={`Times on ${formatDayKey(day)}`} className="booking-slots">
+            <div key={day} role="group" aria-label={`Times on ${formatDayKey(day)}`} className="booking-slots">
               {times.map((time, index) => (
                 <button
                   key={time}
@@ -241,7 +213,7 @@ export default function SchedulePicker({ officeId, duration, timeZone, start, no
 
         {office && (
           <p className="booking-times-note">
-            {duration}-minute consultation with the {office.city} office, which holds consultations {workingDaysLabel()}, {hourLabel(consultationSchedule.opens)} to {hourLabel(consultationSchedule.closes)} {office.city} time. Every time is a request that the EMS team confirms by email.
+            {durationLabel(duration)} at the EMS office in {office.city}. Consultations are held {workingDaysLabel()}, {workingHoursLabel()}. Every time is a request that the EMS team confirms by email.
           </p>
         )}
       </div>

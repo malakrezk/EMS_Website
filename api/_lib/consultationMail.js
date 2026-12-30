@@ -1,7 +1,7 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes, randomInt } from 'node:crypto'
 import { ACCENT, CANVAS, CONTACT_EMAIL, LIGHT, MONO, MUTED, PANEL, TABLE, color, escapeHtml } from '../send-contact.js'
 import { createTransporter } from '../send-order.js'
-import { consultationSchedule, findOffice, findService, isRequestable, isTimeZone } from './consultationRules.js'
+import { OTHER_SERVICE, consultationSchedule, durationLabel, findOffice, findService, isRequestable, officePlace, zoneCity } from './consultationRules.js'
 
 /**
  * Consultation requests, as the server handles them: what a request must hold, the emails that carry it, and the sealed
@@ -20,7 +20,10 @@ const siteUrl = () => (process.env.SITE_URL || 'https://www.ems-me.com').replace
 const NAME = /^[\p{L}\p{M}][\p{L}\p{M}'’.\- ]{1,79}$/u
 const EMAIL = /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>".]+$/
 const PHONE = /^\+?[\d\s().-]{7,40}$/
-const MESSAGE_LIMITS = { min: 10, max: 2000 }
+/** The most a project description may hold. It may be left empty. */
+const MESSAGE_MAX = 2000
+/** The fewest and the most characters of a service named in the customer's own words. */
+const OTHER_SERVICE_LIMITS = { min: 2, max: 80 }
 
 /** One line of text from the request: trimmed, its runs of space made single, or null when it is not text, too long, or missing though required. */
 function line(body, field, max, required = true) {
@@ -58,18 +61,22 @@ export function readRequest(body, now) {
   if (Object.values(fields).some(value => value === null)) return { problem: 'details' }
   if (!NAME.test(fields.name) || !EMAIL.test(fields.email) || !PHONE.test(fields.phone) || fields.phone.replace(/\D/g, '').length < 7) return { problem: 'details' }
 
-  const message = typeof body.message === 'string' ? body.message.trim() : ''
-  if (message.length < MESSAGE_LIMITS.min || message.length > MESSAGE_LIMITS.max) return { problem: 'details' }
+  if (body.message !== undefined && typeof body.message !== 'string') return { problem: 'details' }
+  const message = (body.message ?? '').trim()
+  if (message.length > MESSAGE_MAX) return { problem: 'details' }
 
   const service = findService(body.serviceId)
   const office = findOffice(body.officeId)
   const start = readStart(body.start)
   const duration = body.duration
-  if (!service || !office || start === null || !consultationSchedule.durations.includes(duration) || !isTimeZone(body.timeZone)) return { problem: 'details' }
+  if (!service || !office || start === null || !consultationSchedule.durations.includes(duration)) return { problem: 'details' }
+  // A subject in the customer's own words is asked for with the service that stands for any other, and taken with no other one.
+  const otherService = service.id === OTHER_SERVICE ? line(body, 'otherService', OTHER_SERVICE_LIMITS.max) : ''
+  if (otherService === null || (service.id === OTHER_SERVICE && otherService.length < OTHER_SERVICE_LIMITS.min)) return { problem: 'details' }
   if (!isRequestable(office.id, start, duration, now)) return { problem: 'time' }
 
   fields.name = fields.name.replace(/\.(?=\S)/g, '. ')
-  return { fields: { ...fields, message, serviceId: service.id, officeId: office.id, start, duration, timeZone: body.timeZone } }
+  return { fields: { ...fields, message, serviceId: service.id, otherService, officeId: office.id, start, duration } }
 }
 
 /* ---------- Sealed links ---------- */
@@ -80,11 +87,14 @@ function linkKey() {
   return createHash('sha256').update(`ems-consultation-link:${secret}`).digest()
 }
 
+/** What a link holds is written in this order, after this number. A link written in any other way is not read. */
+const LINK_FORM = 2
+
 /** Seals what a link needs to know about a request (AES-256-GCM): unreadable, and refused if a single character is changed. */
-export function sealBooking({ reference, name, email, serviceId, officeId, start, duration, timeZone }) {
+export function sealBooking({ reference, name, email, serviceId, otherService = '', officeId, start, duration }) {
   const iv = randomBytes(12)
   const cipher = createCipheriv('aes-256-gcm', linkKey(), iv)
-  const sealed = Buffer.concat([cipher.update(JSON.stringify([reference, name, email, serviceId, officeId, start, duration, timeZone]), 'utf8'), cipher.final()])
+  const sealed = Buffer.concat([cipher.update(JSON.stringify([LINK_FORM, reference, name, email, serviceId, otherService, officeId, start, duration]), 'utf8'), cipher.final()])
   return Buffer.concat([iv, cipher.getAuthTag(), sealed]).toString('base64url')
 }
 
@@ -95,9 +105,9 @@ export function openBooking(token) {
     const bytes = Buffer.from(token, 'base64url')
     const decipher = createDecipheriv('aes-256-gcm', linkKey(), bytes.subarray(0, 12))
     decipher.setAuthTag(bytes.subarray(12, 28))
-    const [reference, name, email, serviceId, officeId, start, duration, timeZone] = JSON.parse(Buffer.concat([decipher.update(bytes.subarray(28)), decipher.final()]).toString('utf8'))
-    if (!findService(serviceId) || !findOffice(officeId) || !Number.isInteger(start) || !Number.isInteger(duration) || !isTimeZone(timeZone)) return null
-    return { reference, name, email, serviceId, officeId, start, duration, timeZone }
+    const [form, reference, name, email, serviceId, otherService, officeId, start, duration] = JSON.parse(Buffer.concat([decipher.update(bytes.subarray(28)), decipher.final()]).toString('utf8'))
+    if (form !== LINK_FORM || !findService(serviceId) || typeof otherService !== 'string' || !findOffice(officeId) || !Number.isInteger(start) || !Number.isInteger(duration)) return null
+    return { reference, name, email, serviceId, otherService, officeId, start, duration }
   } catch {
     return null
   }
@@ -122,18 +132,26 @@ export function describeTime(start, duration, timeZone) {
   return `${day}, ${clock.format(start)} to ${clock.format(start + duration * MINUTE)} (${offset})`
 }
 
-const zoneName = (timeZone) => timeZone.replaceAll('_', ' ')
+/** A requested time on the office's own clock, which every email tells it by: "…, 10:00 AM to 10:30 AM (GMT+2), Cairo time". */
+const officeTime = ({ officeId, start, duration }) => {
+  const { timeZone } = findOffice(officeId)
+  return `${describeTime(start, duration, timeZone)}, ${zoneCity(timeZone)} time`
+}
 
-/** The rows that say what was asked for: the same in every email. */
-function requestRows({ serviceId, officeId, start, duration, timeZone }, customerFirst) {
-  const office = findOffice(officeId)
-  const officeTime = ['Office time', `${describeTime(start, duration, office.timeZone)}, ${office.city}`]
-  const customerTime = [customerFirst ? 'Requested time' : "Customer's time", `${describeTime(start, duration, timeZone)}, ${zoneName(timeZone)}`]
+/** The subject of a request in words for the team: the customer's own, where they wrote them. Never for an email to the customer. */
+const teamService = ({ serviceId, otherService }) => otherService || findService(serviceId).label
+
+/**
+ * The rows that say what was asked for. The team reads the subject the customer wrote, where they wrote one; an email
+ * to the customer names the service by its listed name only, as it carries nothing that was typed but the name.
+ */
+function requestRows(booking, forCustomer) {
+  const service = findService(booking.serviceId).label
   return [
-    ['Service', findService(serviceId).label],
-    ['Office', `${office.city}, ${office.country}`],
-    ...(timeZone === office.timeZone ? [[customerFirst ? 'Requested time' : 'Time', officeTime[1]]] : customerFirst ? [customerTime, officeTime] : [officeTime, customerTime]),
-    ['Length', `${duration} minutes`],
+    ['Service', booking.otherService && !forCustomer ? `${service}: ${booking.otherService}` : service],
+    ['Where', officePlace(findOffice(booking.officeId))],
+    [forCustomer ? 'Requested time' : 'Time', officeTime(booking)],
+    ['Length', durationLabel(booking.duration)],
   ]
 }
 
@@ -146,7 +164,7 @@ const icsFold = (text) => text.match(/.{1,73}/gu).join('\r\n ')
 
 /**
  * The requested time as a calendar file, marked tentative and named as awaiting confirmation: something to hold the time
- * with, not an invitation. It carries no meeting link, because none exists until the team sets the meeting up.
+ * with, not an invitation. Its place is the office the consultation is held at; it carries no link.
  */
 export function buildCalendarFile({ reference, serviceId, officeId, start, duration }, now) {
   const office = findOffice(officeId)
@@ -165,8 +183,8 @@ export function buildCalendarFile({ reference, serviceId, officeId, start, durat
     `DTSTART:${icsTime(start)}`,
     `DTEND:${icsTime(start + duration * MINUTE)}`,
     `SUMMARY:${icsText(`Requested: EMS consultation, ${service.label} (awaiting confirmation)`)}`,
-    `DESCRIPTION:${icsText(`Consultation request ${reference} with the EMS ${office.city} office.\nThis time has been requested and is not confirmed yet. The EMS team confirms it, or proposes another, by email.`)}`,
-    'LOCATION:To be confirmed by the EMS team',
+    `DESCRIPTION:${icsText(`Consultation request ${reference} at the EMS office in ${office.city}.\nThis time has been requested and is not confirmed yet. The EMS team confirms it, or proposes another, by email.`)}`,
+    `LOCATION:${icsText(officePlace(office))}`,
     'STATUS:TENTATIVE',
     'TRANSP:TRANSPARENT',
     'END:VEVENT',
@@ -333,14 +351,14 @@ const manageActions = (booking) => {
 export async function sendRequestEmails(fields, now) {
   const booking = { ...fields, reference: newReference(now) }
   const { reference, name, company, jobTitle, email, phone, country, message } = booking
-  const service = findService(booking.serviceId).label
+  const service = teamService(booking)
   const attachments = [calendarAttachment(booking, now)]
 
   await teamMail(booking, {
     subject: `[EMS Website] Consultation request ${reference}: ${service}, ${name}`,
     title: 'New Consultation Request',
     preheader: `${name} of ${company} asks for a consultation about ${service}.`,
-    lead: `${name} of ${company} has asked for a consultation. The time below is a request: nothing has been booked or promised.`,
+    lead: `${name} of ${company} has asked for a consultation at the office. The time below is a request: nothing has been booked or promised.`,
     rowsTitle: 'Requested Consultation',
     rows: [['Reference', reference], ...requestRows(booking, false)],
     contactRows: [
@@ -352,7 +370,7 @@ export async function sendRequestEmails(fields, now) {
       ['Country', country],
     ],
     message,
-    notice: 'Reply to this email to confirm the time or to propose another. The customer has been told that the time awaits your confirmation, and that the meeting details will come from you. The attached calendar file holds the time as tentative.',
+    notice: 'Reply to this email to confirm the time or to propose another. The customer has been told that the time awaits your confirmation, and to wait for it before coming to the office. The attached calendar file holds the time as tentative.',
     actions: [{ href: `${mailto(email)}?subject=${encodeURIComponent(`Your EMS consultation request ${reference}`)}`, label: `Reply to ${name}`, primary: true }],
     attachments,
   })
@@ -364,7 +382,7 @@ export async function sendRequestEmails(fields, now) {
     lead: `Dear ${name}, thank you for your request. Our engineering team will review it and confirm the time, or propose another, by email.`,
     rowsTitle: 'Your Request',
     rows: [['Reference', reference], ...requestRows(booking, true), ['Status', 'Awaiting confirmation by the EMS team']],
-    notice: 'This is not a confirmed appointment yet. The meeting details will come from the EMS team once the time is confirmed. The attached calendar file marks the time as tentative, so that you can hold it.',
+    notice: 'This is not a confirmed appointment yet. Please wait for our team to confirm the time by email before you come to the office. The attached calendar file marks the time as tentative, so that you can hold it.',
     actions: manageActions(booking),
     attachments,
   })
@@ -373,7 +391,7 @@ export async function sendRequestEmails(fields, now) {
 
 /** A request withdrawn by the customer: tells the team, then confirms it to the customer. */
 export async function sendCancellationEmails(booking) {
-  const service = findService(booking.serviceId).label
+  const service = teamService(booking)
   await teamMail(booking, {
     subject: `[EMS Website] Consultation request ${booking.reference} cancelled: ${booking.name}`,
     title: 'Consultation Request Cancelled',
@@ -397,10 +415,9 @@ export async function sendCancellationEmails(booking) {
 }
 
 /** Another time asked for by the customer: tells the team, then acknowledges it to the customer with links for the new time. */
-export async function sendRescheduleEmails(previous, start, timeZone, now) {
-  const booking = { ...previous, start, timeZone }
-  const service = findService(booking.serviceId).label
-  const before = describeTime(previous.start, previous.duration, findOffice(previous.officeId).timeZone)
+export async function sendRescheduleEmails(previous, start, now) {
+  const booking = { ...previous, start }
+  const service = teamService(booking)
   const attachments = [calendarAttachment(booking, now)]
 
   await teamMail(booking, {
@@ -409,7 +426,7 @@ export async function sendRescheduleEmails(previous, start, timeZone, now) {
     preheader: `${booking.name} asks to move the consultation about ${service}.`,
     lead: `${booking.name} has asked for a different time for the consultation below. The new time is a request: nothing has been booked or promised.`,
     rowsTitle: 'Requested Consultation',
-    rows: [['Reference', booking.reference], ['Full Name', booking.name], ['Business Email', booking.email, mailto(booking.email)], ...requestRows(booking, false), ['Earlier request', `${before}, office time`]],
+    rows: [['Reference', booking.reference], ['Full Name', booking.name], ['Business Email', booking.email, mailto(booking.email)], ...requestRows(booking, false), ['Earlier request', officeTime(previous)]],
     notice: 'Reply to this email to confirm the new time or to propose another. The attached calendar file replaces the earlier one.',
     actions: [{ href: `${mailto(booking.email)}?subject=${encodeURIComponent(`Your EMS consultation request ${booking.reference}`)}`, label: `Reply to ${booking.name}`, primary: true }],
     attachments,

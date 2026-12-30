@@ -1,6 +1,7 @@
-/* Book a Consultation. The page's own parts: its opening, the line of steps and what each step holds. The colours, the calendar and the
-   confirmation are shared with the page a request is managed from (src/components/booking/Booking.css). Every rule hangs off
-   .booking-page. Entrances are inside prefers-reduced-motion: no-preference, so without motion the page stands complete. */
+/* Book a Consultation. The page's own parts: its opening, then one form of frosted glass in three parts, with what has been chosen
+   beside it. The colours, the glass, the calendar and the confirmation are shared with the page a request is managed from
+   (src/components/booking/Booking.css). Every rule hangs off .booking-page. Entrances are inside prefers-reduced-motion: no-preference,
+   so without motion the page stands complete. */
 
 /* ---------- The opening ---------- */
 .booking-page .booking-hero { position: relative; isolation: isolate; overflow: hidden; background: var(--paint-navy); }
@@ -25,121 +26,114 @@
 .booking-page .booking-hero-line { display: block; overflow: hidden; margin-bottom: -.2em; padding-bottom: .2em; }
 .booking-page .booking-hero-line > span { display: block; }
 .booking-page .booking-hero-lead { max-width: 38rem; margin-top: 1.2rem; color: rgba(226, 236, 247, .92); font-size: clamp(1rem, .95rem + .3vw, 1.2rem); line-height: 1.65; }
-.booking-page .booking-hero-facts { display: flex; flex-wrap: wrap; gap: .9rem 2.5rem; max-width: 46rem; margin-top: 1.6rem; padding-top: 1.2rem; border-top: 1px solid var(--bk-line); }
+.booking-page .booking-hero-facts { display: flex; flex-wrap: wrap; gap: .9rem 2.5rem; max-width: 64rem; margin-top: 1.6rem; padding-top: 1.2rem; border-top: 1px solid var(--bk-line); }
 .booking-page .booking-hero-facts dt { color: var(--bk-soft); font-family: "Space Grotesk", sans-serif; font-size: .68rem; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; }
 .booking-page .booking-hero-facts dd { margin-top: .3rem; font-size: .95rem; font-weight: 600; line-height: 1.4; }
 
 /* ---------- The booking ---------- */
-.booking-page .booking-stage { position: relative; padding-top: clamp(1.25rem, 2.4vw, 2rem); padding-bottom: clamp(4.5rem, 8vw, 7rem); }
-.booking-page .booking-stage::before { position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse 50% 42% at 70% 18%, rgba(41, 155, 240, .09), transparent 72%); content: ''; pointer-events: none; }
-/* Where the page returns to when a step changes: clear of the fixed header. */
+.booking-page .booking-stage { position: relative; isolation: isolate; padding-top: clamp(1.25rem, 2.4vw, 2rem); padding-bottom: clamp(4.5rem, 8vw, 7rem); }
+/* Light behind the glass: pools of the site's blues, which the form's frosted panel blurs and lets through. They fade out towards the
+   opening above and the footer below, so that neither meets them at an edge. */
+.booking-page .booking-stage::before {
+  position: absolute; inset: 0; z-index: -1; content: ''; pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 9rem, #000 calc(100% - 9rem), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 9rem, #000 calc(100% - 9rem), transparent);
+  background:
+    radial-gradient(34rem 24rem at 8% 7%, rgba(35, 199, 255, .2), transparent 72%),
+    radial-gradient(38rem 30rem at 86% 20%, rgba(41, 155, 240, .26), transparent 72%),
+    radial-gradient(30rem 26rem at 28% 58%, rgba(64, 110, 255, .16), transparent 72%),
+    radial-gradient(28rem 22rem at 88% 86%, rgba(35, 199, 255, .16), transparent 72%);
+}
+/* Where the page returns to when the confirmation replaces the form: clear of the fixed header. */
 .booking-page .booking-top { scroll-margin-top: 5.5rem; }
 .booking-page .booking-layout { display: grid; gap: 2rem; }
-.booking-page .booking-main { min-width: 0; }
+.booking-page .booking-form { min-width: 0; padding: clamp(1.25rem, 2.8vw, 2.5rem); }
 
-/* The steps, as a line that fills. Each mark stands on the line and hides it behind itself. */
-.booking-page .booking-progress { position: relative; margin-bottom: 1.5rem; }
-.booking-page .booking-progress-track { position: absolute; top: 1.125rem; right: 12.5%; left: 12.5%; height: 1px; background: rgba(160, 200, 240, .2); }
-.booking-page .booking-progress-track > span { display: block; height: 100%; background: linear-gradient(90deg, var(--paint-cyan), #b9efff); transform-origin: left; transition: transform .7s var(--bk-ease); }
-.booking-page .booking-progress ol { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.booking-page .booking-progress-step > * { display: grid; width: 100%; justify-items: center; gap: .55rem; color: var(--bk-soft); text-align: center; }
-.booking-page .booking-progress-mark { display: grid; width: 2.25rem; height: 2.25rem; place-items: center; border: 1px solid rgba(160, 200, 240, .3); border-radius: 50%; background: var(--paint-navy); font-family: "Space Grotesk", sans-serif; font-size: .8rem; font-weight: 600; transition: background-color .4s ease, border-color .4s ease, box-shadow .4s ease, color .4s ease; }
-.booking-page .booking-progress-mark svg { width: 1rem; height: 1rem; }
-.booking-page .booking-progress-label { font-family: "Space Grotesk", sans-serif; font-size: .68rem; font-weight: 500; line-height: 1.35; letter-spacing: .14em; text-transform: uppercase; transition: color .3s ease; }
-.booking-page .booking-progress-step.is-current > * { color: var(--paint-white-short); }
-.booking-page .booking-progress-step.is-current .booking-progress-mark { border-color: var(--paint-cyan); box-shadow: 0 0 0 5px rgba(35, 199, 255, .12); color: var(--paint-cyan); }
-.booking-page .booking-progress-step.is-done .booking-progress-mark { border-color: var(--paint-cyan); background: var(--paint-cyan); color: var(--paint-navy); }
-.booking-page .booking-progress-step button:is(:hover, :focus-visible) { color: var(--paint-white-short); }
-.booking-page .booking-progress-step button:is(:hover, :focus-visible) .booking-progress-mark { box-shadow: 0 0 0 5px rgba(35, 199, 255, .12); }
+/* The form's three parts, each under its number and heading, with a hairline between one and the next. */
+.booking-page .booking-part + .booking-part { margin-top: clamp(1.75rem, 3vw, 2.5rem); padding-top: clamp(1.75rem, 3vw, 2.5rem); border-top: 1px solid var(--bk-line); }
+.booking-page .booking-part-head { display: flex; align-items: flex-start; gap: 1rem; margin-bottom: 1.5rem; }
+.booking-page .booking-part-number { display: grid; width: 2.75rem; height: 2.75rem; flex-shrink: 0; place-items: center; border: 1px solid rgba(140, 228, 255, .4); border-radius: .875rem; background: linear-gradient(140deg, rgba(35, 199, 255, .24), rgba(35, 199, 255, .04)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25); color: var(--paint-cyan); font-family: "Space Grotesk", sans-serif; font-size: .85rem; font-weight: 600; letter-spacing: .08em; }
+.booking-page .booking-part-title { color: var(--paint-white-short); font-family: "Playfair Display", Georgia, serif; font-size: clamp(1.35rem, 1.2rem + .6vw, 1.75rem); font-weight: 400; line-height: 1.2; letter-spacing: -.015em; }
+/* A heading takes the focus only when the form sends the visitor to its part; it is not a control, so it shows no ring. */
+.booking-page .booking-part-title:focus { outline: none; }
+.booking-page .booking-part-text { margin-top: .3rem; color: var(--bk-soft); font-size: .95rem; line-height: 1.6; }
 
-/* The step itself. The panel hides a step as it slides out and the next as it slides in. */
-.booking-page .booking-panel { overflow: hidden; border: 1px solid var(--bk-border); border-radius: 1.125rem; background: var(--bk-panel); box-shadow: 0 30px 70px -40px rgba(0, 0, 0, .8); }
-.booking-page .booking-step { padding: clamp(1.25rem, 2.6vw, 2.25rem); }
-.booking-page .booking-step-head { margin-bottom: 1.75rem; }
-.booking-page .booking-step-head .booking-h2 { margin-top: .6rem; }
-.booking-page .booking-step-head .booking-copy { margin-top: .7rem; }
-.booking-page .booking-foot { display: grid; gap: 1rem; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--bk-line); }
-.booking-page .booking-nav { display: flex; justify-content: space-between; gap: .75rem; }
-.booking-page .booking-next { min-width: 13rem; margin-left: auto; }
-.booking-page .booking-next:not(:disabled):is(:hover, :focus-visible) svg { transform: translateX(4px); }
-.booking-page .booking-back:not(:disabled):is(:hover, :focus-visible) svg { transform: translateX(-4px); }
-.booking-page .booking-note { color: var(--bk-soft); font-size: .8125rem; line-height: 1.6; }
-.booking-page .booking-note a { color: var(--bk-text); text-decoration: underline; text-underline-offset: 3px; }
-.booking-page .booking-note a:is(:hover, :focus-visible) { color: var(--paint-cyan); }
-
-/* ---------- Step one: the choices ---------- */
-.booking-page .booking-group { min-width: 0; margin: 0; padding: 0; border: 0; }
-.booking-page .booking-group + .booking-group { margin-top: 1.75rem; }
-.booking-page .booking-group > legend { margin-bottom: .75rem; padding: 0; }
-.booking-page .booking-options { display: grid; gap: .6rem; }
-.booking-page .booking-options.is-services { grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); }
-.booking-page .booking-options.is-offices { grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); }
-.booking-page .booking-options.is-durations { grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr)); }
-.booking-page .booking-option { position: relative; display: flex; min-height: 3.5rem; align-items: center; gap: .8rem; padding: .8rem 1rem; border: 1px solid rgba(160, 200, 240, .18); border-radius: .75rem; background-color: rgba(1, 11, 31, .45); cursor: pointer; transition: background-color .3s ease, border-color .3s ease, box-shadow .3s ease, transform .35s var(--bk-ease); }
-/* The real radio button covers the whole option, unseen: the option is its picture. */
-.booking-page .booking-option input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; opacity: 0; }
-.booking-page .booking-option:hover { border-color: rgba(35, 199, 255, .5); background-color: var(--bk-tint); transform: translateY(-2px); }
-.booking-page .booking-option:has(input:focus-visible) { outline: 2px solid var(--paint-cyan); outline-offset: 2px; }
-.booking-page .booking-option.is-selected { border-color: rgba(140, 228, 255, .9); background-color: rgba(35, 199, 255, .14); box-shadow: inset 0 0 0 1px rgba(35, 199, 255, .45), 0 14px 30px -18px rgba(35, 199, 255, .6); }
-.booking-page .booking-option-icon { width: 1.4rem; height: 1.4rem; flex-shrink: 0; color: var(--paint-cyan); transition: transform .4s var(--bk-ease); }
-.booking-page .booking-option.is-selected .booking-option-icon { transform: scale(1.12); }
-.booking-page .booking-option-flag { width: 28px; height: 19px; flex-shrink: 0; border-radius: 2px; object-fit: cover; box-shadow: 0 0 0 1px rgba(255, 255, 255, .14); }
-.booking-page .booking-option-name { font-size: .95rem; font-weight: 600; line-height: 1.35; }
-.booking-page .booking-option-note { display: block; color: var(--bk-soft); font-size: .8rem; font-weight: 400; }
-/* A small ring at the option's end, filled once it is chosen. */
-.booking-page .booking-option::after { width: .6rem; height: .6rem; flex-shrink: 0; margin-left: auto; border: 1px solid rgba(160, 200, 240, .4); border-radius: 50%; content: ''; transition: background-color .3s ease, border-color .3s ease, box-shadow .3s ease; }
-.booking-page .booking-option.is-selected::after { border-color: var(--paint-cyan); background: var(--paint-cyan); box-shadow: 0 0 0 3px rgba(35, 199, 255, .22); }
-
-/* ---------- Step three: the form ---------- */
-.booking-page .booking-fields { position: relative; display: grid; gap: 1.35rem 1.25rem; }
+/* ---------- The fields ---------- */
+.booking-page .booking-fields { position: relative; display: grid; gap: 1.25rem; }
 .booking-page .booking-field { display: grid; min-width: 0; align-content: start; gap: .5rem; }
 .booking-page .booking-optional { letter-spacing: .08em; opacity: .75; text-transform: none; }
 .booking-page .booking-field .booking-label { transition: color .3s ease; }
 .booking-page .booking-field:focus-within .booking-label { color: var(--paint-cyan); }
 .booking-page .booking-control { position: relative; display: grid; }
-.booking-page .booking-input { min-height: 3rem; padding: .8rem 1rem; border: 1px solid rgba(160, 200, 240, .2); border-radius: .625rem; background-color: rgba(1, 11, 31, .6); color: var(--paint-white-short); font-size: 1rem; line-height: 1.5; transition: border-color .3s ease, background-color .3s ease, box-shadow .3s ease; }
-.booking-page .booking-input::placeholder { color: rgba(175, 195, 219, .5); }
-.booking-page .booking-input:hover { border-color: rgba(160, 200, 240, .36); }
-.booking-page .booking-input:focus { border-color: rgba(35, 199, 255, .65); outline: none; background-color: rgba(4, 22, 48, .9); box-shadow: 0 0 0 4px rgba(35, 199, 255, .1); }
-.booking-page .booking-input:focus-visible { border-radius: .625rem; outline: 2px solid rgba(35, 199, 255, .6); outline-offset: 2px; }
-.booking-page textarea.booking-input { min-height: 8rem; resize: vertical; }
+.booking-page .booking-input { min-height: 3.25rem; padding: .8rem 1rem; border: 1px solid var(--bk-field-edge); border-radius: .875rem; background-color: var(--bk-field); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04); color: var(--paint-white-short); font-size: 1rem; line-height: 1.5; transition: border-color .3s ease, background-color .3s ease, box-shadow .3s ease; }
+.booking-page .booking-input::placeholder { color: rgba(175, 195, 219, .55); }
+.booking-page .booking-input:hover { border-color: rgba(255, 255, 255, .28); }
+.booking-page .booking-input:focus { border-color: rgba(35, 199, 255, .7); outline: none; background-color: rgba(4, 22, 48, .72); box-shadow: 0 0 0 4px rgba(35, 199, 255, .12); }
+.booking-page .booking-input:focus-visible { border-radius: .875rem; outline: 2px solid rgba(35, 199, 255, .6); outline-offset: 2px; }
+.booking-page textarea.booking-input { min-height: 7rem; resize: vertical; }
 .booking-page select.booking-input { padding-right: 2.75rem; appearance: none; cursor: pointer; }
+/* Until a service is chosen the list reads as a prompt, in the colour of the other fields' prompts. */
+.booking-page select.booking-input.is-empty { color: rgba(175, 195, 219, .7); }
 .booking-page select.booking-input option { background: var(--paint-panel); color: var(--paint-white-short); }
 .booking-page .booking-select-arrow { position: absolute; top: 50%; right: 1rem; width: 1.05rem; height: 1.05rem; margin-top: -.525rem; color: var(--paint-cyan); pointer-events: none; }
 /* A line of light is drawn under the field that has the focus. */
-.booking-page .booking-control-line { position: absolute; right: .7rem; bottom: 0; left: .7rem; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--paint-cyan), #b9efff); pointer-events: none; transform: scaleX(0); transform-origin: left; transition: transform .55s var(--bk-ease); }
+.booking-page .booking-control-line { position: absolute; right: .9rem; bottom: 0; left: .9rem; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--paint-cyan), #b9efff); pointer-events: none; transform: scaleX(0); transform-origin: left; transition: transform .55s var(--bk-ease); }
 .booking-page .booking-control:focus-within .booking-control-line { transform: scaleX(1); }
 .booking-page .booking-field.is-invalid .booking-input { border-color: rgba(252, 165, 165, .75); }
 .booking-page .booking-field.is-invalid .booking-control-line { background: #fca5a5; }
 .booking-page .booking-error { display: flex; align-items: flex-start; gap: .4rem; color: #fecaca; font-size: .875rem; line-height: 1.45; }
 .booking-page .booking-error svg { width: 1.05rem; height: 1.05rem; flex-shrink: 0; margin-top: .1rem; }
-/* The field that no person fills in: off the page, and out of the keyboard's way (CustomerStep). */
+/* What is wrong with a part as a whole stands under its heading. */
+.booking-page .booking-error.is-part { margin-bottom: 1.1rem; }
+/* The field that no person fills in: off the page, and out of the keyboard's way (CustomerFields). */
 .booking-page .booking-trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
-/* ---------- Step four: the review ---------- */
-.booking-page .booking-review { display: grid; gap: 1rem; }
-.booking-page .booking-review-part { padding: .6rem 1.15rem .5rem; border: 1px solid var(--bk-line); border-radius: .875rem; background: rgba(255, 255, 255, .02); }
-.booking-page .booking-review-part > header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-.booking-page .booking-edit { display: inline-flex; min-height: 2.75rem; align-items: center; gap: .4rem; color: var(--paint-cyan); font-size: .875rem; font-weight: 600; transition: color .3s ease; }
-.booking-page .booking-edit svg { width: 1rem; height: 1rem; }
-.booking-page .booking-edit:is(:hover, :focus-visible) { color: var(--paint-white-short); }
-.booking-page .booking-review-part dl > div { display: grid; grid-template-columns: 10.5rem minmax(0, 1fr); gap: 1rem; padding: .6rem 0; border-top: 1px solid var(--bk-line); }
-.booking-page .booking-review-part dt { color: var(--bk-soft); font-size: .875rem; line-height: 1.5; }
-.booking-page .booking-review-part dd { font-size: .95rem; font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; white-space: pre-line; }
-/* What sending does, and what it does not: set apart, so that it is read before the button. */
-.booking-page .booking-notice { padding: 1rem 1.15rem; border-left: 2px solid var(--paint-cyan); border-radius: 0 .625rem .625rem 0; background: rgba(35, 199, 255, .07); color: var(--bk-text); font-size: .9rem; line-height: 1.65; }
+/* ---------- The consultation: its subject, its length and its place ---------- */
+/* The service, and under it the field for a service in the visitor's own words, when that is asked for. */
+.booking-page .booking-service { display: grid; min-width: 0; align-content: start; gap: 1.25rem; }
+/* The lengths, side by side in one frame the height of a field; the chosen one is lit. */
+.booking-page .booking-choices { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: .3rem; padding: calc(.25rem - 1px); border: 1px solid var(--bk-field-edge); border-radius: .875rem; background-color: var(--bk-field); }
+.booking-page .booking-choice { position: relative; display: grid; min-height: 2.75rem; place-items: center; padding: .4rem 1rem; border-radius: .65rem; color: var(--bk-text); font-size: .95rem; font-weight: 600; line-height: 1.3; text-align: center; cursor: pointer; transition: background-color .3s ease, color .3s ease, box-shadow .3s ease; }
+/* The real radio button covers the whole choice, unseen: the choice is its picture. */
+.booking-page .booking-choice input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; opacity: 0; }
+.booking-page .booking-choice:hover { background-color: var(--bk-tint); color: var(--paint-white-short); }
+.booking-page .booking-choice:has(input:focus-visible) { outline: 2px solid var(--paint-cyan); outline-offset: 2px; }
+.booking-page .booking-choice.is-selected { background: linear-gradient(135deg, var(--paint-cyan), #9be8ff); box-shadow: 0 10px 24px -12px rgba(35, 199, 255, .8); color: var(--paint-navy); }
+/* Where the consultation is held: stated, not chosen. */
+.booking-page .booking-place { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: .6rem 1rem; margin-top: 1.25rem; padding: 1.1rem 1.25rem; border: 1px solid var(--bk-field-edge); border-radius: 1rem; background: linear-gradient(120deg, rgba(35, 199, 255, .1), rgba(1, 11, 31, .32) 62%); }
+.booking-page .booking-place-pin { display: grid; width: 2.75rem; height: 2.75rem; place-items: center; border: 1px solid rgba(140, 228, 255, .35); border-radius: 50%; background: rgba(35, 199, 255, .12); color: var(--paint-cyan); }
+.booking-page .booking-place-pin svg { width: 1.3rem; height: 1.3rem; }
+.booking-page .booking-place-name { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-top: .35rem; font-size: 1.05rem; font-weight: 600; line-height: 1.4; }
+.booking-page .booking-place-name img { width: 28px; height: 19px; flex-shrink: 0; border-radius: 2px; object-fit: cover; box-shadow: 0 0 0 1px rgba(255, 255, 255, .14); }
+.booking-page .booking-place-address { margin-top: .2rem; color: var(--bk-text); font-size: .95rem; font-style: normal; line-height: 1.55; }
+.booking-page .booking-place-note { margin-top: .3rem; color: var(--bk-soft); font-size: .8125rem; line-height: 1.55; }
+.booking-page .booking-place-link { display: inline-flex; min-height: 2.75rem; grid-column: 2; align-items: center; gap: .45rem; justify-self: start; color: var(--paint-cyan); font-size: .9rem; font-weight: 600; transition: color .3s ease, border-color .3s ease, background-color .3s ease; }
+.booking-page .booking-place-link svg { width: 1rem; height: 1rem; transition: transform .4s var(--bk-ease); }
+.booking-page .booking-place-link:is(:hover, :focus-visible) { color: var(--paint-white-short); }
+.booking-page .booking-place-link:is(:hover, :focus-visible) svg { transform: translate(2px, -2px); }
 
-/* ---------- What has been chosen, beside the steps ---------- */
+/* ---------- The foot of the form ---------- */
+.booking-page .booking-foot { display: grid; gap: 1.1rem; margin-top: clamp(1.75rem, 3vw, 2.5rem); padding-top: clamp(1.5rem, 2.6vw, 2rem); border-top: 1px solid var(--bk-line); }
+/* What sending does, and what it does not: set apart, so that it is read before the button. */
+.booking-page .booking-notice { padding: 1rem 1.15rem; border-left: 2px solid var(--paint-cyan); border-radius: 0 .75rem .75rem 0; background: rgba(35, 199, 255, .08); color: var(--bk-text); font-size: .9rem; line-height: 1.65; }
+.booking-page .booking-send { display: flex; flex-wrap: wrap; align-items: center; gap: .9rem 1.5rem; }
+.booking-page .booking-submit { min-width: 15rem; }
+.booking-page .booking-submit:not(:disabled):is(:hover, :focus-visible) svg { transform: scale(1.18); }
+.booking-page .booking-note { min-width: 0; flex: 1 1 14rem; color: var(--bk-soft); font-size: .8125rem; line-height: 1.6; }
+.booking-page .booking-note a { color: var(--bk-text); text-decoration: underline; text-underline-offset: 3px; }
+.booking-page .booking-note a:is(:hover, :focus-visible) { color: var(--paint-cyan); }
+
+/* ---------- What has been chosen, beside the form ---------- */
 .booking-page .booking-summary { display: none; }
 .booking-page .booking-summary dl { margin-top: .6rem; }
 .booking-page .booking-summary dl > div { padding: .8rem 0; border-bottom: 1px solid var(--bk-line); }
 .booking-page .booking-summary dt { color: var(--bk-soft); font-family: "Space Grotesk", sans-serif; font-size: .66rem; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; }
-.booking-page .booking-summary dd { margin-top: .3rem; color: rgba(222, 234, 246, .4); font-size: .95rem; line-height: 1.45; transition: color .4s ease; }
+.booking-page .booking-summary dd { margin-top: .3rem; color: rgba(222, 234, 246, .45); font-size: .95rem; line-height: 1.45; overflow-wrap: anywhere; transition: color .4s ease; }
 .booking-page .booking-summary .is-set dd { color: var(--paint-white-short); font-weight: 600; }
 .booking-page .booking-summary-note { margin-top: 1rem; color: var(--bk-soft); font-size: .8125rem; line-height: 1.6; }
 
 /* ---------- The request, received ---------- */
-.booking-page .booking-sent { display: grid; max-width: 46rem; justify-items: center; gap: 1.1rem; margin-inline: auto; padding: clamp(1.5rem, 3.2vw, 2.75rem); border: 1px solid var(--bk-border); border-radius: 1.125rem; background: var(--bk-panel); box-shadow: 0 30px 70px -40px rgba(0, 0, 0, .8); text-align: center; }
+.booking-page .booking-sent { display: grid; max-width: 46rem; justify-items: center; gap: 1.1rem; margin-inline: auto; padding: clamp(1.5rem, 3.2vw, 2.75rem); text-align: center; }
 .booking-page .booking-sent:focus-visible { outline: none; }
 .booking-page .booking-sent-next { width: 100%; max-width: 36rem; padding-top: 1.25rem; border-top: 1px solid var(--bk-line); text-align: left; }
 .booking-page .booking-sent-next ol { display: grid; gap: .8rem; margin-top: .9rem; }
@@ -151,21 +145,26 @@
   .booking-page .booking-field.is-wide { grid-column: 1 / -1; }
 }
 
+@screen md {
+  /* The way to the map stands at the end of the place's row, as a button of its own. */
+  .booking-page .booking-place { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
+  .booking-page .booking-place-link { grid-column: auto; padding-inline: 1.1rem; border: 1px solid rgba(35, 199, 255, .45); border-radius: .75rem; background-color: rgba(35, 199, 255, .06); }
+  .booking-page .booking-place-link:is(:hover, :focus-visible) { border-color: rgba(140, 228, 255, .95); background-color: rgba(35, 199, 255, .14); }
+}
+
 @screen xl {
-  .booking-page .booking-layout { grid-template-columns: minmax(0, 1fr) 19rem; align-items: start; gap: 2.5rem; }
-  /* Level with the step's panel, below the line of steps, and in sight while the step is scrolled. */
-  .booking-page .booking-summary { position: sticky; top: 6.5rem; display: block; margin-top: 5.6rem; padding: 1.5rem; border: 1px solid var(--bk-line); border-radius: 1.125rem; background: rgba(255, 255, 255, .03); }
+  .booking-page .booking-layout { grid-template-columns: minmax(0, 1fr) 20rem; align-items: start; }
+  /* In sight while the form is scrolled. */
+  .booking-page .booking-summary { position: sticky; top: 6.5rem; display: block; padding: 1.5rem; border-radius: 1.25rem; }
 }
 
 @screen md-down {
-  .booking-page .booking-nav > * { flex: 1 1 0; min-width: 0; }
-  .booking-page .booking-next { margin-left: 0; }
+  .booking-page .booking-submit { width: 100%; min-width: 0; }
 }
 
 @screen phone-down {
-  .booking-page .booking-progress-label { font-size: .58rem; letter-spacing: .06em; }
-  .booking-page .booking-review-part dl > div { grid-template-columns: minmax(0, 1fr); gap: .15rem; }
   .booking-page .booking-hero-facts { gap: .9rem 1.5rem; }
+  .booking-page .booking-part-head { gap: .8rem; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -174,16 +173,13 @@
   .booking-page :is(.booking-breadcrumb, .booking-eyebrow) { animation: booking-rise .8s var(--bk-ease) both; }
   .booking-page .booking-hero-lead { animation: booking-rise .9s var(--bk-ease) .35s both; }
   .booking-page .booking-hero-facts { animation: booking-rise .9s var(--bk-ease) .5s both; }
-  .booking-page .booking-stage .booking-layout { animation: booking-rise 1s var(--bk-ease) .55s both; }
   .booking-page .booking-hero-image { animation: booking-settle 2.4s var(--bk-ease) both; }
-  /* The choices of step one and the fields of step three arrive one after another. */
-  .booking-page :is(.is-services .booking-option, .booking-field) { animation: booking-rise .5s var(--bk-ease) backwards; }
+  /* The glass itself rises, not what holds it: a panel inside something half faded could not show what lies behind it. */
+  .booking-page .booking-form { animation: booking-rise 1s var(--bk-ease) .55s both; }
+  .booking-page .booking-summary { animation: booking-rise 1s var(--bk-ease) .7s both; }
+  /* The field for a service in the visitor's own words arrives when it is asked for. */
+  .booking-page .booking-service > .booking-field + .booking-field { animation: booking-rise .45s var(--bk-ease) backwards; }
   .booking-page .booking-sent > :not(svg) { animation: booking-rise .7s var(--bk-ease) .45s both; }
 }
 @keyframes booking-line { from { transform: translateY(105%); } }
 @keyframes booking-settle { from { opacity: .4; transform: scale(1.05); } }
-
-@media (prefers-reduced-motion: reduce) {
-  .booking-page .booking-option:hover { transform: none; }
-  .booking-page .booking-progress-track > span { transition: none; }
-}

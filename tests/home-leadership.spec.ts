@@ -1,8 +1,10 @@
 import { expect, test, type Page } from '@playwright/test'
 import { founderInterview } from '../src/config/interviewConfig'
+import { CONSENT_STORAGE_KEY } from './consent'
 
 const youtube = /(youtube(-nocookie)?\.com|ytimg\.com)$/
 const cyan = 'rgb(35, 199, 255)'
+const quietCyan = 'rgba(35, 199, 255, 0.9)'
 
 /** The page's requests to YouTube, none of which are let through to it. */
 async function watchYouTube(page: Page) {
@@ -17,6 +19,8 @@ async function watchYouTube(page: Page) {
 const leadership = (page: Page) => page.getByRole('region', { name: 'The Vision Behind EMS.' })
 /** What the page has told the player standing in for YouTube's, in order. */
 const heard = (page: Page) => page.frames().find(frame => frame.url().includes('youtube-nocookie.com'))?.evaluate(() => (window as unknown as { heard: { event: string, func?: string, args?: unknown[] }[] }).heard) ?? Promise.resolve([])
+const savedChoice = (page: Page) => page.evaluate(key => JSON.parse(localStorage.getItem(key) || 'null')?.choices ?? null, CONSENT_STORAGE_KEY)
+const banner = (page: Page) => page.getByRole('region', { name: 'Your privacy choices' })
 const play = (page: Page) => leadership(page).getByRole('button', { name: 'Play interview: How Artificial Intelligence Is Improving Our Lives' })
 /** Where a part of the block stands on the screen. */
 const box = (page: Page, part: string) => leadership(page).locator(part).evaluate(node => {
@@ -24,13 +28,24 @@ const box = (page: Page, part: string) => leadership(page).locator(part).evaluat
   return { top, right, bottom, left, width, height }
 })
 
-test('the Home page presents the founder on the left as a framed portrait, with his profiles as small icons, and his interview on the right', async ({ page }) => {
+test('the Home page presents its leadership as one compact band: the founder\'s portrait, his words and his interview level with one another', async ({ page }) => {
   await page.goto('/')
   const section = leadership(page)
   await section.scrollIntoViewIfNeeded()
   await expect(section.locator('.home-leader-eyebrow')).toHaveText('Our Leadership')
   await expect(section.getByRole('heading', { level: 3 })).toHaveText('The Vision Behind EMS.')
   await expect(section.getByRole('heading', { level: 3 })).toHaveCSS('font-family', /Playfair Display/)
+  // The introduction stands in the middle of the page, over a band of the site's dark navy that runs from edge to edge.
+  await expect(section.locator('.home-leader-head')).toHaveCSS('text-align', 'center')
+  const heading = await box(page, '.home-leader-title')
+  expect(Math.abs((heading.left + heading.right) / 2 - (page.viewportSize()?.width ?? 0) / 2)).toBeLessThanOrEqual(8)
+  const band = await section.evaluate(node => {
+    const style = getComputedStyle(node, '::before')
+    return { paint: style.backgroundImage, wide: Math.round(parseFloat(style.width)) >= document.documentElement.clientWidth, own: getComputedStyle(node).backgroundImage }
+  })
+  expect(band.paint).toContain('rgb(3, 8, 22)')
+  expect(band.paint).toContain('rgb(7, 23, 51)')
+  expect(band).toMatchObject({ wide: true, own: 'none' })
 
   // The genuine photograph, in an upright rectangle with nearly square corners: no circle and no badge over it.
   const portrait = section.getByRole('img', { name: 'Eng. Ahmed El-Zayat, CEO and Founder of EMS' })
@@ -41,15 +56,14 @@ test('the Home page presents the founder on the left as a framed portrait, with 
     const style = getComputedStyle(figure)
     return { upright: height > width * 1.15, radius: parseFloat(style.borderRadius), words: figure.textContent }
   })
-  expect(frame).toEqual({ upright: true, radius: 2, words: '' })
-  // The portrait and the interview stand in the same frame: a narrow mat inside a hairline, two opposite corners marked in cyan.
-  const frames = await section.locator('.home-leader-frame').evaluateAll(all => all.map(node => {
-    const style = getComputedStyle(node), first = getComputedStyle(node, '::before'), last = getComputedStyle(node, '::after')
-    return { mat: style.paddingTop, line: style.borderTopWidth, radius: style.borderRadius, corners: [first.borderTopColor, first.borderLeftWidth, last.borderBottomColor, last.borderRightWidth].join(' ') }
+  expect(frame).toEqual({ upright: true, radius: 4, words: '' })
+  // The pictures stand bare: no mat, no border, no corner marks, no shadow or glow.
+  await expect(section.locator('.home-leader-frame')).toHaveCount(0)
+  const bare = await section.locator('.home-leader-portrait, .home-leader-media').evaluateAll(all => all.map(node => {
+    const style = getComputedStyle(node)
+    return [style.borderTopWidth, style.paddingTop, style.boxShadow, getComputedStyle(node, '::before').content, getComputedStyle(node, '::after').content, getComputedStyle(node.parentElement as Element, '::before').content].join(' ')
   }))
-  expect(frames).toHaveLength(2)
-  expect(frames[0]).toEqual({ mat: '8px', line: '1px', radius: '6px', corners: `${cyan} 2px ${cyan} 2px` })
-  expect(frames[1]).toEqual(frames[0])
+  expect(bare).toEqual(['0px 0px none none none none', '0px 0px none none none none'])
   for (const gone of ['Meet the visionary', 'CEO & Founder', 'View Facebook Profile', 'Connect on LinkedIn', 'Featured Podcast']) await expect(page.locator('#home-about')).not.toContainText(gone)
 
   // His name in the heading face, his title in cyan under it, and the biography as one short paragraph of what the site already said.
@@ -57,13 +71,20 @@ test('the Home page presents the founder on the left as a framed portrait, with 
   await expect(name).toHaveCSS('font-family', /Playfair Display/)
   const role = section.locator('.home-leader-role')
   await expect(role).toHaveText('Founder & Chief Executive Officer')
-  await expect(role).toHaveCSS('color', cyan)
+  await expect(role).toHaveCSS('color', quietCyan)
   expect(await name.evaluate((heading, title) => parseFloat(getComputedStyle(heading).fontSize) / parseFloat(getComputedStyle(document.querySelector(title) as Element).fontSize), '.home-leader-role')).toBeGreaterThan(2)
   const biography = section.locator('.home-leader-bio')
   await expect(biography).toHaveCount(1)
-  for (const kept of ['over 15 years of experience in IoT and AI technologies', 'led EMS to become a pioneer in smart infrastructure', 'transform how organizations operate through innovative technology integration']) await expect(biography).toContainText(kept)
-  // Shorter than the 36 words it was.
-  expect(((await biography.textContent()) ?? '').trim().split(/\s+/).length).toBeLessThan(36)
+  for (const kept of ['over 15 years in IoT and AI', 'led EMS to become a pioneer in smart infrastructure', 'a vision to transform how organizations operate']) await expect(biography).toContainText(kept)
+  // Shorter than the 36 words it was, and on a wide screen no more than three lines.
+  expect(((await biography.textContent()) ?? '').trim().split(/\s+/).length).toBeLessThan(30)
+  await page.setViewportSize({ width: 1440, height: 900 })
+  expect(await biography.evaluate(text => Math.round(text.getBoundingClientRect().height / parseFloat(getComputedStyle(text).lineHeight)))).toBeLessThanOrEqual(3)
+  // The name is never broken at its hyphen.
+  for (const width of [1440, 1024, 768, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 })
+    expect(await name.locator('.whitespace-nowrap').evaluateAll(words => words.map(word => word.getClientRects().length)), `the name's words stay whole at ${width}px`).toEqual([1, 1, 1])
+  }
 
   // His two profiles, where the large buttons led, now as round icons a finger can still press.
   const profiles = section.getByRole('list', { name: 'Eng. Ahmed El-Zayat profiles' }).getByRole('link')
@@ -79,30 +100,42 @@ test('the Home page presents the founder on the left as a framed portrait, with 
     expect(await profile.locator('svg').evaluate(icon => icon.getBoundingClientRect().width)).toBeLessThanOrEqual(18)
   }
 
-  // On a wide screen the founder stands on the left, his portrait over his words, and the interview on the right, the larger of the two
-  // and level with him. On a tablet the portrait stands beside the words and the interview runs across under both; on a phone they stand
-  // one under another. The page never grows wider than the screen.
-  const parts = async () => ({ portrait: await box(page, '.home-leader-frame.is-portrait'), profile: await box(page, '.home-leader-profile'), founder: await box(page, '.home-leader-founder'), interview: await box(page, '.home-leader-interview'), video: await box(page, '.home-leader-media') })
+  // On a wide screen one row, read from the left: portrait, words, interview. The portrait and the interview share a top and a bottom,
+  // the words stand between them at their middle, and the video is the larger picture without being the whole block. On a tablet there
+  // are two rows, the photograph on the left of the first and the video on the right of the second; on a phone everything stands one
+  // under another. The page never grows wider than the screen.
+  const parts = async () => ({ portrait: await box(page, '.home-leader-portrait'), profile: await box(page, '.home-leader-profile'), founder: await box(page, '.home-leader-founder'), interview: await box(page, '.home-leader-interview'), video: await box(page, '.home-leader-media'), caption: await box(page, '.home-leader-caption') })
   for (const width of [1440, 1024]) {
     await page.setViewportSize({ width, height: 900 })
     const at = await parts()
-    expect(at.founder.right, `the founder is on the left at ${width}px`).toBeLessThan(at.interview.left)
-    expect(at.profile.top).toBeGreaterThan(at.portrait.bottom)
-    expect(at.portrait.left).toBeCloseTo(at.profile.left, 0)
-    expect(at.video.width, `the video is the larger picture at ${width}px`).toBeGreaterThan(at.portrait.width * 2)
-    expect(at.interview.width).toBeGreaterThan(at.founder.width)
-    expect(Math.abs((at.founder.top + at.founder.bottom) / 2 - (at.interview.top + at.interview.bottom) / 2)).toBeLessThanOrEqual(2)
+    expect(at.portrait.right, `the portrait is on the left at ${width}px`).toBeLessThan(at.profile.left)
+    expect(at.profile.right, `the interview is on the right at ${width}px`).toBeLessThan(at.interview.left)
+    expect(Math.abs(at.portrait.top - at.video.top), `one top at ${width}px`).toBeLessThanOrEqual(1)
+    expect(Math.abs(at.portrait.bottom - at.interview.bottom), `one bottom at ${width}px`).toBeLessThanOrEqual(1)
+    expect(at.caption.top).toBeGreaterThan(at.video.bottom)
+    expect(Math.abs((at.profile.top + at.profile.bottom) / 2 - (at.portrait.top + at.portrait.bottom) / 2)).toBeLessThanOrEqual(2)
+    expect(at.profile.top).toBeGreaterThanOrEqual(at.portrait.top)
+    expect(at.video.width, `the video is the larger picture at ${width}px`).toBeGreaterThan(at.portrait.width * 1.8)
+    expect(at.portrait.width / at.portrait.height).toBeGreaterThan(.55)
   }
+  // At 1440px the video was 738px wide; it is now between 15 and 20% narrower.
+  await page.setViewportSize({ width: 1440, height: 900 })
+  const wide = (await parts()).video.width
+  expect(wide).toBeGreaterThanOrEqual(738 * .8)
+  expect(wide).toBeLessThanOrEqual(738 * .85)
   await page.setViewportSize({ width: 768, height: 1024 })
   let at = await parts()
   expect(at.portrait.right).toBeLessThan(at.profile.left)
-  expect(at.interview.left).toBeCloseTo(at.founder.left, 0)
   expect(at.interview.top).toBeGreaterThan(at.founder.bottom)
+  expect(at.caption.right).toBeLessThan(at.video.left)
+  expect(at.portrait.left).toBeCloseTo(at.caption.left, 0)
+  expect(at.video.right).toBeCloseTo(at.founder.right, 0)
   for (const width of [390, 320]) {
     await page.setViewportSize({ width, height: 800 })
     at = await parts()
     expect(at.profile.top).toBeGreaterThan(at.portrait.bottom)
     expect(at.interview.top).toBeGreaterThan(at.profile.bottom)
+    expect(at.caption.top).toBeGreaterThan(at.video.bottom)
     expect(at.video.width).toBeGreaterThan(at.portrait.width)
   }
   for (const width of [1440, 1024, 768, 390, 320]) {
@@ -116,10 +149,10 @@ test('the Home page shows the founder\'s interview under one central play button
   await page.goto('/')
   const section = leadership(page)
   await play(page).scrollIntoViewIfNeeded()
-  // What it is called is what its publisher says of it: an interview, eleven minutes, in Arabic. Nothing calls it television.
+  // What it is called is what its publisher says of it: an interview, eleven minutes, in Arabic, on YouTube. Nothing calls it television.
   await expect(section.locator('.home-leader-tag')).toHaveText('Featured Interview')
   await expect(section.getByRole('heading', { level: 4, name: 'How Artificial Intelligence Is Improving Our Lives' })).toBeVisible()
-  await expect(section.getByRole('list', { name: 'About this interview' }).getByRole('listitem')).toHaveText(['11 min', 'In Arabic'])
+  await expect(section.getByRole('list', { name: 'About this interview' }).getByRole('listitem')).toHaveText(['11 min', 'In Arabic', 'On YouTube'])
   await expect(section).not.toContainText(/television|TV\b/i)
 
   // Before play there is one picture, the website's own copy of a frame of the interview: no player, no controls, nothing from YouTube.
@@ -165,27 +198,39 @@ test('the Home page shows the founder\'s interview under one central play button
 test.describe('on a first visit', () => {
   test.use({ storageState: { cookies: [], origins: [] } })
 
-  test('the founder\'s interview asks before anything is fetched from YouTube', async ({ page }) => {
+  test('the founder\'s interview is there to see and plays at once, with no question and no message, and nothing is fetched from YouTube before play', async ({ page }) => {
     const requests = await watchYouTube(page)
     await page.goto('/')
+    await expect(banner(page)).toBeVisible()
+    await play(page).scrollIntoViewIfNeeded()
+    const picture = play(page).locator('img')
+    await expect.poll(() => picture.evaluate(image => image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0)).toBe(true)
+    expect(requests).toEqual([])
+    expect(await savedChoice(page)).toBeNull()
+
+    // Play brings the player itself, straight away: no request for permission, no notice, no dialog.
+    await play(page).click()
+    const player = leadership(page).locator('iframe[src*="youtube-nocookie.com/embed/_xLHsVvXjvE"]')
+    await expect(player).toBeFocused()
+    await expect(page.locator('.consent-gate')).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Allow YouTube videos' })).toHaveCount(0)
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await expect(leadership(page)).not.toContainText(/cookie|permission|hosted by/i)
+    expect(requests.length).toBeGreaterThan(0)
+    // Pressing play is the visitor's permission for YouTube videos: it is kept, so the banner has nothing left to ask.
+    expect(await savedChoice(page)).toEqual({ externalMedia: true })
+    await expect(banner(page)).toBeHidden()
+
+    // It is the same for a visitor who refused earlier: play still plays, and their choice says so afterwards.
+    await page.evaluate(key => localStorage.setItem(key, JSON.stringify({ version: 1, decidedAt: '2026-12-29T00:00:00.000Z', choices: { externalMedia: false } })), CONSENT_STORAGE_KEY)
+    await page.reload()
+    await expect(leadership(page)).toBeAttached()
+    await expect(leadership(page).locator('iframe')).toHaveCount(0)
     await play(page).scrollIntoViewIfNeeded()
     await play(page).click()
-    const allow = leadership(page).getByRole('button', { name: 'Allow YouTube videos' })
-    await expect(allow).toBeFocused()
-    await expect(leadership(page).locator('iframe')).toHaveCount(0)
-    expect(requests).toEqual([])
-    // The request for permission fits the place the video stands in, at every layout.
-    for (const width of [1440, 1024, 768, 390, 320]) {
-      await page.setViewportSize({ width, height: 800 })
-      const gate = leadership(page).locator('.consent-gate')
-      expect(await gate.evaluate(node => node.scrollHeight <= node.clientHeight + 1 && node.scrollWidth <= node.clientWidth + 1), `the request fits at ${width}px`).toBe(true)
-      expect(await gate.getByRole('button').evaluateAll(all => all.every(button => button.getBoundingClientRect().height >= 40))).toBe(true)
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
-    }
-
-    await allow.click()
-    await expect(leadership(page).locator('iframe[src*="youtube-nocookie.com/embed/_xLHsVvXjvE"]')).toBeFocused()
-    expect(requests.length).toBeGreaterThan(0)
+    await expect(player).toBeVisible()
+    await expect(page.locator('.consent-gate')).toHaveCount(0)
+    expect(await savedChoice(page)).toEqual({ externalMedia: true })
   })
 })
 
