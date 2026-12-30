@@ -20,11 +20,6 @@ export interface TextItem {
   text: string
 }
 
-export interface LinkItem {
-  label: string
-  to: string
-}
-
 /** A picture with its description and its size in pixels. */
 export interface Picture {
   src: string
@@ -138,7 +133,8 @@ export const work = {
   solutionsTitle: 'Our solutions',
   solutions: platformLayers.map(({ id, title, summary, icon }) => ({ id, title, summary, icon, to: `/services/${id}` })),
   sectorsTitle: 'Sectors we serve',
-  sectors: solutionSectors.map(({ name, route }): LinkItem => ({ label: name, to: route })),
+  /** Each sector with its icon and the systems EMS brings to it, as the Solutions page gives them. They are named here, not linked. */
+  sectors: solutionSectors.map(({ id, name, icon, tags }) => ({ id, name, icon, tags })),
 }
 
 /** Where a city's name stands by its marker on the map: clear of the line that joins the offices. */

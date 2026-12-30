@@ -222,8 +222,22 @@
 .about-page .about-solution-arrow { width: 1rem; height: 1rem; flex-shrink: 0; margin-top: .3rem; color: var(--ab-soft); transition: color .3s ease, transform .3s ease; }
 .about-page .about-solution:hover { background: rgba(35, 199, 255, .05); }
 .about-page .about-solution:hover .about-solution-arrow { color: var(--paint-cyan); transform: translate(2px, -2px); }
-.about-page .about-sectors { display: grid; gap: 1rem; margin-top: 2.5rem; }
-.about-page .about-sector-list { display: flex; flex-wrap: wrap; gap: .6rem; }
+/* The sectors: six cells of one ruled panel, each a sector's icon, its place in the list, its name and the systems EMS brings to it.
+   They are read, not pressed, so nothing about them answers the pointer. Each cell draws the rule to its right and below it, and the
+   panel trims the ones that fall on its own edge, so the same rules serve two, three or six columns. */
+.about-page .about-sectors { display: grid; gap: 1.25rem; margin-top: clamp(2.5rem, 4vw, 3.5rem); }
+.about-page .about-sector-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: hidden; border: 1px solid var(--ab-border); border-radius: 14px; background: var(--ab-panel); }
+.about-page .about-sector-list > li { display: grid; box-shadow: 1px 0 0 var(--ab-line), 0 1px 0 var(--ab-line); }
+.about-page .about-sector { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; gap: .9rem .75rem; height: 100%; padding: 1.1rem 1rem 1.2rem; }
+.about-page .about-sector-badge { display: grid; width: 2.5rem; height: 2.5rem; place-items: center; border: 1px solid rgba(35, 199, 255, .28); border-radius: 11px; background: rgba(35, 199, 255, .08); color: var(--paint-cyan); }
+.about-page .about-sector-badge svg { width: 1.25rem; height: 1.25rem; }
+.about-page .about-sector-number { justify-self: end; color: var(--ab-soft); font-family: "JetBrains Mono", monospace; font-size: .72rem; line-height: 1.5; letter-spacing: .12em; }
+.about-page .about-sector-name { grid-column: 1 / -1; color: var(--paint-white-short); font-size: 1.05rem; font-weight: 600; line-height: 1.3; }
+/* A dot stands before every system, in the room to its left. The row starts that much further left and is trimmed there, so the dot of
+   whichever system begins a line is never seen and none is left hanging at a line's end. */
+.about-page .about-sector-tags { display: flex; flex-wrap: wrap; grid-column: 1 / -1; margin: -.5rem 0 0 -1rem; clip-path: inset(0 0 0 1rem); color: var(--ab-soft); font-family: "JetBrains Mono", monospace; font-size: .68rem; line-height: 1.7; letter-spacing: .06em; }
+.about-page .about-sector-tags > span { position: relative; padding-left: 1rem; white-space: nowrap; }
+.about-page .about-sector-tags > span::before { position: absolute; top: 50%; left: .4rem; width: 3px; height: 3px; margin-top: -1.5px; border-radius: 50%; background: var(--paint-cyan); opacity: .65; content: ''; }
 
 /* Where we work. A dark map of the three countries (PresenceMap) and, beside it, the countries in the order EMS reached them, joined by
    one line. The map has no frame: its land fades out towards its edges. A line of light runs from office to office, drawn as the map comes
@@ -351,6 +365,8 @@
   .about-page .about-fact:nth-child(n) { border-top: 0; }
   .about-page .about-fact + .about-fact { border-left: 1px solid var(--ab-line); }
   .about-page .about-disciplines { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+  .about-page .about-sector-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .about-page .about-sector { padding: 1.35rem 1.35rem 1.5rem; }
   /* The history runs across: the years on one line, the rail under them, drawn through one step and on into the next. */
   .about-page .about-history-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .about-page .about-history-step { --at: calc(var(--order) * .45s); --draw: .45s; --undrawn: scaleX(0); --year: clamp(3rem, 4.6vw, 4.5rem); gap: 0; padding: 0; }
@@ -386,6 +402,7 @@
   .about-page .about-proof { gap: 3.5rem clamp(2rem, 4vw, 3.5rem); }
   .about-page .about-proof-item:nth-child(even) { margin-top: 4.5rem; }
   .about-page .about-solution-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .about-page .about-sector-list { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .about-page .about-leadership { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: clamp(3rem, 5vw, 5rem); }
 }
 

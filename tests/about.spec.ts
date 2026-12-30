@@ -98,13 +98,20 @@ test('the About page dates the history EMS gives', async ({ page }) => {
   }
 })
 
-test('the About page links to every solution and sector', async ({ page }) => {
+test('the About page links to every solution and names every sector without linking it', async ({ page }) => {
   const solutions = page.getByRole('list', { name: 'Our solutions' }).getByRole('link')
   await expect(solutions).toHaveCount(6)
   for (const path of ['building-management', 'scada', 'iot', 'artificial-intelligence', 'digital-twin', 'robotics-iot']) {
     await expect(page.locator(`.about-solution[href="/services/${path}"]`)).toHaveCount(1)
   }
-  await expect(page.getByRole('list', { name: 'Sectors we serve' }).getByRole('link')).toHaveText(['Towers', 'Compounds', 'Hospitals', 'Factories', 'Water', 'Data Center'])
+  // The sectors are named, each with its icon and the systems EMS brings to it; choosing one leads nowhere.
+  const sectors = page.getByRole('list', { name: 'Sectors we serve' })
+  await expect(sectors.locator('li .about-sector-name')).toHaveText(['Towers', 'Compounds', 'Hospitals', 'Factories', 'Water', 'Data Center'])
+  await expect(sectors.locator('li .about-sector-badge[aria-hidden="true"] > svg')).toHaveCount(6)
+  await expect(sectors.locator('li .about-sector-tags').first()).toHaveText('BMS ENERGY IoT AI')
+  await expect(sectors.locator('a, button, [role="link"], [tabindex]')).toHaveCount(0)
+  await sectors.locator('li').nth(2).click()
+  await expect(page).toHaveURL(/\/about$/)
 })
 
 test('the About page claims only what EMS has confirmed', async ({ page }) => {

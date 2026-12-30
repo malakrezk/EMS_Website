@@ -43,12 +43,25 @@ export default function WorkSection() {
           </ul>
         </Reveal>
 
-        <Reveal className="about-sectors">
-          <h3 id="about-sectors-title" className="about-tag">{work.sectorsTitle}</h3>
+        {/* The sectors are read, not pressed: each is its icon, its place in the list, its name and the systems EMS brings to it. */}
+        <div className="about-sectors">
+          <Reveal>
+            <h3 id="about-sectors-title" className="about-tag">{work.sectorsTitle}</h3>
+          </Reveal>
           <ul className="about-sector-list" aria-labelledby="about-sectors-title">
-            {work.sectors.map(({ label, to }) => <li key={to}><Link to={to} className="about-chip">{label}</Link></li>)}
+            {work.sectors.map(({ id, name, icon: Icon, tags }, index) => (
+              <li key={id}>
+                <Reveal delay={index * .06} distance={16} className="about-sector">
+                  <span aria-hidden="true" className="about-sector-badge"><Icon /></span>
+                  <span aria-hidden="true" className="about-sector-number">{number(index)}</span>
+                  <span className="about-sector-name">{name}</span>
+                  {/* The space after each system keeps them apart when read out; on screen a dot stands between them. */}
+                  <span className="about-sector-tags">{tags.map(tag => <span key={tag}>{tag} </span>)}</span>
+                </Reveal>
+              </li>
+            ))}
           </ul>
-        </Reveal>
+        </div>
       </Container>
     </section>
   )
