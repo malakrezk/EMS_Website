@@ -6,7 +6,7 @@ import { HiOutlineArrowLeft } from 'react-icons/hi2'
 
 export default function NotFound() {
   return (
-    <section className="relative flex min-h-[80vh] items-center justify-center overflow-hidden bg-paint-navy">
+    <section className="relative flex min-h-[80vh] items-center justify-center overflow-hidden bg-paint-navy py-24">
       <div className="absolute inset-0 grid-bg opacity-40" />
       <div className="absolute inset-0 bg-radial-glow" />
       <Container className="relative text-center">

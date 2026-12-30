@@ -3,6 +3,7 @@ import {
   HiOutlineCircleStack, HiOutlineCloud, HiOutlineCog6Tooth, HiOutlineGlobeAlt,
   HiOutlineHeart, HiOutlineHomeModern, HiOutlineMapPin, HiOutlinePaperAirplane,
 } from 'react-icons/hi2'
+import { images } from '../constants/images'
 import type { Industry } from '../types/content.types'
 
 export const industries: Industry[] = [
@@ -10,7 +11,7 @@ export const industries: Industry[] = [
   { id: 'industrial', icon: HiOutlineCog6Tooth, title: 'Industrial', image: 'https://images.unsplash.com/photo-1565793298595-6a879b1d9492?auto=format&fit=crop&w=1800&q=85', description: 'Integrated automation and power systems for productive, efficient manufacturing.', services: ['PLC Automation', 'SCADA', 'Power Distribution', 'Process Control', 'Safety Systems'] },
   { id: 'hotels', icon: HiOutlineBuildingStorefront, title: 'Hotels', image: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1800&q=85', description: 'Intelligent guest environments balancing comfort, experience, and energy performance.', services: ['Guest Room Control', 'BMS', 'HVAC', 'Lighting Control', 'Fire Safety'] },
   { id: 'schools', icon: HiOutlineAcademicCap, title: 'Schools', image: 'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1800&q=85', description: 'Safe, connected learning environments designed for comfort and efficient operation.', services: ['BMS', 'Access Control', 'CCTV', 'Fire Alarm', 'Energy Monitoring'] },
-  { id: 'water-systems', icon: HiOutlineBeaker, title: 'Water Systems', image: 'https://images.unsplash.com/photo-1581093458791-9d42e3c70c3a?auto=format&fit=crop&w=1800&q=85', description: 'Automation, telemetry, and energy control across treatment and distribution networks.', services: ['SCADA', 'RTU Integration', 'Pump Control', 'Telemetry', 'Energy Management'] },
+  { id: 'water-systems', icon: HiOutlineBeaker, title: 'Water Systems', image: images.sectorWaterInvestors, description: 'Automation, telemetry, and energy control across treatment and distribution networks.', services: ['SCADA', 'RTU Integration', 'Pump Control', 'Telemetry', 'Energy Management'] },
   { id: 'oil-gas', icon: HiOutlineCircleStack, title: 'Oil & Gas', image: 'https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?auto=format&fit=crop&w=1800&q=85', description: 'Rugged control and safety systems engineered for high-consequence operations.', services: ['Process Control', 'SCADA', 'Fire & Gas', 'Power Management', 'Instrumentation'] },
   { id: 'residential', icon: HiOutlineHomeModern, title: 'Residential', image: 'https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1800&q=85', description: 'Smart, secure communities with intuitive comfort and resource management.', services: ['Smart Home', 'BMS', 'Security', 'Lighting Control', 'Energy Metering'] },
   { id: 'commercial-buildings', icon: HiOutlineBuildingOffice2, title: 'Commercial Buildings', image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1800&q=85', description: 'Connected workplaces optimized for productivity, sustainability, and asset value.', services: ['BMS', 'HVAC', 'Access Control', 'Smart Metering', 'Fire Safety'] },
