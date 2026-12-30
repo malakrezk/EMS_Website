@@ -1,8 +1,14 @@
+interface CategoryFilterProps {
+  categories: string[]
+  activeCategory: string
+  onChange: (category: string) => void
+}
 
-export default function CategoryFilter({ categories, activeCategory, onChange }: { categories: string[]; activeCategory: string; onChange: (category: string) => void }) {
+/** The catalogue's categories as a row of pills, the chosen one filled. */
+export default function CategoryFilter({ categories, activeCategory, onChange }: CategoryFilterProps) {
   return (
-    <div className="flex min-w-max items-center justify-center gap-2" aria-label="Product categories">
-      {categories.map((category) => {
+    <div role="group" aria-label="Product categories" className="flex min-w-max items-center justify-center gap-2">
+      {categories.map(category => {
         const isActive = activeCategory === category
 
         return (

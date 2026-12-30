@@ -82,7 +82,7 @@ test('catalog search, empty state, category filter and pagination', async ({ pag
   await expect(page.getByText('No products found')).toBeVisible()
   await search.fill('6ES7510-1DJ01-0AB0')
   await expect(page.getByRole('heading', { name: 'CPU 1510', exact: true })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Add to Cart', exact: true })).toHaveCount(1)
+  await expect(page.getByRole('button', { name: 'Add to Quote', exact: true })).toHaveCount(1)
   await search.fill('')
   await page.getByRole('button', { name: 'HMI', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'HMI', exact: true })).toBeVisible()
@@ -106,7 +106,7 @@ test('product dialog traps focus, closes on Escape and restores focus', async ({
 
 async function addProduct(page: Page) {
   await page.goto('/store')
-  await page.getByRole('button', { name: 'Add to Cart', exact: true }).first().click()
+  await page.getByRole('button', { name: 'Add to Quote', exact: true }).first().click()
   await page.locator('header').getByRole('link', { name: /Open cart with/ }).click()
   await expect(page.getByRole('heading', { name: 'Request Order', exact: true })).toBeVisible()
 }
@@ -145,16 +145,17 @@ test('malformed persisted cart does not crash the application', async ({ page })
   await expect(page.getByRole('heading', { name: 'Your Cart is Empty' })).toBeVisible()
 })
 
-test('quote modal displays server failure instead of false confirmation', async ({ page }) => {
+test('quotation drawer displays server failure instead of false confirmation', async ({ page }) => {
   await page.route('**/api/send-order', route => route.fulfill({ status: 500, json: { error: 'Test failure' } }))
   await page.goto('/store')
-  await page.getByRole('button', { name: 'Request Price', exact: true }).first().click()
-  const dialog = page.getByRole('dialog')
-  const inputs = dialog.locator('input:not([type="number"])')
-  for (const [index, value] of ['Ada', 'Lovelace', 'ada@example.com', '+201000000000'].entries()) await inputs.nth(index).fill(value)
-  await dialog.locator('#modal-address').fill('Cairo, Egypt')
-  await dialog.locator('button[type="submit"]').click()
-  await expect(dialog.getByRole('alert')).toContainText('could not be sent')
+  await page.getByRole('button', { name: 'View Details' }).first().click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Request Quotation', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: 'Review your quote list' })
+  await dialog.getByRole('button', { name: 'Continue' }).click()
+  for (const [field, value] of [['firstName', 'Ada'], ['lastName', 'Lovelace'], ['email', 'ada@example.com'], ['phone', '+201000000000'], ['address', 'Cairo, Egypt']]) await page.locator(`#modal-${field}`).fill(value)
+  await page.getByRole('dialog').locator('button[type="submit"]').click()
+  await expect(page.getByRole('dialog').getByRole('alert')).toContainText('could not be sent')
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('ems-store-cart') || '[]').length)).toBe(1)
 })
 
 test('all data-backed detail routes resolve', async ({ page }) => {

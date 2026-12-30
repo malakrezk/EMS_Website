@@ -29,7 +29,7 @@ for (const width of [1440, 390]) {
     await expect(button).toHaveCSS('border-radius', '12px')
     await button.blur()
     // Each product added shows in the bead on its corner, and the button then leads to the cart.
-    const add = page.getByRole('button', { name: 'Add to Cart', exact: true })
+    const add = page.getByRole('button', { name: 'Add to Quote', exact: true })
     await add.first().click()
     await expect(button).toHaveAccessibleName('Open cart with 1 items')
     await expect(button).toHaveText('1')
