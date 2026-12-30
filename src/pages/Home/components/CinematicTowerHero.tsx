@@ -1,9 +1,9 @@
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
-import { HiMiniCheck, HiOutlineArrowRight, HiOutlineCursorArrowRays } from 'react-icons/hi2'
+import { HiMiniCheck, HiOutlineArrowDown, HiOutlineArrowRight, HiOutlineCursorArrowRays } from 'react-icons/hi2'
 import { Link } from 'react-router-dom'
-import { towerChapters, towerIntro, towerMaster, type TowerChapter, type TowerChapterCopy } from '../Home.data'
+import { towerChapters, towerIntro, towerMaster, towerSkip, type TowerChapter, type TowerChapterCopy } from '../Home.data'
 import { filmPosterUrl, filmStillUrl, filmSurroundUrl, LAST_CHAPTER, pickFilmQuality, TowerFilm, towerFilm, type FilmMove } from './towerFilm'
 import { listenForTowerGestures } from './towerGestures'
 
@@ -412,7 +412,7 @@ export default function CinematicTowerHero({ scrollTo, stopAt, prepare = null }:
     }
 
     // Scrolled to from either side, the page comes to rest on the film and goes no further. Only a wheel or a finger is held so: the
-    // keyboard, the scrollbar and links (Skip the film) go where they are sent.
+    // keyboard, the scrollbar and links (the way past the film, Explore Sectors) go where they are sent.
     let scrolledBy: 'hand' | 'other' = 'other'
     let touching = false
     let touched = false
@@ -567,8 +567,9 @@ export default function CinematicTowerHero({ scrollTo, stopAt, prepare = null }:
                     ))}
                   </ol>
                 </div>
-                <a href="#home-case-studies" className="home-film-skip">Skip the film</a>
               </nav>
+              {/* The way past the film, in view from the moment it has arrived: on to the section after it. */}
+              <a href={towerSkip.to} className="home-film-skip"><span><span className="home-film-skip-lead">{towerSkip.lead} </span>{towerSkip.name}</span><HiOutlineArrowDown aria-hidden="true" /></a>
               <div className="home-film-cue" aria-hidden="true"><span className="home-scroll-line relative h-10 w-px overflow-hidden bg-white/15" /></div>
               <p ref={announceRef} className="sr-only" aria-live="polite" />
             </>
