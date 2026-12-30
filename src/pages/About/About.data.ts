@@ -80,8 +80,8 @@ export const story = {
 export type MapCity = keyof typeof regionMap.cities
 export type MapCountry = keyof typeof regionMap.countries
 
-/** What stands beside a date of the history: a photograph, or the map with one city marked on it. */
-export type HistoryPlate = { kind: 'picture', picture: Picture } | { kind: 'map', city: MapCity, alt: string }
+/** What stands beside a date of the history: a photograph, the map with one city marked on it, or a partner's own mark. */
+export type HistoryPlate = { kind: 'picture', picture: Picture } | { kind: 'map', city: MapCity, alt: string } | { kind: 'mark', picture: Picture }
 
 export interface HistoryEntry extends TextItem {
   year: string
@@ -104,7 +104,7 @@ export const history = {
     },
     {
       year: '2020', title: 'Siemens technology partnership', text: 'Siemens becomes an EMS technology partner for Building Management Systems (BMS) in Egypt.',
-      plate: { kind: 'picture', picture: { src: media.twinBuildingPhotoreal, alt: 'A smart building at dusk with its lighting, energy, security and elevator systems marked around it', width: 1600, height: 1090 } },
+      plate: { kind: 'mark', picture: { src: media.siemens, alt: 'Siemens', width: 724, height: 124 } },
     },
   ] satisfies HistoryEntry[],
 }

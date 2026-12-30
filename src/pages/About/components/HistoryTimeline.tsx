@@ -7,11 +7,15 @@ import { regionMap } from '../regionMap.data'
 /** The part of the map shown on a plate, in the map's own units: a third of the map's width, the marked city right of its middle. */
 const plateView = { width: 336, height: 210 }
 
-/** What stands under a date: a photograph, or the map with the city of that date marked on it. */
+/** What stands under a date: a photograph, a partner's mark on a light panel, or the map with the city of that date marked on it. */
 function HistoryPlate({ plate }: { plate: Plate }) {
   if (plate.kind === 'picture') {
     const { src, alt, width, height } = plate.picture
     return <figure className="about-history-plate"><img src={src} alt={alt} width={width} height={height} loading="lazy" decoding="async" /></figure>
+  }
+  if (plate.kind === 'mark') {
+    const { src, alt, width, height } = plate.picture
+    return <figure className="about-history-plate about-plate-mark"><span><img src={src} alt={alt} width={width} height={height} loading="lazy" decoding="async" /></span></figure>
   }
   const { x, y } = regionMap.cities[plate.city]
   const left = Math.min(regionMap.width - plateView.width, Math.max(0, x - plateView.width * .62))
