@@ -177,7 +177,8 @@
 .about-page .about-route-step { position: relative; padding-left: calc(var(--marker) + 1rem); }
 /* The line that joins one country to the next. */
 .about-page .about-route-step::before { position: absolute; top: var(--marker); bottom: -1.5rem; left: calc(var(--marker) / 2); width: 1px; background: linear-gradient(180deg, var(--paint-cyan), rgba(35, 199, 255, .2)); content: ''; }
-.about-page .about-route-step:last-child::before { content: none; }
+/* After the last office the line runs on to the end of its card, as long as the others, not to a marker. */
+.about-page .about-route-step:last-child::before { bottom: 0; }
 .about-page .about-route-marker { position: absolute; top: 0; left: 0; display: grid; width: var(--marker); height: var(--marker); place-items: center; border: 1px solid rgba(56, 189, 248, .45); border-radius: 50%; background: #0a1f3d; box-shadow: 0 0 26px rgba(41, 155, 240, .22); }
 .about-page .about-route-marker img { width: 1.6rem; height: auto; border-radius: 2px; }
 .about-page .about-office { display: flex; height: 100%; flex-direction: column; padding: clamp(1.5rem, 2.2vw, 2rem); }
@@ -259,6 +260,7 @@
   .about-page .about-route-step { display: grid; padding: calc(var(--marker) + 1.5rem) 0 0; }
   .about-page .about-route-step > div { display: grid; }
   .about-page .about-route-step::before { top: calc(var(--marker) / 2); right: -1.25rem; bottom: auto; left: var(--marker); width: auto; height: 1px; background: linear-gradient(90deg, var(--paint-cyan), rgba(35, 199, 255, .25)); }
+  .about-page .about-route-step:last-child::before { right: 0; bottom: auto; }
   .about-page .about-stages { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem; }
   .about-page .about-stages::before { position: absolute; top: 1.375rem; right: 0; left: 0; height: 1px; background: linear-gradient(90deg, rgba(35, 199, 255, .7), rgba(35, 199, 255, .1)); content: ''; }
   .about-page .about-stage { padding: 0 .5rem 0 0; }
