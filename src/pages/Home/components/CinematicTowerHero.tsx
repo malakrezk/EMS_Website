@@ -339,8 +339,10 @@ export default function CinematicTowerHero({ scrollTo, stopAt, prepare = null }:
           // Whatever is left of the scroll that brought the camera here (more turns of the wheel, a trackpad's glide, a finger still down)
           // is used up: only a new gesture, made on this view, moves on.
           gestures?.spend(heading)
-          // Arrived with nothing more picked (a service picked mid-flight is set off for next, and still waited for).
-          if (picked() === null) markWaiting(null)
+          // Arrived. A service picked mid-flight is set off for next and waited for meanwhile, so its button says so; with nothing more
+          // picked, or here at the very service picked, nothing is waited for.
+          const awaited = picked()
+          markWaiting(awaited !== null && awaited !== chapter ? awaited : null)
           stage.classList.add('is-arrived')
           showText(textFor(chapter), 0)
           markIndex(chapter, 0)

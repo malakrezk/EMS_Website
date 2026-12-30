@@ -655,6 +655,14 @@ test('a service button shows that its press was taken while its flight is still 
   // A press on the service already on screen asks for nothing, and marks nothing.
   await bms.click()
   await expect(index.locator('[aria-busy="true"]')).toHaveCount(0)
+  // A press made mid-flight on the very service the camera is flying to is taken, and leaves no mark once the camera rests there.
+  const scada = index.getByRole('button').nth(1)
+  await scada.click()
+  await expect(stage).toHaveAttribute('data-state', 'transitioning', { timeout: 15000 })
+  await scada.evaluate((button: HTMLElement) => button.click())
+  await expect(scada).toHaveAttribute('aria-busy', 'true')
+  await settledOn(2)
+  await expect(index.locator('[aria-busy="true"]')).toHaveCount(0)
 })
 
 test.describe('on a phone, the way past the film', () => {
