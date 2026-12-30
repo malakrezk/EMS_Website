@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { HiOutlineArrowRight, HiOutlineChevronDown, HiOutlineExclamationCircle } from 'react-icons/hi2'
+import { HiOutlineArrowRight, HiOutlineCalendarDays, HiOutlineChevronDown, HiOutlineExclamationCircle } from 'react-icons/hi2'
 import { Link } from 'react-router-dom'
 import AppButton from '../../../components/common/AppButton'
 import AppInput, { inputClassName } from '../../../components/common/AppInput'
@@ -178,9 +178,13 @@ export default function EnquiryForm() {
             {enquiry.failure} <a href={`mailto:${contactEmail}`}>{contactEmail}</a>.
           </p>
         )}
-        <AppButton type="submit" disabled={isSending} className="contact-submit">
-          {isSending ? <><span aria-hidden="true" className="contact-spinner" />{enquiry.sending}</> : <>{enquiry.submit}<HiOutlineArrowRight aria-hidden="true" /></>}
-        </AppButton>
+        {/* The two ways on: send the enquiry, or book a consultation instead. */}
+        <div className="contact-form-actions">
+          <AppButton type="submit" disabled={isSending} className="contact-submit">
+            {isSending ? <><span aria-hidden="true" className="contact-spinner" />{enquiry.sending}</> : <>{enquiry.submit}<HiOutlineArrowRight aria-hidden="true" /></>}
+          </AppButton>
+          <AppButton variant="outline" to={enquiry.booking.to} className="contact-book"><HiOutlineCalendarDays aria-hidden="true" />{enquiry.booking.label}</AppButton>
+        </div>
         <p className="contact-form-note">{enquiry.privacy.before} <Link to={enquiry.privacy.to}>{enquiry.privacy.label}</Link>.</p>
       </div>
     </form>

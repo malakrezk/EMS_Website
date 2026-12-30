@@ -55,18 +55,41 @@ async function toReview(page: Page) {
   await expect(page.getByRole('heading', { name: 'Review your request.' })).toBeFocused()
 }
 
-test('the Contact page leads to the booking page beside its enquiry button, and keeps its form', async ({ page }) => {
+test('the Contact page leads to the booking page from its opening and from its enquiry form', async ({ page }) => {
   await page.goto('/contact')
   const hero = page.locator('.contact-hero')
   const link = hero.getByRole('link', { name: 'Book a Consultation' })
   await expect(link).toHaveAttribute('href', '/book-consultation')
-  // Between the two buttons that were there, with a calendar beside its name and a cyan edge.
-  await expect(hero.locator('.contact-hero-action')).toHaveText(['Discuss Your Project', 'Book a Consultation', 'Explore Our Offices'])
+  // Beside the button that leads to the enquiry form, with a calendar beside its name and a cyan edge.
+  await expect(hero.locator('.contact-hero-action')).toHaveText(['Discuss Your Project', 'Book a Consultation'])
   await expect(link.locator('svg')).toHaveCount(1)
   expect(await link.evaluate(element => getComputedStyle(element).borderTopColor)).toBe('rgba(35, 199, 255, 0.5)')
   // Nothing was added to the header, and the enquiry form is where it was.
   await expect(page.getByRole('banner').getByRole('link', { name: /consultation/i })).toHaveCount(0)
-  await expect(page.getByRole('form', { name: 'Project enquiry form' })).toBeVisible()
+  const form = page.getByRole('form', { name: 'Project enquiry form' })
+  await expect(form).toBeVisible()
+
+  // In the form's foot the send button and the way to the booking page share one row, at its two ends.
+  const send = form.getByRole('button', { name: 'Start the Conversation' })
+  const instead = form.getByRole('link', { name: 'Book a Consultation Instead' })
+  await expect(instead).toHaveAttribute('href', '/book-consultation')
+  await expect(instead.locator('svg')).toHaveCount(1)
+  await instead.scrollIntoViewIfNeeded()
+  const [sendBox, insteadBox, footBox] = await Promise.all([send.boundingBox(), instead.boundingBox(), form.locator('.contact-form-foot').boundingBox()])
+  expect(Math.abs(sendBox!.y - insteadBox!.y)).toBeLessThan(1)
+  expect(Math.abs(sendBox!.x - footBox!.x)).toBeLessThan(1)
+  expect(Math.abs(insteadBox!.x + insteadBox!.width - (footBox!.x + footBox!.width))).toBeLessThan(1)
+  // On a phone each takes the form's full width, one above the other.
+  await page.setViewportSize({ width: 390, height: 844 })
+  const [narrowSend, narrowInstead] = await Promise.all([send.boundingBox(), instead.boundingBox()])
+  expect(narrowInstead!.y).toBeGreaterThan(narrowSend!.y + narrowSend!.height)
+  expect(Math.abs(narrowInstead!.width - narrowSend!.width)).toBeLessThan(1)
+  expect(narrowInstead!.height).toBeGreaterThanOrEqual(44)
+  await page.setViewportSize({ width: 1280, height: 720 })
+  // It leaves the form without sending anything.
+  await instead.click()
+  await expect(page).toHaveURL(/\/book-consultation$/)
+  await page.goBack()
 
   await link.click()
   await expect(page).toHaveURL(/\/book-consultation$/)

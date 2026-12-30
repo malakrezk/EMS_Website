@@ -84,15 +84,15 @@ test('the mobile menu offers Contact Us and marks it on the Contact page', async
   await expect(menu.getByRole('group', { name: 'EMS regional presence' }).getByRole('img')).toHaveCount(3)
 })
 
-test('the hero leads on to the enquiry form and to the offices', async ({ page }) => {
+test('the hero leads on to the enquiry form and to the booking page', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/contact', { waitUntil: 'domcontentloaded' })
   const hero = page.locator('.contact-hero')
   await expect(hero).toContainText('Connect with our engineering experts across Egypt, Saudi Arabia, and Oman to bring your next project to life.')
-  await expect(hero.getByRole('link', { name: 'Explore Our Offices' })).toHaveAttribute('href', '#presence')
-  await hero.getByRole('link', { name: 'Explore Our Offices' }).click()
-  await expect(page.getByRole('heading', { name: 'Connected Across the Middle East.' })).toBeInViewport()
-  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+  // Two buttons: the one to the offices has been taken out, and the map is reached by scrolling.
+  await expect(hero.locator('.contact-hero-action')).toHaveText(['Discuss Your Project', 'Book a Consultation'])
+  await expect(page.getByRole('link', { name: 'Explore Our Offices' })).toHaveCount(0)
+  await expect(hero.getByRole('link', { name: 'Book a Consultation' })).toHaveAttribute('href', '/book-consultation')
   await hero.getByRole('link', { name: 'Discuss Your Project' }).click()
   const heading = page.getByRole('heading', { name: "Let's Build Something Intelligent." })
   await expect(heading).toBeInViewport()
@@ -195,7 +195,7 @@ test('with motion, what has not yet been scrolled to can still be reached with t
   await page.goto('/contact', { waitUntil: 'load' })
   await expect(page.locator('.contact-enquiry-panel')).toBeAttached()
   // From the hero's last button, Tab goes on to the map's tabs, far below, and the page follows.
-  await page.getByRole('link', { name: 'Explore Our Offices' }).focus()
+  await page.locator('.contact-hero').getByRole('link', { name: 'Book a Consultation' }).focus()
   await page.keyboard.press('Tab')
   const tab = page.getByRole('tab', { name: 'Egypt' })
   await expect(tab).toBeFocused()
@@ -210,7 +210,7 @@ test('with motion, what has not yet been scrolled to can still be reached with t
   // Back up the page, the hero's buttons are still there for Shift+Tab.
   await page.getByRole('tab', { name: 'Egypt' }).focus()
   await page.keyboard.press('Shift+Tab')
-  await expect(page.getByRole('link', { name: 'Explore Our Offices' })).toBeFocused()
+  await expect(page.locator('.contact-hero').getByRole('link', { name: 'Book a Consultation' })).toBeFocused()
   await context.close()
 })
 
