@@ -7,7 +7,7 @@ import { regionMap } from '../regionMap.data'
 /** The part of the map shown on a plate, in the map's own units: a third of the map's width, the marked city right of its middle. */
 const plateView = { width: 336, height: 210 }
 
-/** What stands under a date: a photograph, a partner's mark on a light panel, or the map with the city of that date marked on it. */
+/** What stands under a date: a photograph, a partner's mark, or the map with the city of that date marked on it. */
 function HistoryPlate({ plate }: { plate: Plate }) {
   if (plate.kind === 'picture') {
     const { src, alt, width, height } = plate.picture
