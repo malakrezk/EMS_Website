@@ -44,8 +44,8 @@ export const homeCaseStudies = homeCaseStudyOrder
 export const ease = transitions.reveal
 
 /**
- * The founder, as the "Our leadership" block presents him (components/FounderSection). The biography keeps to what the website already
- * said of him; the profiles are his own, where the buttons led before.
+ * The founder, as the "Our leadership" block presents him (components/FounderSection). The biography is the sentence EMS gave for it;
+ * the profiles are his own, where the buttons led before.
  */
 export const founder = {
   eyebrow: 'Our Leadership',
@@ -53,7 +53,7 @@ export const founder = {
   name: 'Eng. Ahmed El-Zayat',
   role: 'Founder & Chief Executive Officer',
   portrait: { src: images.ahmedElzayat, alt: 'Eng. Ahmed El-Zayat, CEO and Founder of EMS', width: 718, height: 952 },
-  biography: 'With over 15 years in IoT and AI, he has led EMS to become a pioneer in smart infrastructure, with a vision to transform how organizations operate.',
+  biography: 'With over 15 years of experience in AI and IoT, Eng. Ahmed El-Zayat leads EMS in shaping the future of intelligent infrastructure through engineering and innovation.',
   profiles: [
     { id: 'facebook', label: 'Facebook', href: 'https://www.facebook.com/share/1LkNgGndZa/?mibextid=wwXIfr' },
     { id: 'linkedin', label: 'LinkedIn', href: 'https://eg.linkedin.com/in/ahmed-elzayat-a8325b41' },

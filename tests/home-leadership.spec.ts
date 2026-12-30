@@ -57,6 +57,22 @@ test('the Home page presents its leadership as one compact band: the founder\'s 
     return { upright: height > width * 1.15, radius: parseFloat(style.borderRadius), words: figure.textContent }
   })
   expect(frame).toEqual({ upright: true, radius: 4, words: '' })
+  // The frame is four wide to five high at every width, and the photograph is not cut close: its whole width shows, so nothing is taken
+  // from the sides of his face, and no more than a fortieth of it is hidden above the frame, which is less than the room over his hair.
+  for (const width of [1440, 1024, 768, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 })
+    const shown = await portrait.evaluate(image => {
+      const picture = image as HTMLImageElement
+      const [own, place] = [picture.getBoundingClientRect(), (picture.parentElement as Element).getBoundingClientRect()]
+      // How much of the photograph's own width the picture's box shows, and how much of its height stands above the frame.
+      const scale = Math.max(own.width / picture.naturalWidth, own.height / picture.naturalHeight)
+      return { shape: place.width / place.height, widthShown: Math.min(1, own.width / (picture.naturalWidth * scale)), above: (place.top - own.top) / own.height, covered: own.top <= place.top + .5 && own.bottom >= place.bottom - .5 }
+    })
+    expect(shown.shape, `four to five at ${width}px`).toBeCloseTo(.8, 2)
+    expect(shown.widthShown, `the whole width of the photograph at ${width}px`).toBeGreaterThanOrEqual(.995)
+    expect(shown.above, `his hair is not cut at ${width}px`).toBeLessThanOrEqual(.025)
+    expect(shown.covered, `the photograph fills its frame at ${width}px`).toBe(true)
+  }
   // The pictures stand bare: no mat, no border, no corner marks, no shadow or glow.
   await expect(section.locator('.home-leader-frame')).toHaveCount(0)
   const bare = await section.locator('.home-leader-portrait, .home-leader-media').evaluateAll(all => all.map(node => {
@@ -75,15 +91,17 @@ test('the Home page presents its leadership as one compact band: the founder\'s 
   expect(await name.evaluate((heading, title) => parseFloat(getComputedStyle(heading).fontSize) / parseFloat(getComputedStyle(document.querySelector(title) as Element).fontSize), '.home-leader-role')).toBeGreaterThan(2)
   const biography = section.locator('.home-leader-bio')
   await expect(biography).toHaveCount(1)
-  for (const kept of ['over 15 years in IoT and AI', 'led EMS to become a pioneer in smart infrastructure', 'a vision to transform how organizations operate']) await expect(biography).toContainText(kept)
-  // Shorter than the 36 words it was, and on a wide screen no more than three lines.
+  await expect(biography).toHaveText('With over 15 years of experience in AI and IoT, Eng. Ahmed El-Zayat leads EMS in shaping the future of intelligent infrastructure through engineering and innovation.')
+  // One sentence, shorter than the 36 words the block began with, and on a wide screen no more than four lines.
   expect(((await biography.textContent()) ?? '').trim().split(/\s+/).length).toBeLessThan(30)
   await page.setViewportSize({ width: 1440, height: 900 })
-  expect(await biography.evaluate(text => Math.round(text.getBoundingClientRect().height / parseFloat(getComputedStyle(text).lineHeight)))).toBeLessThanOrEqual(3)
-  // The name is never broken at its hyphen.
+  expect(await biography.evaluate(text => Math.round(text.getBoundingClientRect().height / parseFloat(getComputedStyle(text).lineHeight)))).toBeLessThanOrEqual(4)
+  // The name is never broken at its hyphen, in the heading or in the sentence under it.
+  await expect(biography.locator('.whitespace-nowrap')).toHaveText(['El-Zayat'])
   for (const width of [1440, 1024, 768, 390, 320]) {
     await page.setViewportSize({ width, height: 900 })
     expect(await name.locator('.whitespace-nowrap').evaluateAll(words => words.map(word => word.getClientRects().length)), `the name's words stay whole at ${width}px`).toEqual([1, 1, 1])
+    expect(await biography.locator('.whitespace-nowrap').evaluate(word => word.getClientRects().length), `the surname stays whole in the sentence at ${width}px`).toBe(1)
   }
 
   // His two profiles, where the large buttons led, now as round icons a finger can still press.
@@ -100,29 +118,39 @@ test('the Home page presents its leadership as one compact band: the founder\'s 
     expect(await profile.locator('svg').evaluate(icon => icon.getBoundingClientRect().width)).toBeLessThanOrEqual(18)
   }
 
-  // On a wide screen one row, read from the left: portrait, words, interview. The portrait and the interview share a top and a bottom,
-  // the words stand between them at their middle, and the video is the larger picture without being the whole block. On a tablet there
-  // are two rows, the photograph on the left of the first and the video on the right of the second; on a phone everything stands one
-  // under another. The page never grows wider than the screen.
-  const parts = async () => ({ portrait: await box(page, '.home-leader-portrait'), profile: await box(page, '.home-leader-profile'), founder: await box(page, '.home-leader-founder'), interview: await box(page, '.home-leader-interview'), video: await box(page, '.home-leader-media'), caption: await box(page, '.home-leader-caption') })
-  for (const width of [1440, 1024]) {
+  // On a wide screen one row, read from the left: portrait, words, interview. The portrait and the interview's picture are one height
+  // and share a top and a bottom, with the interview's words under its picture; the founder's words stand between the two pictures,
+  // at their middle where there is room and level with their top where the column is narrow and the words are the taller. The video is
+  // the larger picture without being the whole block. On a tablet there are two rows, the photograph on the left of the first and the
+  // video on the right of the second; on a phone everything stands one under another. The page never grows wider than the screen.
+  const parts = async () => ({ block: await section.evaluate(node => node.getBoundingClientRect().height), portrait: await box(page, '.home-leader-portrait'), profile: await box(page, '.home-leader-profile'), words: { top: (await box(page, '.home-leader-name')).top, bottom: (await box(page, '.home-leader-links')).bottom }, founder: await box(page, '.home-leader-founder'), interview: await box(page, '.home-leader-interview'), video: await box(page, '.home-leader-media'), caption: await box(page, '.home-leader-caption') })
+  for (const width of [1920, 1440, 1280, 1024]) {
     await page.setViewportSize({ width, height: 900 })
     const at = await parts()
     expect(at.portrait.right, `the portrait is on the left at ${width}px`).toBeLessThan(at.profile.left)
-    expect(at.profile.right, `the interview is on the right at ${width}px`).toBeLessThan(at.interview.left)
+    expect(at.profile.right, `the interview is on the right at ${width}px`).toBeLessThan(at.video.left)
     expect(Math.abs(at.portrait.top - at.video.top), `one top at ${width}px`).toBeLessThanOrEqual(1)
-    expect(Math.abs(at.portrait.bottom - at.interview.bottom), `one bottom at ${width}px`).toBeLessThanOrEqual(1)
+    expect(Math.abs(at.portrait.bottom - at.video.bottom), `one bottom at ${width}px`).toBeLessThanOrEqual(1)
     expect(at.caption.top).toBeGreaterThan(at.video.bottom)
-    expect(Math.abs((at.profile.top + at.profile.bottom) / 2 - (at.portrait.top + at.portrait.bottom) / 2)).toBeLessThanOrEqual(2)
-    expect(at.profile.top).toBeGreaterThanOrEqual(at.portrait.top)
+    expect(Math.abs(at.caption.left - at.video.left)).toBeLessThanOrEqual(1)
+    const [wordsHeight, picturesMiddle] = [at.words.bottom - at.words.top, (at.portrait.top + at.portrait.bottom) / 2]
+    if (wordsHeight <= at.portrait.height) expect(Math.abs((at.words.top + at.words.bottom) / 2 - picturesMiddle), `the words stand at the pictures' middle at ${width}px`).toBeLessThanOrEqual(2)
+    else expect(Math.abs(at.words.top - at.portrait.top), `the taller words start level with the pictures at ${width}px`).toBeLessThanOrEqual(1)
+    if (width >= 1280) expect(wordsHeight, `the words fit between the pictures at ${width}px`).toBeLessThanOrEqual(at.portrait.height)
+    expect(at.words.bottom, `the words do not run past the interview's at ${width}px`).toBeLessThanOrEqual(at.caption.bottom + 1)
     expect(at.video.width, `the video is the larger picture at ${width}px`).toBeGreaterThan(at.portrait.width * 1.8)
-    expect(at.portrait.width / at.portrait.height).toBeGreaterThan(.55)
   }
-  // At 1440px the video was 738px wide; it is now between 15 and 20% narrower.
+  // At 1440px the video was 738px wide at first; it is between 15 and 20% narrower. The portrait was 295 by 436px there; it is now about
+  // 15% smaller, taking its two sides together, and the whole block is shorter than the 724px it was.
   await page.setViewportSize({ width: 1440, height: 900 })
-  const wide = (await parts()).video.width
-  expect(wide).toBeGreaterThanOrEqual(738 * .8)
-  expect(wide).toBeLessThanOrEqual(738 * .85)
+  const wide = await parts()
+  expect(wide.video.width).toBeGreaterThanOrEqual(738 * .8)
+  expect(wide.video.width).toBeLessThanOrEqual(738 * .85)
+  expect(wide.portrait.width).toBeLessThan(295 * .93)
+  const smaller = 1 - Math.sqrt((wide.portrait.width * wide.portrait.height) / (295 * 436))
+  expect(smaller).toBeGreaterThanOrEqual(.12)
+  expect(smaller).toBeLessThanOrEqual(.2)
+  expect(wide.block).toBeLessThanOrEqual(690)
   await page.setViewportSize({ width: 768, height: 1024 })
   let at = await parts()
   expect(at.portrait.right).toBeLessThan(at.profile.left)
@@ -263,15 +291,17 @@ test('with motion, the founder\'s portrait is unmasked, the words arrive in turn
     expect(new Set(await shown())).toEqual(new Set(['1']))
   }).toPass({ timeout: 20000 })
 
-  // The photograph travels in its frame by a little, and is never scaled.
+  // The photograph travels in its frame by a little, only ever upward and by less than the room above his hair, and is never scaled.
   const drift = await section.locator('.home-leader-portrait img').evaluate(image => {
     const matrix = new DOMMatrix(getComputedStyle(image).transform)
-    return { share: Math.abs(matrix.m42) / image.getBoundingClientRect().height, scale: [matrix.a, matrix.d], sideways: matrix.m41 }
+    return { share: -matrix.m42 / image.getBoundingClientRect().height, scale: [matrix.a, matrix.d], sideways: matrix.m41 }
   })
-  expect(drift.share).toBeLessThanOrEqual(.03)
+  expect(drift.share).toBeGreaterThanOrEqual(0)
+  expect(drift.share).toBeLessThanOrEqual(.025)
   expect(drift).toMatchObject({ scale: [1, 1], sideways: 0 })
 
-  // Under the pointer the play button grows a little while a ring leaves it, and a profile icon lifts and takes the accent colour.
+  // Under the pointer the play button grows a little while a ring leaves it, and a profile button lifts and takes the accent colour
+  // while its icon grows by a touch.
   await page.mouse.move(0, 0)
   await play(page).hover()
   const button = section.locator('.youtube-video-play')
@@ -280,5 +310,6 @@ test('with motion, the founder\'s portrait is unmasked, the words arrive in turn
   await linkedin.hover()
   await expect.poll(() => linkedin.evaluate(node => new DOMMatrix(getComputedStyle(node).transform).m42)).toBeCloseTo(-2, 1)
   await expect(linkedin).toHaveCSS('color', cyan)
+  await expect.poll(() => linkedin.locator('svg').evaluate(icon => new DOMMatrix(getComputedStyle(icon).transform).a)).toBeCloseTo(1.12, 2)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 })
