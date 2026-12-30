@@ -89,10 +89,10 @@ test('the About page dates the history EMS gives', async ({ page }) => {
   // The heading over the timeline tells the two starts apart, and the page nowhere says that EMS began in Egypt.
   await expect(page.locator('#about-history-title')).toHaveText(/Established in 2010\.\s*In Egypt since 2016\./)
   for (const absent of ['Founded in Egypt', 'began in Egypt', 'Since 2016, EMS']) await expect(page.locator('main')).not.toContainText(absent)
-  // Each date has its picture: the map with Dubai marked, then two EMS dashboards.
+  // Each date has its picture: the map with Dubai marked, then an EMS dashboard and a smart building.
   await history.first().scrollIntoViewIfNeeded()
   await expect(history.nth(0).getByRole('img', { name: 'Map of the Gulf with Dubai marked' })).toBeVisible()
-  for (const [place, name] of [[1, /EMS SCADA dashboard/], [2, /CN-05 Tower building management dashboard carrying the EMS and Siemens marks/]] as const) {
+  for (const [place, name] of [[1, /EMS SCADA dashboard/], [2, /A smart building at dusk with its lighting, energy, security and elevator systems/]] as const) {
     const picture = history.nth(place).getByRole('img', { name })
     await expect.poll(() => picture.evaluate(image => image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0)).toBe(true)
   }

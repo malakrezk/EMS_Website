@@ -104,7 +104,7 @@ export const history = {
     },
     {
       year: '2020', title: 'Siemens technology partnership', text: 'Siemens becomes an EMS technology partner for Building Management Systems (BMS) in Egypt.',
-      plate: { kind: 'picture', picture: { src: media.bmsExpertiseCn05, alt: 'CN-05 Tower building management dashboard carrying the EMS and Siemens marks: energy, water tanks, chillers and occupancy around the tower', width: 1672, height: 941 } },
+      plate: { kind: 'picture', picture: { src: media.twinBuildingPhotoreal, alt: 'A smart building at dusk with its lighting, energy, security and elevator systems marked around it', width: 1600, height: 1090 } },
     },
   ] satisfies HistoryEntry[],
 }
