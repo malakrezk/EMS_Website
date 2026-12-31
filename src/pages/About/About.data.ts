@@ -33,6 +33,9 @@ export interface Picture {
 const established = 2010
 const inEgyptSince = 2016
 
+/** The Solutions page (the navigation's "Solutions"): the hero's second button and every card under "Our solutions" lead there, not to a solution's own page. */
+const solutionsPage = '/solutions'
+
 const officeCities = offices.map(({ place }) => place.split(',')[0])
 const listed = (names: readonly string[]) => `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
 
@@ -43,7 +46,7 @@ export const hero = {
   image: media.heroControlRoom02,
   imageAlt: 'Control room with the Engineering Management Systems name on the wall, server racks, an operator desk and a wall screen showing a station dashboard',
   primary: { label: 'Talk to our team', to: '/contact' },
-  secondary: { label: 'Explore our solutions', to: '/solutions' },
+  secondary: { label: 'Explore our solutions', to: solutionsPage },
   facts: [
     { label: 'Established', value: `${established} in Dubai · Egypt since ${inEgyptSince}` },
     { label: 'Offices', value: officeCities.join(' · ') },
@@ -132,7 +135,7 @@ export const work = {
     { title: 'Connected Operations', text: 'ZETA brings live systems, data, dashboards and digital context into one clear operating environment.' },
   ] satisfies TextItem[],
   solutionsTitle: 'Our solutions',
-  solutions: platformLayers.map(({ id, title, summary, icon }) => ({ id, title, summary, icon, to: `/services/${id}` })),
+  solutions: platformLayers.map(({ id, title, summary, icon }) => ({ id, title, summary, icon, to: solutionsPage })),
   sectorsTitle: 'Sectors we serve',
   /** Each sector with its icon and the systems EMS brings to it, as the Solutions page gives them. They are named here, not linked. */
   sectors: solutionSectors.map(({ id, name, icon, tags }) => ({ id, name, icon, tags })),
