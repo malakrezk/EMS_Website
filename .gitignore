@@ -20,3 +20,6 @@ public/Najd_appvid.mp4
 
 # Source of the Home page's opening film (404 MB); the site uses its web cut, public/animations/opening-film (scripts/opening-film)
 public/Park Lane El Attal - Final Video*.mp4
+
+# Source video too large for GitHub (198.6 MB, the limit is 100 MB); the site needs a smaller web cut before it can show it
+public/Al-Nama Final Project.mp4
