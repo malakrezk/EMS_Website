@@ -63,7 +63,7 @@ export default function CartItems({ items, totalQuantity, clearCart, updateQuant
             {/* Product Details */}
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
-                <span className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 font-mono text-[9px] uppercase tracking-wider text-slate-300">
+                <span className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-slate-300">
                   Siemens Genuine
                 </span>
                 <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-400">

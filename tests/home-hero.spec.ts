@@ -588,6 +588,83 @@ test('Home hero keeps the way past the film on the index\'s line for as long as 
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 })
 
+test('Home hero keeps all its text, down to each way on, between the navigation and the index on low landscape screens', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/')
+  const { settledOn } = filmChecks(page)
+  await toTower(page)
+  await settledOn(0)
+  /**
+   * The least room, in px, left over the film's text under the navigation, and under it over the index: for the introduction and for
+   * every service's text, the way on included. Each is laid out in its place whether it is the one shown or not, so all are measured at
+   * once, by where their lines are set (a line still waiting to rise into place is read where it will stand).
+   */
+  const room = () => page.evaluate(() => {
+    const hero = document.querySelector('#home-hero')!
+    const navigation = document.querySelector('header.fixed')!.getBoundingClientRect().bottom
+    const index = hero.querySelector('.home-film-index-body')!.getBoundingClientRect().top
+    const blocks = [hero.querySelector<HTMLElement>('.home-film-intro')!, ...hero.querySelectorAll<HTMLElement>('.home-film-panel')]
+    return blocks.reduce((least, block) => {
+      const lines = ([...block.children] as HTMLElement[]).filter(line => line.offsetHeight > 0)
+      const top = block.getBoundingClientRect().top
+      const first = top + Math.min(...lines.map(line => line.offsetTop - block.offsetTop))
+      const last = top + Math.max(...lines.map(line => line.offsetTop - block.offsetTop + line.offsetHeight))
+      return { above: Math.min(least.above, Math.round(first - navigation)), below: Math.min(least.below, Math.round(index - last)), blocks: least.blocks + 1 }
+    }, { above: Infinity, below: Infinity, blocks: 0 })
+  })
+  // A folding phone opened out, on its side (every service's way on had been under the index there, out of view); a small tablet and
+  // a netbook; a laptop with the browser's bars showing; and the wide screen the spaces were set on, which keeps them.
+  for (const [width, height] of [[890, 570], [720, 540], [1024, 600], [1280, 600], [1366, 657], [1440, 900]]) {
+    await page.setViewportSize({ width, height })
+    await page.evaluate(() => window.scrollTo({ top: Math.round(document.querySelector('.home-film-hold')!.getBoundingClientRect().top + scrollY), behavior: 'instant' }))
+    await expect.poll(() => stageTop(page)).toBe(0)
+    const { above, below, blocks } = await room()
+    expect(blocks, `${width}x${height}`).toBe(SERVICES + 1)
+    expect(above, `${width}x${height}: room under the navigation`).toBeGreaterThanOrEqual(8)
+    expect(below, `${width}x${height}: room over the index`).toBeGreaterThanOrEqual(8)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  }
+})
+
+test('a service button shows that its press was taken while its flight is still on its way', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  // The flight to BMS is held back, as a slow connection holds it; the camera waits for it.
+  let release = () => {}
+  const held = new Promise<void>(resolve => { release = resolve })
+  await page.route(/tower-film\/[^/]+\/t0-1\.mp4/, async route => { await held; await route.continue() })
+  await page.goto('/')
+  const { index, settledOn, stage } = filmChecks(page)
+  await toTower(page)
+  await settledOn(0)
+  const bms = index.getByRole('button').nth(0)
+  await expect(bms).not.toHaveAttribute('aria-busy', 'true')
+  await bms.click()
+  // Lit at once, and marked busy with a light passing across it, while the picture has yet to move.
+  await expect(bms).toHaveAttribute('aria-current', 'step')
+  await expect(bms).toHaveAttribute('aria-busy', 'true')
+  expect(await bms.evaluate(button => getComputedStyle(button, '::after').animationName)).toBe('home-film-waiting')
+  await expect(stage).toHaveAttribute('data-state', 'settled')
+  await expect(index.locator('[aria-busy="true"]')).toHaveCount(1)
+  // The video arrives: the camera sets off, and the mark goes.
+  release()
+  await expect(stage).toHaveAttribute('data-state', 'transitioning', { timeout: 15000 })
+  await expect(index.locator('[aria-busy="true"]')).toHaveCount(0)
+  await settledOn(1)
+  await expect(index.locator('[aria-busy="true"]')).toHaveCount(0)
+  // A press on the service already on screen asks for nothing, and marks nothing.
+  await bms.click()
+  await expect(index.locator('[aria-busy="true"]')).toHaveCount(0)
+  // A press made mid-flight on the very service the camera is flying to is taken, and leaves no mark once the camera rests there.
+  const scada = index.getByRole('button').nth(1)
+  await scada.click()
+  await expect(stage).toHaveAttribute('data-state', 'transitioning', { timeout: 15000 })
+  await scada.evaluate((button: HTMLElement) => button.click())
+  await expect(scada).toHaveAttribute('aria-busy', 'true')
+  await settledOn(2)
+  await expect(index.locator('[aria-busy="true"]')).toHaveCount(0)
+})
+
 test.describe('on a phone, the way past the film', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
 

@@ -16,7 +16,7 @@ export default function PlatformSection() {
           <div className="solutions-photo-rail solutions-reveal relative aspect-[1365/768] overflow-hidden border border-white/10">
             <img src={images.solutionsApproachDashboard} alt="EMS monitoring dashboard for the Investors-Ext sewage lifting station, showing energy, pumps, flow and sump levels" width={1365} height={768} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
             <div className="absolute inset-0 bg-gradient-to-t from-paint-navy/45 via-transparent to-transparent" />
-            <div className="absolute bottom-5 left-5 border-l border-paint-accent bg-paint-navy/75 px-4 py-3 backdrop-blur"><p className="font-mono text-[8px] uppercase tracking-[.2em] text-paint-accent">EMS integration layer</p><p className="mt-1 text-xs text-white/70">Field to dashboard. Signal to decision.</p></div>
+            <div className="absolute bottom-5 left-5 border-l border-paint-accent bg-paint-navy/75 px-4 py-3 backdrop-blur"><p className="font-mono text-[10px] uppercase tracking-[.2em] text-paint-accent">EMS integration layer</p><p className="mt-1 text-xs text-white/70">Field to dashboard. Signal to decision.</p></div>
           </div>
         </div>
 
@@ -28,9 +28,9 @@ export default function PlatformSection() {
           <ol className="relative grid gap-2 md:grid-cols-4 md:gap-6 lg:gap-10">
             {approach.map((step) => (
               <li key={step.title} className="solutions-approach-step group relative grid grid-cols-[48px_1fr] gap-5 py-5 md:block md:py-0">
-                <span className="solutions-approach-marker relative z-10 flex h-12 w-12 items-center justify-center rounded-full border bg-paint-navy font-mono text-[9px]">{step.number}</span>
+                <span className="solutions-approach-marker relative z-10 flex h-12 w-12 items-center justify-center rounded-full border bg-paint-navy font-mono text-[10px]">{step.number}</span>
                 <div className="md:mt-7">
-                  <p className="font-mono text-[8px] uppercase tracking-[.2em] text-white/30">Phase {step.number}</p>
+                  <p className="font-mono text-[10px] uppercase tracking-[.2em] text-white/30">Phase {step.number}</p>
                   <h3 className="solutions-approach-title mt-2 font-serif text-[clamp(1.5rem,2vw,2.1rem)] leading-[1.08] tracking-[-.03em] transition-colors duration-500 group-hover:text-paint-accent">{step.title}</h3>
                   <p className="mt-3 text-sm leading-6 text-paint-muted">{step.text}</p>
                   <div className="mt-4 h-px w-10 bg-paint-accent/50 transition-all duration-700 group-hover:w-full" />

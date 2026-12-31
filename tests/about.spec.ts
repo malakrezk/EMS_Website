@@ -226,6 +226,8 @@ test('the About page counts only what the site itself shows, and shows EMS dashb
   const dashboards = section.getByRole('list', { name: 'Project dashboards' }).getByRole('listitem')
   await expect(dashboards.locator('h3')).toHaveText(['Suez Medical Complex', 'Park Lane', 'CN-05 Tower', 'Investors-Ext Sewage Lifting Station'])
   await expect(dashboards.getByRole('link')).toHaveText(['Explore Hospitals', 'Explore Compounds', 'Explore Towers', 'Explore Water'])
+  // Each leads to the Sectors page, where all the sectors are together, not to a page of its own sector.
+  for (const link of await dashboards.getByRole('link').all()) await expect(link).toHaveAttribute('href', '/projects')
   for (const place of [0, 1, 2, 3]) {
     const picture = dashboards.nth(place).getByRole('img')
     await picture.scrollIntoViewIfNeeded()

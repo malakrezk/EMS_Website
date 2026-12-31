@@ -32,7 +32,7 @@ export default function Partners() {
                 transition={{ duration: 0.4, delay: (i % 5) * 0.06 }}
                 className="card-surface card-hover-glow flex h-24 items-center justify-center px-4 text-center"
               >
-                <img src={p.logo} alt={p.name} className="h-8 w-auto max-w-full object-contain" />
+                <img src={p.logo} alt={p.name} className={`h-8 w-auto max-w-full object-contain ${p.id === 'oracle' ? 'scale-[2.35]' : ''}`} />
               </motion.div>
             ))}
           </div>

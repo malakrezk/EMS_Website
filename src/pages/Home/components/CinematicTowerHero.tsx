@@ -256,6 +256,17 @@ export default function CinematicTowerHero({ scrollTo, stopAt, prepare = null }:
         else button.removeAttribute('aria-current')
       })
     }
+    /**
+     * Marks the button of a service chosen as busy until the camera sets off for it, or clears the mark (null): on a slow connection the
+     * flight's video may still be on its way, and the button shows meanwhile that the press was taken (Home.css).
+     */
+    const markWaiting = (chapter: number | null) => {
+      indexRefs.current.forEach((button, index) => {
+        if (!button) return
+        if (index + 1 === chapter) button.setAttribute('aria-busy', 'true')
+        else button.removeAttribute('aria-busy')
+      })
+    }
     const markIndex = (chapter: number, seconds: number) => {
       const service = Math.min(SERVICES, Math.max(0, chapter))
       // The service picked stays lit on the way there, through a view passed on the way (BMS goes by the opening view).
@@ -298,6 +309,7 @@ export default function CinematicTowerHero({ scrollTo, stopAt, prepare = null }:
       if (!departing) return
       window.clearTimeout(departure)
       departing = null
+      markWaiting(null)
       markIndex(0, 0)
       showText(textFor(0), 0)
     }
@@ -311,6 +323,8 @@ export default function CinematicTowerHero({ scrollTo, stopAt, prepare = null }:
         stage.dataset.state = state
         stage.dataset.chapter = String(chapter)
         if (state === 'transitioning' && move) {
+          // The picture is moving: nothing is waited for any more.
+          markWaiting(null)
           heading = move.to >= move.from ? 1 : -1
           if (move.kind !== 'opening') {
             // The text of the chapter being left goes as the camera leaves; the cue goes for good once the visitor sets off.
@@ -325,6 +339,10 @@ export default function CinematicTowerHero({ scrollTo, stopAt, prepare = null }:
           // Whatever is left of the scroll that brought the camera here (more turns of the wheel, a trackpad's glide, a finger still down)
           // is used up: only a new gesture, made on this view, moves on.
           gestures?.spend(heading)
+          // Arrived. A service picked mid-flight is set off for next and waited for meanwhile, so its button says so; with nothing more
+          // picked, or here at the very service picked, nothing is waited for.
+          const awaited = picked()
+          markWaiting(awaited !== null && awaited !== chapter ? awaited : null)
           stage.classList.add('is-arrived')
           showText(textFor(chapter), 0)
           markIndex(chapter, 0)
@@ -408,6 +426,8 @@ export default function CinematicTowerHero({ scrollTo, stopAt, prepare = null }:
     // The button chosen lights at once; the camera goes there now, or from wherever it lands if it is on its way (TowerFilm.goTo).
     selectRef.current = chapter => {
       lightIndex(chapter)
+      // Until the camera sets off, the button shows that the press was taken; a press on the service already on screen asks for nothing.
+      if (film.state !== 'settled' || film.chapter !== chapter) markWaiting(chapter)
       leaveIntro(chapter, () => film.goTo(chapter))
     }
 
@@ -508,6 +528,7 @@ export default function CinematicTowerHero({ scrollTo, stopAt, prepare = null }:
       leave.kill()
       stage.style.removeProperty('--leave')
       stage.classList.remove('is-arrived', 'is-exploring', 'has-text')
+      indexRefs.current.forEach(button => button?.removeAttribute('aria-busy'))
       delete stage.dataset.state
       delete stage.dataset.chapter
       delete stage.dataset.text

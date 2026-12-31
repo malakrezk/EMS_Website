@@ -113,7 +113,16 @@ button.product-card-count:hover { background: var(--paint-blue-35); color: #fff;
   .product-card-actions { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .9rem; margin-top: .85rem; padding-top: .85rem; }
   .product-card-details { justify-content: flex-start; }
 }
-@screen md { .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* Three cards across a tablet are too narrow for the two actions side by side, so they stack as on a phone until the desktop layout. */
+@screen md {
+  .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .product-card-actions { grid-template-columns: minmax(0, 1fr); gap: .25rem; }
+  .product-card-details { justify-content: center; }
+}
+@screen lg {
+  .product-card-actions { grid-template-columns: auto minmax(0, 1fr); gap: .9rem; }
+  .product-card-details { justify-content: flex-start; }
+}
 @screen xl { .product-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; } }
 
 /* ---- The quantity stepper --------------------------------------------------------------------------------------------------------- */
